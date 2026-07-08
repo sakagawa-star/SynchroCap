@@ -19,12 +19,12 @@
 | [feat-020](issues/feat-020-spec-intrinsic-guess/) | Feature | Offline Calibration - Spec-based Intrinsic Guess (--use-spec-guess) | Closed |
 | [bug-009](issues/bug-009-collinear-corners-crash/) | Bug | 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする | Closed |
 | [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open |
-| [feat-022](issues/feat-022-gui-lens-model-selection/) | Feature | GUI Calibration - Lens Model Selection (Normal / Wide) | Open |
 
 ## Closed
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [feat-022](issues/feat-022-gui-lens-model-selection/) | Feature | GUI Calibration - Lens Model Selection (Normal / Wide) | 2026-07-08 |
 | [bug-007](issues/bug-007-calibration-spinbox-wheel-scroll/) | Bug | Calibration Board Settings 誤操作防止 | 2026-03-05 |
 | [feat-008](issues/feat-008-camera-calibration/) | Feature | Camera Calibration - Live View with Board Detection | 2026-03-05 |
 | [inv-002](issues/inv-002-device-timestamp-meaning/) | Investigation | device_timestamp_ns の意味の切り分け | 2026-02-25 |

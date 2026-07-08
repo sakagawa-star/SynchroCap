@@ -2,7 +2,7 @@
 
 ## Status
 
-Open
+Closed (2026-07-08)
 
 ## 概要
 

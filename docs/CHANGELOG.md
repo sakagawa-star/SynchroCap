@@ -30,6 +30,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-022](issues/feat-022-gui-lens-model-selection/) GUI Calibration - Lens Model Selection (Normal / Wide)
+  - Tab5（Calibration）の Board Settings に「Lens」行を追加し、レンズモデルを Normal（標準5係数 k1,k2,p1,p2,k3）/ Wide-Angle（Rational 8係数 k1〜k6,p1,p2）から選択可能にした（従来は wide 固定）
+  - 選択値は `board_settings.json` に `lens_model` キーで永続化（再起動後も保持）。GUI 初期値・欠落/不正値フォールバックは `"normal"`
+  - `CalibrationWidget._display_calibration_result()` を歪み係数長（5/8）追従に変更（normal 選択時の `IndexError` を防止）
+  - `CalibrationEngine.calibrate()` は feat-019 で `lens_model` 対応済みのため GUI から渡すのみ。エクスポート（TOML/JSON）の歪み配列長も選択に自動追従
 - [feat-020](issues/feat-020-spec-intrinsic-guess/) Offline Calibration - Spec-based Intrinsic Guess
   - `tools/offline_calibration.py` に `--use-spec-guess` / `--focal-mm` / `--pixel-pitch-mm` を追加。メーカー工業値（焦点距離・画素ピッチ）から初期カメラ行列 K を組み立て、`cv2.CALIB_USE_INTRINSIC_GUESS` で最適化の初期推定値として渡す（K は固定しない）
   - `--fix-aspect-ratio` を追加。アスペクト比 `fx/fy`（正方画素なら 1.0）を固定する（`cv2.CALIB_FIX_ASPECT_RATIO`）。`fx/fy = py/px` で `fmm` が約分で消え、信頼できる画素ピッチのみで決まるため固定が安全。スケール・主点は固定しない
