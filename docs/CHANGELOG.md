@@ -30,6 +30,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-023](issues/feat-023-viewer-exposure-check/) Camera Settings Viewer - Exposure Consistency Check
+  - Tab4（Camera Settings Viewer）のAE列の隣に「Exposure (µs)」列を追加。全カメラの露光時間（`ExposureTime`）が一致しているかをチェックする
+  - 判定（2台以上）: 全カメラ AE=Off かつ Exposure値一致で OK。AE≠Off のカメラは `Auto` 表示で NG（全カメラで AE=Continuous に揃っていても NG。AE有効時は露光が独立変動しシャッタータイミングが揃わないため）。カメラ1台以下は既存どおり無条件 OK
+  - 背景: Exposure不揃いはシャッタータイミングのずれを招きフレーム同期を阻害する。既存AE列は「設定値の一致」しか見ないため「全カメラAuto」がOKになる穴があり、本列で解消
 - [feat-022](issues/feat-022-gui-lens-model-selection/) GUI Calibration - Lens Model Selection (Normal / Wide)
   - Tab5（Calibration）の Board Settings に「Lens」行を追加し、レンズモデルを Normal（標準5係数 k1,k2,p1,p2,k3）/ Wide-Angle（Rational 8係数 k1〜k6,p1,p2）から選択可能にした（従来は wide 固定）
   - 選択値は `board_settings.json` に `lens_model` キーで永続化（再起動後も保持）。GUI 初期値・欠落/不正値フォールバックは `"normal"`
