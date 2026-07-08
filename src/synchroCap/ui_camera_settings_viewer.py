@@ -32,6 +32,7 @@ COLUMNS = [
     "Trigger (fps)",
     "AWB",
     "AE",
+    "Exposure (µs)",
     "AG",
 ]
 
@@ -43,6 +44,7 @@ SETTING_COLUMNS = [
     "trigger_interval",
     "auto_white_balance",
     "auto_exposure",
+    "exposure",
     "auto_gain",
 ]
 
@@ -56,7 +58,8 @@ COLUMN_WIDTHS = {
     4: 100,   # Trigger (fps)
     5: 90,    # AWB
     6: 90,    # AE
-    7: 90,    # AG
+    7: 110,   # Exposure (µs)
+    8: 90,    # AG
 }
 
 
@@ -74,6 +77,7 @@ class CameraSettings:
     trigger_interval: str
     auto_white_balance: str
     auto_exposure: str
+    exposure: str
     auto_gain: str
 
 
@@ -224,6 +228,11 @@ class CameraSettingsViewerWidget(QWidget):
             prop_map, "EXPOSURE_AUTO", "ExposureAuto"
         )
 
+        # Exposure (µs) — only meaningful when AE is Off
+        result["exposure"] = self._read_exposure(
+            prop_map, result["auto_exposure"]
+        )
+
         # Auto Gain
         result["auto_gain"] = self._read_str_prop(
             prop_map, "GAIN_AUTO", "GainAuto"
@@ -276,6 +285,32 @@ class CameraSettingsViewerWidget(QWidget):
         fps = 1_000_000 / value
         return f"{fps:.1f}"
 
+    def _read_exposure(self, prop_map, auto_exposure: str) -> str:
+        """Read ExposureTime (µs). Returns 'Auto' if AE is not Off."""
+        if auto_exposure == "N/A":
+            return "N/A"
+        if auto_exposure != "Off":
+            return "Auto"
+
+        prop_id = getattr(ic4.PropId, "EXPOSURE_TIME", None)
+        value = None
+        if prop_id is not None:
+            try:
+                value = prop_map.get_value_float(prop_id)
+            except (ic4.IC4Exception, AttributeError, TypeError, ValueError):
+                value = None
+
+        if value is None:
+            try:
+                value = prop_map.get_value_float("ExposureTime")
+            except Exception:
+                return "N/A"
+
+        if value is None:
+            return "N/A"
+
+        return f"{value:.1f}"
+
     def _read_str_prop(
         self, prop_map, prop_id_name: str, fallback_key: str | None
     ) -> str:
@@ -306,8 +341,18 @@ class CameraSettingsViewerWidget(QWidget):
         result: dict[str, bool] = {}
         for col in SETTING_COLUMNS:
             values = [getattr(cam, col) for cam in data]
-            result[col] = len(set(values)) == 1
+            if col == "exposure":
+                result[col] = self._check_exposure_consistency(values)
+            else:
+                result[col] = len(set(values)) == 1
         return result
+
+    @staticmethod
+    def _check_exposure_consistency(values: List[str]) -> bool:
+        """OK only when every camera has AE=Off and identical exposure."""
+        if any(v in ("Auto", "N/A") for v in values):
+            return False
+        return len(set(values)) == 1
 
     # -----------------------------------------------------------------------
     # Table update & highlighting
