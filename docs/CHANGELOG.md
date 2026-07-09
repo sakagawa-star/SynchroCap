@@ -30,6 +30,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-024](issues/feat-024-viewer-ptp-check/) Camera Settings Viewer - PTP Consistency Check
+  - Tab4（Camera Settings Viewer）の右端に「PTP」列（On/Off/N/A）と「PTP Status」列（Slave/Master/生ステータス/N/A）を追加。録画開始の前提条件「全カメラがPTP Slave」を録画前に一覧確認できる
+  - 判定は絶対値判定: 全カメラ PTP=On で OK、全カメラ Status=Slave で OK（全カメラ揃って Off/Master でも NG）。カメラ1台でも適用（既存列の「1台以下は無条件OK」の対象外）
+  - プロパティ探索順は録画側 `_get_ptp_status()` と同一（`PtpStatus` → `GevIEEE1588Status`、enable側も同様）。読み取り専用でPTP有効化は行わない
+  - 割り当て済みカメラの取得失敗（未発見・device_open失敗）が1台以上あればサマリーを "NG (N camera(s) unreachable)" に強制（部分取得での false OK 防止。全滅時は "No assigned cameras reachable." を表示）
 - [feat-023](issues/feat-023-viewer-exposure-check/) Camera Settings Viewer - Exposure Consistency Check
   - Tab4（Camera Settings Viewer）のAE列の隣に「Exposure (µs)」列を追加。全カメラの露光時間（`ExposureTime`）が一致しているかをチェックする
   - 判定（2台以上）: 全カメラ AE=Off かつ Exposure値一致で OK。AE≠Off のカメラは `Auto` 表示で NG（全カメラで AE=Continuous に揃っていても NG。AE有効時は露光が独立変動しシャッタータイミングが揃わないため）。カメラ1台以下は既存どおり無条件 OK

@@ -286,6 +286,7 @@ feat-013: セッション保存/再開（Board Settings の永続化を含む）
 
 ## 完了済み案件
 
+- **feat-024**: Camera Settings Viewer - PTP Consistency Check → `docs/issues/feat-024-viewer-ptp-check/`
 - **feat-023**: Camera Settings Viewer - Exposure Consistency Check → `docs/issues/feat-023-viewer-exposure-check/`
 - **feat-022**: GUI Calibration - Lens Model Selection (Normal / Wide) → `docs/issues/feat-022-gui-lens-model-selection/`
 - **bug-009**: 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする → `docs/issues/bug-009-collinear-corners-crash/`
