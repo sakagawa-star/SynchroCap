@@ -34,6 +34,8 @@ COLUMNS = [
     "AE",
     "Exposure (µs)",
     "AG",
+    "PTP",
+    "PTP Status",
 ]
 
 # CameraSettings field names corresponding to COLUMNS[1:]
@@ -46,7 +48,16 @@ SETTING_COLUMNS = [
     "auto_exposure",
     "exposure",
     "auto_gain",
+    "ptp_enable",
+    "ptp_status",
 ]
+
+# Columns judged by absolute value (all cameras must equal the expected
+# value), applied regardless of camera count — unlike consistency columns.
+ABSOLUTE_CHECK_COLUMNS = {
+    "ptp_enable": "On",
+    "ptp_status": "Slave",
+}
 
 COLOR_NG = QColor("#FFCCCC")
 
@@ -60,7 +71,12 @@ COLUMN_WIDTHS = {
     6: 90,    # AE
     7: 110,   # Exposure (µs)
     8: 90,    # AG
+    9: 70,    # PTP
+    10: 100,  # PTP Status
 }
+
+MSG_NO_CAMERAS = "No cameras connected. Please assign channels in Channel Manager."
+MSG_NO_REACHABLE = "No assigned cameras reachable."
 
 
 # ---------------------------------------------------------------------------
@@ -79,6 +95,8 @@ class CameraSettings:
     auto_exposure: str
     exposure: str
     auto_gain: str
+    ptp_enable: str
+    ptp_status: str
 
 
 # ---------------------------------------------------------------------------
@@ -124,10 +142,7 @@ class CameraSettingsViewerWidget(QWidget):
         self._summary_label = QLabel("", self)
         layout.addWidget(self._summary_label)
 
-        self._message_label = QLabel(
-            "No cameras connected. Please assign channels in Channel Manager.",
-            self,
-        )
+        self._message_label = QLabel(MSG_NO_CAMERAS, self)
         layout.addWidget(self._message_label)
         self._message_label.hide()
 
@@ -138,12 +153,19 @@ class CameraSettingsViewerWidget(QWidget):
     def refresh(self) -> None:
         """Fetch settings from all assigned cameras and update the table."""
         print("[viewer] refresh start")
-        data = self._fetch_all_camera_settings()
+        data, failed_count = self._fetch_all_camera_settings()
         self._camera_data = data
 
         if not data:
             self._table.setRowCount(0)
-            self._summary_label.setText("")
+            if failed_count >= 1:
+                self._summary_label.setText(
+                    f"All Settings Match: NG ({failed_count} camera(s) unreachable)"
+                )
+                self._message_label.setText(MSG_NO_REACHABLE)
+            else:
+                self._summary_label.setText("")
+                self._message_label.setText(MSG_NO_CAMERAS)
             self._message_label.show()
             return
 
@@ -151,8 +173,11 @@ class CameraSettingsViewerWidget(QWidget):
         consistency = self._check_consistency(data)
         self._update_table(data, consistency)
 
-        all_ok = all(consistency.values())
-        verdict = "OK" if all_ok else "NG"
+        if failed_count >= 1:
+            verdict = f"NG ({failed_count} camera(s) unreachable)"
+        else:
+            all_ok = all(consistency.values())
+            verdict = "OK" if all_ok else "NG"
         self._summary_label.setText(f"All Settings Match: {verdict}")
         print(f"[viewer] refresh done – {len(data)} cameras, {verdict}")
 
@@ -160,14 +185,18 @@ class CameraSettingsViewerWidget(QWidget):
     # Data fetch
     # -----------------------------------------------------------------------
 
-    def _fetch_all_camera_settings(self) -> List[CameraSettings]:
+    def _fetch_all_camera_settings(self) -> tuple[List[CameraSettings], int]:
+        """Return (settings of reachable cameras, count of unreachable ones)."""
         entries = self._registry.list_channels()
         results: List[CameraSettings] = []
+        failed_count = 0
         for entry in entries:
             settings = self._fetch_single_camera(entry)
             if settings is not None:
                 results.append(settings)
-        return results
+            else:
+                failed_count += 1
+        return results, failed_count
 
     def _fetch_single_camera(self, entry) -> CameraSettings | None:
         device_info = self._resolver.find_device_for_entry(entry)
@@ -237,6 +266,11 @@ class CameraSettingsViewerWidget(QWidget):
         result["auto_gain"] = self._read_str_prop(
             prop_map, "GAIN_AUTO", "GainAuto"
         )
+
+        # PTP Enable / Status (read-only; same lookup order as
+        # recording_controller._get_ptp_status)
+        result["ptp_enable"] = self._read_ptp_enable(prop_map)
+        result["ptp_status"] = self._read_ptp_status(prop_map)
 
         return result
 
@@ -311,6 +345,36 @@ class CameraSettingsViewerWidget(QWidget):
 
         return f"{value:.1f}"
 
+    def _read_ptp_enable(self, prop_map) -> str:
+        value = None
+        for key in ("PtpEnable", "GevIEEE1588Enable"):
+            try:
+                value = prop_map.get_value_str(key)
+                break
+            except Exception:
+                continue
+        if value is None:
+            return "N/A"
+        normalized = str(value).strip().lower()
+        if normalized in {"true", "1", "on"}:
+            return "On"
+        if normalized in {"false", "0", "off"}:
+            return "Off"
+        return "N/A"
+
+    def _read_ptp_status(self, prop_map) -> str:
+        value = None
+        for key in ("PtpStatus", "GevIEEE1588Status"):
+            try:
+                value = prop_map.get_value_str(key)
+                break
+            except Exception:
+                continue
+        if value is None:
+            return "N/A"
+        status = str(value).strip()
+        return status if status else "N/A"
+
     def _read_str_prop(
         self, prop_map, prop_id_name: str, fallback_key: str | None
     ) -> str:
@@ -335,13 +399,15 @@ class CameraSettingsViewerWidget(QWidget):
     # -----------------------------------------------------------------------
 
     def _check_consistency(self, data: List[CameraSettings]) -> dict[str, bool]:
-        if len(data) <= 1:
-            return {col: True for col in SETTING_COLUMNS}
-
         result: dict[str, bool] = {}
         for col in SETTING_COLUMNS:
             values = [getattr(cam, col) for cam in data]
-            if col == "exposure":
+            if col in ABSOLUTE_CHECK_COLUMNS:
+                expected = ABSOLUTE_CHECK_COLUMNS[col]
+                result[col] = all(v == expected for v in values)
+            elif len(data) <= 1:
+                result[col] = True
+            elif col == "exposure":
                 result[col] = self._check_exposure_consistency(values)
             else:
                 result[col] = len(set(values)) == 1

@@ -68,6 +68,8 @@ def _make_settings(auto_exposure: str, exposure: str) -> CameraSettings:
         auto_exposure=auto_exposure,
         exposure=exposure,
         auto_gain="Off",
+        ptp_enable="On",
+        ptp_status="Slave",
     )
 
 
