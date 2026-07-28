@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Camera Settings（Tab2）と同じ設計思想に統一
 
 ### Changed
+- [update-003](issues/update-003-doc-update-flow/) ドキュメント更新フロー（update-XXX 案件）の明文化（ドキュメントのみ、コード変更なし）
+  - `CLAUDE.md`: 「ドキュメント更新フロー（update-XXX 案件）」セクションを新設（適用範囲・7ステップ・運用メモ）。update-001/002 で実運用したフローを恒久ルール化
+  - 整合修正4箇所: ドキュメント作成ルールを案件種別ごとの必須ドキュメント定義（feat/bug/update）に変更、配置ルールのファイル名列挙を種別定義参照に変更、案件管理の BACKLOG 説明に update / inv を追加、案件ディレクトリ構成図に update 案件の構成注記を追加
 - [update-002](issues/update-002-single-source-backlog/) 案件進捗管理の BACKLOG 一本化（ドキュメントのみ、コード変更なし）
   - `CLAUDE.md`: 「現在進行中の案件」「完了済み案件」「カメラキャリブレーション全体計画」を削除し、BACKLOG（ステータスの正）・CHANGELOG（詳細の正）との二重管理を解消。「設計ルール（全案件共通）」を独立セクションに昇格、「案件の進捗管理」セクションを新設
   - `docs/BACKLOG.md`: Open 表を進行中案件のみに再編し「備考」列を追加（On Hold 理由等を CLAUDE.md から移記）。Closed 12件を Resolved 日付付きで Closed 表へ移動

@@ -13,6 +13,7 @@
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [update-003](issues/update-003-doc-update-flow/) | Update | ドキュメント更新フロー（update-XXX 案件）の明文化 | 2026-07-28 |
 | [update-002](issues/update-002-single-source-backlog/) | Update | 案件進捗管理の BACKLOG 一本化（CLAUDE.md の二重管理解消） | 2026-07-28 |
 | [update-001](issues/update-001-adopt-dev-template/) | Update | DEV_TEMPLATE 最新版の運用ルール取り込み | 2026-07-28 |
 | [bug-009](issues/bug-009-collinear-corners-crash/) | Bug | 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする | 2026-06-10 |

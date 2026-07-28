@@ -177,13 +177,43 @@ git のコミット・プッシュは、Claude Code 本体が直接実行する�
 7. **手動テスト（実機確認）** → ユーザーが実機でテストする。問題があれば investigation.md にイテレーション番号を付けて追記し、**ユーザーの承認を得た上で、ステップ2〜7を繰り返す**（コード修正はステップ6で行う。ステップ7で直接コードを編集してはならない）
 8. **完了** → README.mdのStatusをClosedに変更、`docs/BACKLOG.md` のステータスを更新、`docs/CHANGELOG.md` に完了内容を記録する。ファイルの追加・削除があった場合は `CLAUDE.md` のディレクトリ構成を最新に更新する。`README.md` に記載済みの内容（コマンド、CLIオプション、入力/出力形式、既定値、実行環境・依存条件）に変更があった場合は `README.md` を最新に更新する
 
+### ドキュメント更新フロー（update-XXX 案件）
+
+開発プロセスを定める運用ドキュメント（`CLAUDE.md`、`docs/` 直下の基準書・BACKLOG・CHANGELOG、`.gitignore` 等）の改訂は **update-XXX 案件**として扱い、以下のフローを**厳守**する。典型例:
+
+- 開発ドキュメントテンプレート（`~/git/DEV_TEMPLATE/template`）の改訂の取り込み
+- ドキュメント間の二重管理・不整合の解消、運用ルールの新設・変更
+
+**コード（`src/`, `tools/`, `tests/`）の変更は含まない。** 作業中にコード変更が必要と判明した場合は中断し、feat/bug 案件として起票し直す。個別機能のドキュメント（案件フォルダ内の requirements.md 等）の修正は元案件側で扱い、update 案件にはしない。
+
+要求仕様書・機能設計書は作らず、README.md（調査）と design.md（反映設計）の2点で代替する。
+
+1. **案件作成** → `docs/issues/update-{number}-{slug}/` フォルダを作成し、`docs/BACKLOG.md` の Open 表に追加する（Type: Update）。slug は変更の目的がわかる名前にする（例: `adopt-dev-template`）
+2. **調査** → 現状と変更理由を調査し、案件フォルダの `README.md` に記録する。テンプレート取り込みの場合は反映元パス・コミットID・差分の全量と、取り込む/取り込まない の選別と理由を書く。**この時点で反映先を編集してはならない**
+3. **設計・保存** → 変更対象ファイルごとに「どのセクションを・どう変えるか」を `design.md` に書いてファイル保存する。自己完結（/clear 後でも design.md だけで反映作業ができる）・曖昧表現禁止。全置換に後処理が伴う場合は、変更方式の一覧・該当セクション・実施手順のすべてに明記する。完了処理（BACKLOG の表移動・CHANGELOG 記録）も設計に含める。**保存が完了するまで反映に進んではならない**
+4. **レビュー（Codex → 人）** → 「Codexによるレビューの実行方法」に従う（バックグラウンド実行、`-o` + full.log 分離、`resume` による逐次再レビュー、重要度「高・中」ゼロ収束後に人レビュー）。レビュー対象は `README.md` と `design.md`。レビュー観点は次の3点を明示して依頼する:
+   1. 反映計画の自己完結性（design.md だけで作業ができるか）
+   2. 情報の喪失（削除・置換対象に、他所に存在しない情報が含まれていないか）
+   3. 変更後のドキュメント間整合性（参照切れ、矛盾、案件の漏れ・重複）
+5. **反映** → design.md に厳密に従って編集する。実装は Claude Code 本体が行ってよい（転記・削除中心で Sonnet 委任のオーバーヘッドに見合わないため。分量が大きい機械的変更では委任も可。どちらにするかは design.md に明記する）。設計にない変更が必要になったら中断してステップ2に戻る。反映後 `git diff` で「意図した変更のみか・保持対象が変わっていないか」を検証する
+6. **完了** → `docs/BACKLOG.md` の本案件行を **Open 表から削除し Closed 表へ Resolved 日付付きで移動**する（Open 表に Closed 行を残さない）。`docs/CHANGELOG.md` に完了内容を記録し、案件 README のステータスを Closed に更新する。ファイルの追加・削除があった場合は `CLAUDE.md` のディレクトリ構成を最新に更新する
+7. **テスト** → コード変更がないため pytest・実機テストは不要（不要であることを design.md に明記する）
+
+#### 運用メモ
+
+- 汎用性のある改善は、完了後に DEV_TEMPLATE への還元（DEV_TEMPLATE 側の update-XXX 案件）を検討する
+- ルートの `.gitignore` はグローバル gitignore（`~/.gitignore_global`）の影響を受けるため、未追跡状態からコミットに含める場合は `git add -f` が必要（update-001 で追跡開始済み）
+
 ### ドキュメント作成ルール
 
-- **実装前に必ず「要求仕様書」と「機能設計書」を作成し、案件フォルダにファイル保存すること**
+- **実装（反映）前に必ず案件種別に応じたドキュメントを作成し、案件フォルダにファイル保存すること**
+  - feat: 要求仕様書（`requirements.md`）と機能設計書（`design.md`）
+  - bug: 修正計画（`investigation.md`）。要求仕様書・機能設計書の変更が必要な場合はその変更案も併せて保存する
+  - update: 調査記録（`README.md`）と反映設計書（`design.md`）。詳細は「ドキュメント更新フロー（update-XXX 案件）」に従う
 - ドキュメントが保存されていない場合は、**実装を中止**する
 - 要求仕様書：何を達成すべきか（入出力、制約、品質基準）。作成時は `docs/REQUIREMENTS_STANDARD.md` の基準に従うこと
 - 機能設計書：どう実現するか（モジュール構成、アルゴリズム、データ構造）。作成時は `docs/DESIGN_STANDARD.md` の基準に従うこと
-- ドキュメントは `docs/issues/{案件フォルダ}/` に置く（`requirements.md`, `design.md`）
+- ドキュメントは `docs/issues/{案件フォルダ}/` に置く。ファイル名は上記の案件種別ごとの必須ドキュメント定義に従う
 - **/clear 後でも実装がスムーズにできるよう、必要な情報を全て記述する**
 - 暗黙知に頼らず、**自己完結したドキュメント**にする（前の会話コンテキストがなくても実装できること）
 - レビュー実行時は `docs/REVIEW_CRITERIA.md` の基準に従うこと
@@ -273,7 +303,7 @@ codex exec resume {SESSION_ID} -o docs/issues/{案件フォルダ}/reviews/codex
 
 ### 案件管理
 
-- **BACKLOG.md**: 全案件（バグ・機能追加）の一覧とステータス
+- **BACKLOG.md**: 全案件（機能追加 feat / 不具合修正 bug / ドキュメント更新 update / 調査 inv）の一覧とステータス
 - **CHANGELOG.md**: リリース履歴
 - **issues/**: 個別案件のフォルダ
 
@@ -281,13 +311,15 @@ codex exec resume {SESSION_ID} -o docs/issues/{案件フォルダ}/reviews/codex
 
 ```
 docs/issues/
-└── {type}-{number}-{slug}/    # 例: bug-001-xxx, feat-002-yyy
+└── {type}-{number}-{slug}/    # 例: bug-001-xxx, feat-002-yyy, update-001-zzz
     ├── README.md              # 概要、ステータス、再現手順
     ├── requirements.md        # 要求仕様書（機能追加時、REQUIREMENTS_STANDARD.md 準拠）
     ├── design.md              # 機能設計書（機能追加時、DESIGN_STANDARD.md 準拠）
     ├── investigation.md       # 不具合の調査・修正計画（BUGFIX_STANDARD.md 準拠）
     └── reviews/               # Codexレビューの結果（codex-NN.result.md のみ git 管理。full.log は gitignore）
 ```
+
+update 案件は requirements.md / investigation.md を持たず、README.md（調査）・design.md（反映設計）・reviews/ で構成される。
 
 ### 命名規則
 
