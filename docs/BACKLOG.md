@@ -4,6 +4,7 @@
 
 | ID | Type | Title | Status |
 |----|------|-------|--------|
+| [update-001](issues/update-001-adopt-dev-template/) | Update | DEV_TEMPLATE 最新版の運用ルール取り込み | Closed |
 | feat-009 | Feature | Camera Calibration - Auto Capture (Stability Trigger) | Closed |
 | feat-010 | Feature | Camera Calibration - Coverage Heatmap | Closed |
 | [feat-011](issues/feat-011-calibration-calculation/) | Feature | Camera Calibration - Calibration Calculation + Result Display | Closed |

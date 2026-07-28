@@ -1,0 +1,42 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environments
+.env
+.venv/
+venv/
+
+# VSCode settings
+.vscode/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+*.csv
+
+# Media files
+*.bmp
+*.jpg
+*.png
+*.jpeg
+*.mp4
+*.raw
+
+# Backup/temporary files
+*~
+
+# codex
+.codex/
+
+# claudecode
+.claude/settings.local.json
+.claude/handovers/
+
+# Codexレビューの過程ログはローカルのみ（result.md は git 管理する）
+docs/issues/*/reviews/*.full.log

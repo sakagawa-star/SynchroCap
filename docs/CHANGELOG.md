@@ -19,6 +19,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Camera Settings（Tab2）と同じ設計思想に統一
 
 ### Changed
+- [update-001](issues/update-001-adopt-dev-template/) DEV_TEMPLATE 最新版の運用ルール取り込み（ドキュメントのみ、コード変更なし）
+  - `CLAUDE.md`: 実装の Sonnet サブエージェント委任・git 操作の Opus サブエージェント委任の新設、Codex レビューのバックグラウンド実行ルール、完了ステップ8への README.md 更新義務、bug フローの README 記録先明確化、案件ディレクトリ構成図への `reviews/` 追加
+  - `docs/REVIEW_CRITERIA.md`: テンプレート版へ更新（「1.10 重要度分類（ドキュメント）」新設。「不具合修正時は investigation.md も対象」の一文は保持）
+  - `docs/BUGFIX_STANDARD.md`: テンプレート版へ更新（1.1 現象に「エラーメッセージ: 完全なトレースバック」追加。テストコマンドは CLAUDE.md「テスト」を正とする）
+  - `docs/DESIGN_STANDARD.md`: テンプレート版へ更新（例示の汎用化のみ）
+  - `.gitignore`: `.claude/settings.local.json`・`.claude/handovers/`・`docs/issues/*/reviews/*.full.log` を追加
 - [feat-018](issues/feat-018-encode-quality-improvement/) Raw→MP4 Encode Quality Improvement
   - `tools/raw_tool.py` のエンコードオプションを高品質化: CBR 2200kbps → Constant QP (qp=20)、preset p4 → p7、yuv420p → yuv444p (profile rext)
   - `--qp` CLIオプション追加（0〜51、デフォルト20）
