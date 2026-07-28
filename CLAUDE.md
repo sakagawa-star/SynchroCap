@@ -132,6 +132,16 @@ git のコミット・プッシュは、Claude Code 本体が直接実行する�
 - **PTP Slave必須**: 全カメラがPTP Slaveになることが録画開始の前提条件
 - **DEFER_ACQUISITION_START**: 複数カメラの同時開始に必須
 
+## 設計ルール（全案件共通）
+- **カメラ設定変更禁止ルール**: Calibrationタブはカメラ設定を変更しない（Resolution, PixelFormat, FrameRate, Trigger Interval, Auto White Balance, White Balance, Auto Exposure, Exposure, Auto Gain, Gain）。設定変更はCamera Settingsタブのみが許可される
+- **タブ番号規約**: プロジェクト全体で1-indexed（Tab1=Channel Manager, Tab2=Camera Settings, Tab3=Multi View, Tab4=Camera Settings Viewer, Tab5=Calibration）。ソースコードの変数名・ログメッセージもこの規約に従う
+- **設定変更UIの設計思想**: 設定値はメインUI上で直接編集しない。読み取り専用の値表示 + クリックでダイアログ（OK/Cancel）方式を使用する。これにより、マウスホイール等による意図しない設定変更を防止する（Camera Settings, Calibrationタブ共通）
+
+## 案件の進捗管理
+
+- 案件の一覧・ステータス（Open / In Progress / On Hold / Closed）は `docs/BACKLOG.md` で一元管理する。CLAUDE.md には案件のステータスを記載しない
+- 完了案件の詳細は `docs/CHANGELOG.md` と各案件フォルダ（`docs/issues/`）を参照する
+
 ## 開発方針
 
 - **シンプルな機能を一つずつ作り、積み重ねて目的を達成する**
@@ -284,56 +294,3 @@ docs/issues/
 - フォルダ名は英語で統一（例: `bug-001-cannot-restart-recording`）
 - 案件フォルダは完了後も削除・移動しない
 
-## 現在進行中の案件
-
-feat-014: Wide-Angle Lens Support (On Hold — カメラ映像が撮れないため手動テスト不可。実装・自動テスト完了済み)
-feat-015: Export Improvements - Naming Convention & Completion Notification (On Hold — 同上)
-feat-021: ChArUco Board Capture Guide (Open — 撮影ガイドを参考資料として整備済み `docs/issues/feat-021-charuco-capture-guide/capture_guide.md`。アプリへの取り込み方は未定)
-
-### カメラキャリブレーション全体計画（feat-008〜013）
-
-```
-feat-008: ライブビュー + ボード検出 (Tab5追加) ← 完了
-    │
-    ▼
-feat-009: 自動キャプチャ（安定検出トリガー） ← 完了
-    │
-    ▼
-feat-010: カバレッジヒートマップ ← 完了
-    │
-    ▼
-feat-011: キャリブレーション計算 + 結果表示 ← 完了
-    │
-    ▼
-feat-012: エクスポート (Pose2Sim TOML + JSON) ← 完了
-    │
-    ▼
-feat-013: セッション保存/再開（Board Settings の永続化を含む） ← 完了
-```
-
-- feat-009〜011は直列依存（各ステップが前のステップの成果物を前提とする）
-- feat-012, feat-013はfeat-011完了後に着手可能
-- feat-013: Board Settings（board_type, cols, rows, square_mm, marker_mm）の保存/復元を要件に含めること
-- 全モジュールは `src/synchroCap/` 内に配置（SynchroCapの一部として統合）
-
-### 設計ルール（全案件共通）
-- **カメラ設定変更禁止ルール**: Calibrationタブはカメラ設定を変更しない（Resolution, PixelFormat, FrameRate, Trigger Interval, Auto White Balance, White Balance, Auto Exposure, Exposure, Auto Gain, Gain）。設定変更はCamera Settingsタブのみが許可される
-- **タブ番号規約**: プロジェクト全体で1-indexed（Tab1=Channel Manager, Tab2=Camera Settings, Tab3=Multi View, Tab4=Camera Settings Viewer, Tab5=Calibration）。ソースコードの変数名・ログメッセージもこの規約に従う
-- **設定変更UIの設計思想**: 設定値はメインUI上で直接編集しない。読み取り専用の値表示 + クリックでダイアログ（OK/Cancel）方式を使用する。これにより、マウスホイール等による意図しない設定変更を防止する（Camera Settings, Calibrationタブ共通）
-
-## 完了済み案件
-
-- **feat-024**: Camera Settings Viewer - PTP Consistency Check → `docs/issues/feat-024-viewer-ptp-check/`
-- **feat-023**: Camera Settings Viewer - Exposure Consistency Check → `docs/issues/feat-023-viewer-exposure-check/`
-- **feat-022**: GUI Calibration - Lens Model Selection (Normal / Wide) → `docs/issues/feat-022-gui-lens-model-selection/`
-- **bug-009**: 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする → `docs/issues/bug-009-collinear-corners-crash/`
-- **feat-020**: Offline Calibration - Spec-based Intrinsic Guess (--use-spec-guess / --fix-aspect-ratio) → `docs/issues/feat-020-spec-intrinsic-guess/`
-- **feat-018**: Raw→MP4 Encode Quality Improvement → `docs/issues/feat-018-encode-quality-improvement/`
-- **feat-013**: Camera Calibration - Session Save/Resume (Board Settings) → `docs/issues/feat-013-session-save-resume/`
-- **feat-011**: Camera Calibration - Calibration Calculation + Result Display → `docs/issues/feat-011-calibration-calculation/`
-- **feat-012**: Camera Calibration - Export (Pose2Sim TOML + JSON) → `docs/issues/feat-012-export-pose2sim/`
-- **feat-010**: Camera Calibration - Coverage Heatmap → `docs/issues/feat-010-coverage-heatmap/`
-- **feat-009**: Camera Calibration - Auto Capture (Stability Trigger) → `docs/issues/feat-009-manual-capture-calibration/`
-- **bug-007**: Calibration Board Settings 誤操作防止 → `docs/issues/bug-007-calibration-spinbox-wheel-scroll/`
-- **feat-008**: Camera Calibration - Live View with Board Detection → `docs/issues/feat-008-camera-calibration/`
-- **inv-002**: `device_timestamp_ns` の意味の切り分け → `tools/timestamp_test.py` (ソフトウェアトリガー + TIMESTAMP_LATCH 方式)

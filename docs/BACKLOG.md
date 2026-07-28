@@ -2,29 +2,30 @@
 
 ## Open
 
-| ID | Type | Title | Status |
-|----|------|-------|--------|
-| [update-001](issues/update-001-adopt-dev-template/) | Update | DEV_TEMPLATE 最新版の運用ルール取り込み | Closed |
-| feat-009 | Feature | Camera Calibration - Auto Capture (Stability Trigger) | Closed |
-| feat-010 | Feature | Camera Calibration - Coverage Heatmap | Closed |
-| [feat-011](issues/feat-011-calibration-calculation/) | Feature | Camera Calibration - Calibration Calculation + Result Display | Closed |
-| [feat-012](issues/feat-012-export-pose2sim/) | Feature | Camera Calibration - Export (Pose2Sim TOML + JSON) | Closed |
-| [bug-008](issues/bug-008-heatmap-overwrite/) | Bug | ヒートマップの高密度領域が低密度領域に上書きされる | Closed |
-| [feat-013](issues/feat-013-session-save-resume/) | Feature | Camera Calibration - Session Save/Resume | Closed |
-| [feat-014](issues/feat-014-wide-angle-calibration/) | Feature | Camera Calibration - Wide-Angle Lens Support (8-coefficient model) | On Hold |
-| [feat-015](issues/feat-015-export-improvements/) | Feature | Export Improvements - Naming Convention & Completion Notification | On Hold |
-| [feat-016](issues/feat-016-toml-8-coeff-distortions/) | Feature | TOML Export — 8-Coefficient Distortions | Closed |
-| [feat-017](issues/feat-017-live-view-during-recording/) | Feature | Live View During Recording | Closed |
-| [feat-018](issues/feat-018-encode-quality-improvement/) | Feature | Raw→MP4 Encode Quality Improvement | Closed |
-| [feat-019](issues/feat-019-lens-model-selection/) | Feature | Offline Calibration - Lens Model Selection (Normal / Wide-Angle) | Open |
-| [feat-020](issues/feat-020-spec-intrinsic-guess/) | Feature | Offline Calibration - Spec-based Intrinsic Guess (--use-spec-guess) | Closed |
-| [bug-009](issues/bug-009-collinear-corners-crash/) | Bug | 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする | Closed |
-| [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open |
+| ID | Type | Title | Status | 備考 |
+|----|------|-------|--------|------|
+| [feat-014](issues/feat-014-wide-angle-calibration/) | Feature | Camera Calibration - Wide-Angle Lens Support (8-coefficient model) | On Hold | カメラ映像が撮れないため手動テスト不可。実装・自動テスト完了済み |
+| [feat-015](issues/feat-015-export-improvements/) | Feature | Export Improvements - Naming Convention & Completion Notification | On Hold | feat-014 と同じ理由（手動テスト不可） |
+| [feat-019](issues/feat-019-lens-model-selection/) | Feature | Offline Calibration - Lens Model Selection (Normal / Wide-Angle) | Open | |
+| [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open | 撮影ガイドは参考資料として整備済み（`issues/feat-021-charuco-capture-guide/capture_guide.md`）。アプリへの取り込み方は未定 |
 
 ## Closed
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [update-002](issues/update-002-single-source-backlog/) | Update | 案件進捗管理の BACKLOG 一本化（CLAUDE.md の二重管理解消） | 2026-07-28 |
+| [update-001](issues/update-001-adopt-dev-template/) | Update | DEV_TEMPLATE 最新版の運用ルール取り込み | 2026-07-28 |
+| [bug-009](issues/bug-009-collinear-corners-crash/) | Bug | 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする | 2026-06-10 |
+| [feat-020](issues/feat-020-spec-intrinsic-guess/) | Feature | Offline Calibration - Spec-based Intrinsic Guess (--use-spec-guess) | 2026-06-09 |
+| [feat-018](issues/feat-018-encode-quality-improvement/) | Feature | Raw→MP4 Encode Quality Improvement | 2026-03-27 |
+| [feat-017](issues/feat-017-live-view-during-recording/) | Feature | Live View During Recording | 2026-03-23 |
+| [feat-016](issues/feat-016-toml-8-coeff-distortions/) | Feature | TOML Export — 8-Coefficient Distortions | 2026-03-21 |
+| [feat-013](issues/feat-013-session-save-resume/) | Feature | Camera Calibration - Session Save/Resume | 2026-03-18 |
+| [bug-008](issues/bug-008-heatmap-overwrite/) | Bug | ヒートマップの高密度領域が低密度領域に上書きされる | 2026-03-18 |
+| [feat-012](issues/feat-012-export-pose2sim/) | Feature | Camera Calibration - Export (Pose2Sim TOML + JSON) | 2026-03-18 |
+| [feat-011](issues/feat-011-calibration-calculation/) | Feature | Camera Calibration - Calibration Calculation + Result Display | 2026-03-18 |
+| [feat-010](issues/feat-010-coverage-heatmap/) | Feature | Camera Calibration - Coverage Heatmap | 2026-03-11 |
+| [feat-009](issues/feat-009-manual-capture-calibration/) | Feature | Camera Calibration - Auto Capture (Stability Trigger) | 2026-03-09 |
 | [feat-024](issues/feat-024-viewer-ptp-check/) | Feature | Camera Settings Viewer - PTP Consistency Check | 2026-07-09 |
 | [feat-023](issues/feat-023-viewer-exposure-check/) | Feature | Camera Settings Viewer - Exposure Consistency Check | 2026-07-08 |
 | [feat-022](issues/feat-022-gui-lens-model-selection/) | Feature | GUI Calibration - Lens Model Selection (Normal / Wide) | 2026-07-08 |

@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Camera Settings（Tab2）と同じ設計思想に統一
 
 ### Changed
+- [update-002](issues/update-002-single-source-backlog/) 案件進捗管理の BACKLOG 一本化（ドキュメントのみ、コード変更なし）
+  - `CLAUDE.md`: 「現在進行中の案件」「完了済み案件」「カメラキャリブレーション全体計画」を削除し、BACKLOG（ステータスの正）・CHANGELOG（詳細の正）との二重管理を解消。「設計ルール（全案件共通）」を独立セクションに昇格、「案件の進捗管理」セクションを新設
+  - `docs/BACKLOG.md`: Open 表を進行中案件のみに再編し「備考」列を追加（On Hold 理由等を CLAUDE.md から移記）。Closed 12件を Resolved 日付付きで Closed 表へ移動
 - [update-001](issues/update-001-adopt-dev-template/) DEV_TEMPLATE 最新版の運用ルール取り込み（ドキュメントのみ、コード変更なし）
   - `CLAUDE.md`: 実装の Sonnet サブエージェント委任・git 操作の Opus サブエージェント委任の新設、Codex レビューのバックグラウンド実行ルール、完了ステップ8への README.md 更新義務、bug フローの README 記録先明確化、案件ディレクトリ構成図への `reviews/` 追加
   - `docs/REVIEW_CRITERIA.md`: テンプレート版へ更新（「1.10 重要度分類（ドキュメント）」新設。「不具合修正時は investigation.md も対象」の一文は保持）
