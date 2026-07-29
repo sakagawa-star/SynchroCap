@@ -10,7 +10,8 @@ PTP (Precision Time Protocol, IEEE 1588) を使用して複数の産業用カメ
 - SRAW形式によるRaw録画
 - マルチビューでの複数カメラプレビュー
 - フレームタイムスタンプのCSV記録
-- カメラキャリブレーション（ChArUcoボード自動検出、8係数歪みモデル、Pose2Simエクスポート）
+- カメラキャリブレーション（ChArUcoボード自動検出、レンズモデル選択 Normal 5係数 / Wide-Angle 8係数、Pose2Simエクスポート）
+- 録画中のライブビュー継続（Multi View）
 
 ## 技術スタック
 
@@ -77,10 +78,7 @@ sudo phc2sys -s enp3s0 -c CLOCK_REALTIME -O 0 -w
 
 ### 2. IC4 SDKのインストール
 
-```bash
-pip install imagingcontrol4>=1.2.0
-pip install imagingcontrol4pyside6
-```
+IC4 の Python パッケージ（`imagingcontrol4`, `imagingcontrol4pyside6`）は手順4の `setup_env.sh` で micromamba 環境内に導入されるため、ここでの個別インストールは不要です。GigE カメラ用のシステム側セットアップ（udev ルール等）が必要な場合は The Imaging Source のドキュメントに従ってください。
 
 ### 3. ffmpegのインストール
 
@@ -93,19 +91,19 @@ ffmpeg -encoders | grep nvenc
 
 > NVIDIA GPU対応ffmpegのビルド手順は [dev/tutorials/08_multi_cam_parallel/Readme.md](dev/tutorials/08_multi_cam_parallel/Readme.md) の「Build FFmpeg with NVIDIA GPU」セクションを参照してください。
 
-### 4. Python仮想環境の構築
+### 4. Python環境の構築（micromamba）
+
+micromamba で専用環境（環境名 `SynchroCap`、Python 3.10）を作成し、依存パッケージ（IC4 SDK、opencv、numpy 等）を一括インストールします:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install imagingcontrol4>=1.2.0 imagingcontrol4pyside6
+bash setup_env.sh
 ```
 
 ### 5. アプリケーションの起動
 
 ```bash
 cd src/synchroCap
-python main.py
+micromamba run -n SynchroCap python main.py
 ```
 
 ## アプリケーション構成
@@ -117,8 +115,8 @@ python main.py
 | Tab1 | Channel Manager | カメラとチャンネルID (01-99) の紐付け管理 |
 | Tab2 | Camera Settings | 個別カメラのプロパティ設定（Resolution, PixelFormat, FPS, Trigger, WB, Exposure, Gain） |
 | Tab3 | Multi View | マルチカメラプレビュー・PTP同期録画 |
-| Tab4 | Camera Settings Viewer | 全カメラの設定値一覧表示・設定一致チェック |
-| Tab5 | Calibration | カメラキャリブレーション（ライブビュー + ボード検出 + 自動キャプチャ + 計算 + エクスポート） |
+| Tab4 | Camera Settings Viewer | 全カメラの設定値一覧表示・一致チェック（設定値、Exposure 実値、PTP 有効/Slave 状態） |
+| Tab5 | Calibration | カメラキャリブレーション（ライブビュー + ボード検出 + 自動キャプチャ + レンズモデル選択 + 計算 + エクスポート） |
 
 ## 録画の仕組み
 
@@ -127,6 +125,8 @@ python main.py
 3. Action Scheduler (Action0) に開始時刻を設定し、FrameStartを同時発火
 4. 各カメラごとに独立したスレッドでフレームを取得・書き込み
 5. Duration経過で自動停止
+
+録画中も Multi View のライブビューは継続表示されます（録画開始・停止時に一時的に途切れます）。
 
 ### 出力形式
 
@@ -146,7 +146,7 @@ Tab5 (Calibration) では、カメラの内部パラメータ（焦点距離、�
 1. **ライブビュー + ボード検出**: カメラを選択するとライブビューが開始し、ChArUcoボードをリアルタイム検出
 2. **自動キャプチャ**: ボードを2秒間安定して検出すると自動的にキャプチャ（3秒クールダウン）
 3. **カバレッジヒートマップ**: 検出済みコーナーの分布をヒートマップでオーバーレイ表示（次にボードをどこに置くべきかを可視化）
-4. **キャリブレーション計算**: 4枚以上キャプチャ後、カメラ行列・歪み係数（8係数 Rational Model）・RMS再投影誤差を算出
+4. **キャリブレーション計算**: 4枚以上キャプチャ後、カメラ行列・歪み係数・RMS再投影誤差を算出。歪み係数はレンズモデル選択に従う（Normal: 標準5係数 k1,k2,p1,p2,k3 / Wide-Angle: Rational 8係数 k1,k2,p1,p2,k3,k4,k5,k6）
 5. **エクスポート**: Pose2Sim互換TOML + 汎用JSON形式で出力
 
 ### ボード設定
@@ -158,6 +158,7 @@ Tab5 (Calibration) では、カメラの内部パラメータ（焦点距離、�
 | 正方形サイズ | 30.0 mm |
 | マーカーサイズ | 22.0 mm |
 | ArUco辞書 | DICT_6X6_250 |
+| レンズモデル | Normal（Wide-Angle と選択制） |
 
 ボード設定はアプリ終了後も永続化されます（`~/.local/share/synchroCap/board_settings.json`）。
 
@@ -165,8 +166,8 @@ Tab5 (Calibration) では、カメラの内部パラメータ（焦点距離、�
 
 | ファイル | 内容 |
 |----------|------|
-| `cam{serial}_intrinsics.toml` | Pose2Sim互換（カメラ行列、歪み係数4パラメータ） |
-| `cam{serial}_intrinsics.json` | OpenCV完全互換（カメラ行列、歪み係数8パラメータ） |
+| `cam{serial}_intrinsics.toml` | Pose2Sim互換（カメラ行列、歪み係数。係数の個数はレンズモデル選択に追従: Normal 5 / Wide-Angle 8） |
+| `cam{serial}_intrinsics.json` | OpenCV完全互換（カメラ行列、歪み係数。係数の個数は同上） |
 
 保存先: `captures/{timestamp}/intrinsics/cam{serial}/`
 
@@ -174,8 +175,8 @@ Tab5 (Calibration) では、カメラの内部パラメータ（焦点距離、�
 
 | ツール | 説明 |
 |--------|------|
-| `tools/offline_calibration.py` | 保存済みChArUco画像からオフラインキャリブレーションを実行 |
-| `tools/raw_tool.py` | Rawファイルの検証・表示・エンコード |
+| `tools/offline_calibration.py` | 保存済みChArUco画像からオフラインキャリブレーションを実行（`--lens`、`--use-spec-guess` / `--focal-mm` / `--pixel-pitch-mm`、`--fix-aspect-ratio` 対応） |
+| `tools/raw_tool.py` | Rawファイルの検証・表示・MP4エンコード（Constant QP。`--qp` 0〜51、デフォルト20） |
 | `tools/calibrate_intrinsics.py` | チェスボードからのキャリブレーション（レガシー） |
 
 ## ディレクトリ構成
@@ -199,13 +200,21 @@ SynchroCap/
 │       ├── stability_trigger.py     # 安定検出トリガー
 │       ├── board_settings_store.py  # Board Settings永続化
 │       ├── channel_registry.py      # チャンネル登録管理
-│       └── device_resolver.py       # シリアル→DeviceInfo解決
+│       ├── device_resolver.py       # シリアル→DeviceInfo解決
+│       ├── resourceselector.py      # IC4 リソースセレクタ
+│       ├── chktimestat.py           # タイムスタンプ統計
+│       └── ptp_sync_check.py        # PTP同期チェック
 ├── dev/
 │   └── tutorials/                   # チュートリアル・サンプルコード
 ├── docs/                            # ドキュメント
 │   ├── BACKLOG.md                   # 案件一覧
 │   ├── CHANGELOG.md                 # リリース履歴
 │   ├── architecture.md              # アーキテクチャ概要
+│   ├── REQUIREMENTS_STANDARD.md     # 要求仕様書 記述基準
+│   ├── DESIGN_STANDARD.md           # 機能設計書 記述基準
+│   ├── BUGFIX_STANDARD.md           # 不具合修正 記述基準
+│   ├── REVIEW_CRITERIA.md           # レビュー基準
+│   ├── TECH_STACK.md                # 技術スタック定義書
 │   └── issues/                      # 個別案件フォルダ
 ├── tools/                           # CLIツール
 ├── tests/                           # テストコード

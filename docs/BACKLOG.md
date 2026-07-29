@@ -13,6 +13,7 @@
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [update-004](issues/update-004-readme-refresh/) | Update | README.md の最新化（feat-016〜024 の追従） | 2026-07-29 |
 | [update-003](issues/update-003-doc-update-flow/) | Update | ドキュメント更新フロー（update-XXX 案件）の明文化 | 2026-07-28 |
 | [update-002](issues/update-002-single-source-backlog/) | Update | 案件進捗管理の BACKLOG 一本化（CLAUDE.md の二重管理解消） | 2026-07-28 |
 | [update-001](issues/update-001-adopt-dev-template/) | Update | DEV_TEMPLATE 最新版の運用ルール取り込み | 2026-07-28 |

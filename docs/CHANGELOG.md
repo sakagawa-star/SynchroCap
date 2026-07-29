@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Camera Settings（Tab2）と同じ設計思想に統一
 
 ### Changed
+- [update-004](issues/update-004-readme-refresh/) README.md の最新化（ドキュメントのみ、コード変更なし）
+  - README 最終更新（2026-03-21）以降の feat-016〜024・bug-009 の変更を追従: レンズモデル選択制（Normal 5係数デフォルト / Wide-Angle 8係数、OpenCV 格納順表記）、エクスポート係数の 5/8 可変化、Tab4 の Exposure / PTP チェック、録画中ライブビュー継続、CLI オプション（`--lens`・`--use-spec-guess` 系・`--qp`）、ディレクトリ構成の欠落分
+  - セットアップ手順を実体に整合: `python -m venv` → `bash setup_env.sh`（micromamba）、起動を `micromamba run -n SynchroCap python main.py` に変更、手順2の生 pip install を削除
+  - 本 CHANGELOG の feat-022 記載の係数順序誤記（k1〜k6,p1,p2 → k1,k2,p1,p2,k3,k4,k5,k6）を訂正
 - [update-003](issues/update-003-doc-update-flow/) ドキュメント更新フロー（update-XXX 案件）の明文化（ドキュメントのみ、コード変更なし）
   - `CLAUDE.md`: 「ドキュメント更新フロー（update-XXX 案件）」セクションを新設（適用範囲・7ステップ・運用メモ）。update-001/002 で実運用したフローを恒久ルール化
   - 整合修正4箇所: ドキュメント作成ルールを案件種別ごとの必須ドキュメント定義（feat/bug/update）に変更、配置ルールのファイル名列挙を種別定義参照に変更、案件管理の BACKLOG 説明に update / inv を追加、案件ディレクトリ構成図に update 案件の構成注記を追加
@@ -52,7 +56,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - 判定（2台以上）: 全カメラ AE=Off かつ Exposure値一致で OK。AE≠Off のカメラは `Auto` 表示で NG（全カメラで AE=Continuous に揃っていても NG。AE有効時は露光が独立変動しシャッタータイミングが揃わないため）。カメラ1台以下は既存どおり無条件 OK
   - 背景: Exposure不揃いはシャッタータイミングのずれを招きフレーム同期を阻害する。既存AE列は「設定値の一致」しか見ないため「全カメラAuto」がOKになる穴があり、本列で解消
 - [feat-022](issues/feat-022-gui-lens-model-selection/) GUI Calibration - Lens Model Selection (Normal / Wide)
-  - Tab5（Calibration）の Board Settings に「Lens」行を追加し、レンズモデルを Normal（標準5係数 k1,k2,p1,p2,k3）/ Wide-Angle（Rational 8係数 k1〜k6,p1,p2）から選択可能にした（従来は wide 固定）
+  - Tab5（Calibration）の Board Settings に「Lens」行を追加し、レンズモデルを Normal（標準5係数 k1,k2,p1,p2,k3）/ Wide-Angle（Rational 8係数 k1,k2,p1,p2,k3,k4,k5,k6）から選択可能にした（従来は wide 固定）
   - 選択値は `board_settings.json` に `lens_model` キーで永続化（再起動後も保持）。GUI 初期値・欠落/不正値フォールバックは `"normal"`
   - `CalibrationWidget._display_calibration_result()` を歪み係数長（5/8）追従に変更（normal 選択時の `IndexError` を防止）
   - `CalibrationEngine.calibrate()` は feat-019 で `lens_model` 対応済みのため GUI から渡すのみ。エクスポート（TOML/JSON）の歪み配列長も選択に自動追従
