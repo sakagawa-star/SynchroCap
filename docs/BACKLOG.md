@@ -13,6 +13,7 @@
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [update-005](issues/update-005-adopt-herdr-review/) | Update | DEV_TEMPLATE 改訂の取り込み（Herdr レビュー方式ほか） | 2026-08-28 |
 | [update-004](issues/update-004-readme-refresh/) | Update | README.md の最新化（feat-016〜024 の追従） | 2026-07-29 |
 | [update-003](issues/update-003-doc-update-flow/) | Update | ドキュメント更新フロー（update-XXX 案件）の明文化 | 2026-07-28 |
 | [update-002](issues/update-002-single-source-backlog/) | Update | 案件進捗管理の BACKLOG 一本化（CLAUDE.md の二重管理解消） | 2026-07-28 |
@@ -48,3 +49,14 @@
 | [bug-004](issues/bug-004-framerate-not-applied-with-action-scheduler/) | Bug | フレームレート設定が反映されない場合がある | 2026-02-09 |
 | [bug-005](issues/bug-005-incorrect-expected-frames-in-report/) | Bug | Recording Reportのexpected値が間違っている | 2026-02-09 |
 | [bug-006](issues/bug-006-incorrect-mp4-framerate/) | Bug | MP4ファイルのフレームレートが正しくない | 2026-02-10 |
+
+## ステータス凡例
+
+- **Open**: 起票済み・未着手
+- **In Progress**: 調査・実装中
+- **Review**: レビュー中
+- **On Hold**: 一時中止（凍結）。再開する場合も、そのまま中止する場合もある。On Hold にする際は、Open 表の備考に日付・理由・再開点を記録し、案件フォルダの README.md のステータスも On Hold に更新する（README.md が未作成の案件では、概要と現在のステータスを記した README.md を作成して記録する）
+- **Closed**: 完了
+- **Cancelled**: 取りやめ・破棄（ドキュメントは履歴として残す）
+
+2表運用（update-002）との対応: Open 表に置けるステータスは Open / In Progress / Review / On Hold。Closed / Cancelled になった行は Open 表から削除し、Closed 表へ Resolved 日付付きで移動する（Cancelled の場合も取りやめ日を Resolved 列に記録する）。

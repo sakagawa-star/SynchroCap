@@ -37,6 +37,3 @@ Thumbs.db
 # claudecode
 .claude/settings.local.json
 .claude/handovers/
-
-# Codexレビューの過程ログはローカルのみ（result.md は git 管理する）
-docs/issues/*/reviews/*.full.log
