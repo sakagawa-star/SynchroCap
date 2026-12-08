@@ -8,7 +8,7 @@ It toggles each camera’s PTP property (if available), waits for convergence, q
 * Ubuntu with `linuxptp` installed (`pmc` accessible; UDS at `/var/run/ptp4l`)
 * The Imaging Source `imagingcontrol4` (IC4) Python package
 * Cameras exposing PTP properties (any of: `PtpEnable`/`GevIEEE1588Enable` and `PtpStatus`/`GevIEEE1588Status`)
-* No `sudo` required (script uses `pmc -u` over UDS)
+* `sudo` may be required: the script first runs `pmc -u` over UDS without `sudo`; if the ptp4l socket is root-only (as with the root systemd units in the linuxptp section below), it asks for the sudo password (`sudo -v`) and runs `pmc` via `sudo`
 
 ## What the script does
 
@@ -240,7 +240,7 @@ The program latches device timestamps, verifies PTP offsets, schedules a common 
   * Ensure all cameras report **`Slave`** before capture. Quick sanity check:
 
     ```bash
-    pmc -u -b 0 -d 0 'GET CURRENT_DATA_SET'
+    sudo pmc -u -b 0 -d 0 'GET CURRENT_DATA_SET'
     # Expect stepsRemoved close to 0 and each camera’s status = Slave
     ```
 
@@ -393,7 +393,7 @@ Two convenient options:
 * **Cameras won’t reach Slave:**
 
   * Verify GM is active; check NIC, PTP profile, and that `ptp4l`/switch allow two-step/one-step as needed.
-  * `pmc -u -b 0 -d 0 'GET CURRENT_DATA_SET'` and inspect `stepsRemoved` and port states.
+  * `sudo pmc -u -b 0 -d 0 'GET CURRENT_DATA_SET'` and inspect `stepsRemoved` and port states.
 * **NVENC not available:**
 
   * Switch to software HEVC (`-c:v libx265`) or H.264 (`-c:v libx264`) in `build_ffmpeg_command`.
@@ -410,13 +410,13 @@ Project licensing follows the terms you apply to this repository. IC4 and camera
 ---
 # linuxptp (ptp4l / phc2sys / pmc) — Quick README
 
-> Your app talks to `pmc` at **`/var/run/ptp4l`**. Make sure `ptp4l` creates its Unix socket there (use `-s /var/run/ptp4l` or the systemd unit below).
+> Your app talks to `pmc` at **`/var/run/ptp4l`**. This is ptp4l's default UNIX socket path (`uds_address`), so no option is needed. Do **not** pass `-s` to ptp4l: it means client-only (Slave-only) mode, not a socket path.
 
 ## Goal & Prereqs
 
 * Make the PC a **PTP Grand Master (GM)** (or a Slave to an external GM) so cameras converge to **Slave**.
   * The `phc2sys` commands below (Quick test, systemd) are for the **PC-as-GM** setup with an NTP-synchronized system clock: they sync **system clock → NIC PHC**.
-  * If the PC is a **Slave to an external GM**, `ptp4l` already steers the PHC, so reverse the direction (`phc2sys -s <iface> -c CLOCK_REALTIME`) and stop NTP time sync on the PC (e.g., `sudo timedatectl set-ntp false`); otherwise NTP and `phc2sys` would both steer the system clock.
+  * If the PC is a **Slave to an external GM**, the ptp4l config below must be switched too: set `serverOnly 0` and `clientOnly 1` (with `serverOnly 1` the port never leaves the MASTER role, so it cannot sync to an external GM). Then `ptp4l` steers the PHC, so reverse the `phc2sys` direction (`phc2sys -s <iface> -c CLOCK_REALTIME`) and stop NTP time sync on the PC (e.g., `sudo timedatectl set-ntp false`); otherwise NTP and `phc2sys` would both steer the system clock.
 * NIC must support **hardware timestamping** (`ethtool -T <iface>`).
 * Install `linuxptp` (`ptp4l`, `phc2sys`, `pmc`) and `ethtool`.
 
@@ -434,22 +434,29 @@ ethtool -T enp3s0           # confirm HW timestamping
 Terminal 1 — `ptp4l` (GM), UDPv4/E2E/2step, socket at `/var/run/ptp4l`:
 
 ```bash
-sudo ptp4l -i enp3s0 -f /dev/stdin -2 -m -s /var/run/ptp4l <<'EOF'
+sudo ptp4l -i enp3s0 -f /dev/stdin -m <<'EOF'
 [global]
-time_stamping=hardware
-network_transport=UDPv4
-delay_mechanism=E2E
-twoStepFlag=1
-defaultDS.domainNumber=0
-gmCapable=1
-priority1=10
-slaveOnly=0
+time_stamping          hardware
+network_transport      UDPv4
+delay_mechanism        E2E
+twoStepFlag            1
+domainNumber           0
+gmCapable              1
+priority1              1
+priority2              1
+clientOnly             0
+clockClass             6
+serverOnly             1
+fault_reset_interval   4
+tx_timestamp_timeout   200
 [enp3s0]
-logAnnounceInterval=1
-logSyncInterval=-3
-logMinDelayReqInterval=0
+logAnnounceInterval    1
+logSyncInterval        0
+logMinDelayReqInterval 0
 EOF
 ```
+
+> linuxptp config syntax is `key value` (whitespace-separated); `key=value` fails with `could not parse line`. Do not add `-2` (forces L2 and overrides `network_transport UDPv4`) or `-s` (client-only mode). These values are the configuration verified on the development PC: `priority1 1` + `serverOnly 1` keep the PC as GM, and `tx_timestamp_timeout 200` gives NICs with slow TX timestamps (e.g., Aquantia/atlantic) enough time.
 
 Terminal 2 — **sync system clock → PHC** (PC as GM; the PC's system clock is assumed to be NTP-synchronized, and the NIC PHC follows it):
 
@@ -462,14 +469,14 @@ sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 Terminal 3 — check state with `pmc` (same socket path as your app):
 
 ```bash
-pmc -u -s /var/run/ptp4l 'GET CURRENT_DATA_SET'
-pmc -u -s /var/run/ptp4l 'GET PORT_DATA_SET'
+sudo pmc -u -s /var/run/ptp4l 'GET CURRENT_DATA_SET'
+sudo pmc -u -s /var/run/ptp4l 'GET PORT_DATA_SET'
 # Expect GM PC: stepsRemoved = 0
 ```
 
-## Permissions (first time setup)
+## Permissions (optional — only if you run ptp4l/phc2sys without root)
 
-Create a `ptp` group and udev rule for `/dev/ptp*`:
+The systemd units below run as root, so this step is not needed for them. If you run `ptp4l`/`phc2sys` without root, create a `ptp` group and udev rule for `/dev/ptp*`:
 
 ```bash
 sudo groupadd -f ptp
@@ -480,63 +487,62 @@ sudo usermod -aG ptp $USER   # re-login afterwards
 
 ## systemd (recommended for production)
 
-`/etc/systemd/system/ptp4l.service`:
+`/etc/systemd/system/ptp4l-gm.service`:
 
 ```ini
 [Unit]
-Description=linuxptp ptp4l
+Description=PTP4L Grandmaster on enp3s0
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=root
-Group=ptp
-RuntimeDirectory=ptp4l
-RuntimeDirectoryMode=0775
-ExecStart=/usr/sbin/ptp4l -f /etc/linuxptp/ptp4l-gm.conf -i enp3s0 -2 -m -s /var/run/ptp4l
-CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
-AmbientCapabilities=CAP_NET_RAW CAP_NET_ADMIN
+ExecStart=/usr/sbin/ptp4l -i enp3s0 -f /etc/ptp4l-gm.conf -m
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-`/etc/linuxptp/ptp4l-gm.conf` (GM):
+> Runs as root (no `User=`/`Group=`). Do not add `RuntimeDirectory=ptp4l`: it creates `/run/ptp4l` as a directory, which collides with ptp4l's default socket path `/var/run/ptp4l` (= `/run/ptp4l`). Do not pass `-s` or `-2` (see Quick test).
+
+`/etc/ptp4l-gm.conf` (GM):
 
 ```ini
 [global]
-time_stamping=hardware
-network_transport=UDPv4
-delay_mechanism=E2E
-twoStepFlag=1
-defaultDS.domainNumber=0
-gmCapable=1
-priority1=10
-slaveOnly=0
+time_stamping          hardware
+network_transport      UDPv4
+delay_mechanism        E2E
+twoStepFlag            1
+domainNumber           0
+gmCapable              1
+priority1              1
+priority2              1
+clientOnly             0
+clockClass             6
+serverOnly             1
+fault_reset_interval   4
+tx_timestamp_timeout   200
 [enp3s0]
-logAnnounceInterval=1
-logSyncInterval=-3
-logMinDelayReqInterval=0
+logAnnounceInterval    1
+logSyncInterval        0
+logMinDelayReqInterval 0
 ```
 
-`/etc/systemd/system/phc2sys.service` (PC as GM with an NTP-synchronized system clock; for a Slave to an external GM, see **Goal & Prereqs**):
+`/etc/systemd/system/phc2sys-gm.service` (PC as GM with an NTP-synchronized system clock; for a Slave to an external GM, see **Goal & Prereqs**):
 
 ```ini
 [Unit]
-Description=linuxptp phc2sys
-After=ptp4l.service
-Requires=ptp4l.service
+Description=PHC2SYS clock sync for PTP Grandmaster
+After=ptp4l-gm.service
+Requires=ptp4l-gm.service
 
 [Service]
 Type=simple
-User=root
-Group=ptp
 ExecStart=/usr/sbin/phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
-CapabilityBoundingSet=CAP_SYS_TIME
-AmbientCapabilities=CAP_SYS_TIME
 Restart=on-failure
+RestartSec=5
 
 [Install]
 WantedBy=multi-user.target
@@ -546,7 +552,7 @@ Enable:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now ptp4l phc2sys
+sudo systemctl enable --now ptp4l-gm phc2sys-gm
 ```
 
 Optional capabilities (if you run without full root):
@@ -559,15 +565,17 @@ sudo setcap cap_sys_time+ep              /usr/sbin/phc2sys
 ## pmc cheatsheet (use the same socket path)
 
 ```bash
-pmc -u -s /var/run/ptp4l 'GET CURRENT_DATA_SET'       # GM/Slave, stepsRemoved, etc.
-pmc -u -s /var/run/ptp4l 'GET PORT_DATA_SET'          # per-port state
-pmc -u -s /var/run/ptp4l 'GET TIME_PROPERTIES_DATA_SET'
-pmc -u -s /var/run/ptp4l 'GET DEFAULT_DATA_SET'
+sudo pmc -u -s /var/run/ptp4l 'GET CURRENT_DATA_SET'       # GM/Slave, stepsRemoved, etc.
+sudo pmc -u -s /var/run/ptp4l 'GET PORT_DATA_SET'          # per-port state
+sudo pmc -u -s /var/run/ptp4l 'GET TIME_PROPERTIES_DATA_SET'
+sudo pmc -u -s /var/run/ptp4l 'GET DEFAULT_DATA_SET'
 ```
+
+> With the root systemd units above, `/var/run/ptp4l` is root-only (`srw-rw---- root root`), so use `sudo`. SynchroCap itself asks for the sudo password when it needs `pmc` (`ptp_sync_check.ensure_pmc_access()`).
 
 ## Troubleshooting (quick)
 
-* **`pmc: connect: Permission denied`** → Ensure `ptp4l` runs with `Group=ptp`, `RuntimeDirectoryMode=0775`, user in `ptp` group.
+* **`pmc` fails with `Permission denied`** → With the root systemd units above, the ptp4l socket is root-only; run `pmc` with `sudo` (SynchroCap prompts for the sudo password when needed).
 * **No `/dev/ptp*` or HW TS unsupported** → Check `ethtool -T`, apply udev rule, re-login.
 * **Cameras don’t go Slave** → Check `domainNumber`, remove extra GMs, test minimal topology.
 * **PC GM but `stepsRemoved != 0`** → Wrong config (not GM); use the GM conf above.

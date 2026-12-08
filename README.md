@@ -51,22 +51,29 @@ ethtool -T enp3s0
 ptp4lをGrandmasterモードで起動:
 
 ```bash
-sudo ptp4l -i enp3s0 -f /dev/stdin -2 -m -s /var/run/ptp4l <<'EOF'
+sudo ptp4l -i enp3s0 -f /dev/stdin -m <<'EOF'
 [global]
-time_stamping=hardware
-network_transport=UDPv4
-delay_mechanism=E2E
-twoStepFlag=1
-defaultDS.domainNumber=0
-gmCapable=1
-priority1=10
-slaveOnly=0
+time_stamping          hardware
+network_transport      UDPv4
+delay_mechanism        E2E
+twoStepFlag            1
+domainNumber           0
+gmCapable              1
+priority1              1
+priority2              1
+clientOnly             0
+clockClass             6
+serverOnly             1
+fault_reset_interval   4
+tx_timestamp_timeout   200
 [enp3s0]
-logAnnounceInterval=1
-logSyncInterval=-3
-logMinDelayReqInterval=0
+logAnnounceInterval    1
+logSyncInterval        0
+logMinDelayReqInterval 0
 EOF
 ```
+
+> 設定ファイルは「キー 値」を空白で区切る書式です（`key=value` の書式は ptp4l が解析できず起動に失敗します）。`-s` は「Slave 専用モード」の指定なので付けません。`-2` は L2 通信を強制して `network_transport UDPv4` を上書きするので付けません。UNIX ソケットは既定で `/var/run/ptp4l` に作られます。設定値は開発機で動作を確認している構成です（`priority1 1` と `serverOnly 1` で PC を GM に保つ。`tx_timestamp_timeout 200` は送信タイムスタンプの取得が遅い NIC への対策）。
 
 NIC の PHC（PTP Hardware Clock）をシステムクロックに同期（システムクロック → PHC）:
 

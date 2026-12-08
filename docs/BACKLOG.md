@@ -13,6 +13,7 @@
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [update-007](issues/update-007-ptp4l-doc-examples/) | Update | ptp4l の起動コマンドと設定例を実構成に合わせて修正 | 2026-12-08 |
 | [update-006](issues/update-006-phc2sys-direction/) | Update | PTP 手順の phc2sys の向きを実構成（システム時計→PHC）に修正 | 2026-12-08 |
 | [update-005](issues/update-005-adopt-herdr-review/) | Update | DEV_TEMPLATE 改訂の取り込み（Herdr レビュー方式ほか） | 2026-08-28 |
 | [update-004](issues/update-004-readme-refresh/) | Update | README.md の最新化（feat-016〜024 の追従） | 2026-07-29 |
