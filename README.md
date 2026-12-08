@@ -68,11 +68,15 @@ logMinDelayReqInterval=0
 EOF
 ```
 
-PHCとシステムクロックを同期:
+NIC の PHC（PTP Hardware Clock）をシステムクロックに同期（システムクロック → PHC）:
 
 ```bash
-sudo phc2sys -s enp3s0 -c CLOCK_REALTIME -O 0 -w
+sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 ```
+
+> この向きは、本手順のとおり PC が PTP Grandmaster になり、PC のシステムクロックが NTP で時刻同期していることを前提とします（Ubuntu 標準の `systemd-timesyncd` で可。`timedatectl` で `NTP service: active`、`System clock synchronized: yes` を確認）。時刻は NTP → システムクロック → PHC → カメラの順に伝わり、カメラの時刻も正しい時刻に揃います。逆向き（`-s enp3s0 -c CLOCK_REALTIME`）にすると、システムクロックを NTP と phc2sys が同時に制御して競合するため使いません。
+>
+> NTP は、ずれが大きいときにシステムクロックを一気に飛ばして合わせることがあり、その変化はカメラの時刻にも伝わります。録画は、PC 起動直後を避け、NTP 同期が安定してから行ってください。
 
 > 本番運用では systemd サービスとして登録することを推奨します。詳細は [dev/tutorials/08_multi_cam_parallel/Readme.md](dev/tutorials/08_multi_cam_parallel/Readme.md) の「systemd」セクションを参照してください。
 

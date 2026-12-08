@@ -415,6 +415,8 @@ Project licensing follows the terms you apply to this repository. IC4 and camera
 ## Goal & Prereqs
 
 * Make the PC a **PTP Grand Master (GM)** (or a Slave to an external GM) so cameras converge to **Slave**.
+  * The `phc2sys` commands below (Quick test, systemd) are for the **PC-as-GM** setup with an NTP-synchronized system clock: they sync **system clock → NIC PHC**.
+  * If the PC is a **Slave to an external GM**, `ptp4l` already steers the PHC, so reverse the direction (`phc2sys -s <iface> -c CLOCK_REALTIME`) and stop NTP time sync on the PC (e.g., `sudo timedatectl set-ntp false`); otherwise NTP and `phc2sys` would both steer the system clock.
 * NIC must support **hardware timestamping** (`ethtool -T <iface>`).
 * Install `linuxptp` (`ptp4l`, `phc2sys`, `pmc`) and `ethtool`.
 
@@ -449,11 +451,13 @@ logMinDelayReqInterval=0
 EOF
 ```
 
-Terminal 2 — **sync PHC → system clock** (recommended; keep system time aligned with NIC PHC):
+Terminal 2 — **sync system clock → PHC** (PC as GM; the PC's system clock is assumed to be NTP-synchronized, and the NIC PHC follows it):
 
 ```bash
-sudo phc2sys -s enp3s0 -c CLOCK_REALTIME -O 0 -w
+sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 ```
+
+> Time flows NTP → system clock → NIC PHC → cameras, so camera timestamps stay aligned with real time. Do not use the reverse direction (`-s enp3s0 -c CLOCK_REALTIME`) on an NTP-synchronized PC: NTP and phc2sys would both steer the system clock and fight each other.
 
 Terminal 3 — check state with `pmc` (same socket path as your app):
 
@@ -517,7 +521,7 @@ logSyncInterval=-3
 logMinDelayReqInterval=0
 ```
 
-`/etc/systemd/system/phc2sys.service`:
+`/etc/systemd/system/phc2sys.service` (PC as GM with an NTP-synchronized system clock; for a Slave to an external GM, see **Goal & Prereqs**):
 
 ```ini
 [Unit]
@@ -529,7 +533,7 @@ Requires=ptp4l.service
 Type=simple
 User=root
 Group=ptp
-ExecStart=/usr/sbin/phc2sys -s enp3s0 -c CLOCK_REALTIME -O 0 -w
+ExecStart=/usr/sbin/phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 CapabilityBoundingSet=CAP_SYS_TIME
 AmbientCapabilities=CAP_SYS_TIME
 Restart=on-failure
@@ -567,7 +571,7 @@ pmc -u -s /var/run/ptp4l 'GET DEFAULT_DATA_SET'
 * **No `/dev/ptp*` or HW TS unsupported** → Check `ethtool -T`, apply udev rule, re-login.
 * **Cameras don’t go Slave** → Check `domainNumber`, remove extra GMs, test minimal topology.
 * **PC GM but `stepsRemoved != 0`** → Wrong config (not GM); use the GM conf above.
-* **System vs PHC drift** → Ensure **one direction** with `phc2sys` (PHC→System as shown), don’t run both directions.
+* **System vs PHC drift** → Ensure **one direction** with `phc2sys` (PC as GM: System→PHC as shown, with the system clock NTP-synchronized; Slave to an external GM: PHC→System with NTP stopped), don’t run both directions.
 ---
 了解しました ✅
 以下は、内容を簡潔にまとめた **英語版 README.md** です。

@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Camera Settings（Tab2）と同じ設計思想に統一
 
 ### Changed
+- [update-006](issues/update-006-phc2sys-direction/) PTP 手順の phc2sys の向きを実構成に修正（ドキュメントのみ、コード変更なし）
+  - `README.md`・`dev/tutorials/08_multi_cam_parallel/Readme.md`: phc2sys を `-s <NIC> -c CLOCK_REALTIME`（PHC → システムクロック）から `-s CLOCK_REALTIME -c <NIC>`（システムクロック → PHC）に変更。PC が NTP で時刻同期した GM になる前提と、逆向きを使わない理由を追記。チュートリアルには外部 GM の Slave 構成では向きが逆になり NTP を止めることを注記
+  - `docs/TECH_STACK.md`: phc2sys の用途に同期の向きと NTP 前提を明記
 - [update-005](issues/update-005-adopt-herdr-review/) DEV_TEMPLATE 改訂の取り込み — Herdr レビュー方式ほか（ドキュメントのみ、コード変更なし）
   - `CLAUDE.md`: Codex レビューを `codex exec` バックグラウンド方式から Herdr 対話方式に全面刷新（レビューストリーム `rev-sc-{案件ID}`、`/new` による全文ゲート、full.log 廃止・トークン実測の記録）。「行き詰まり検出（全作業共通・必須）」「実験・検証の進め方（予測→実行→照合）」セクションを新設。各フローのレビュー参照名・allowlist 例・Sonnet 委任の文言・案件ディレクトリ構成注記・ステータス列挙を追従更新
   - `AGENTS.md` を新設（Codex が起動時に読むレビュー定型指示。「[AGENTS.md適用]」マーカーによる読み込み検証）
