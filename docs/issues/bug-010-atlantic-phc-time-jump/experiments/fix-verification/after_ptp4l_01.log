@@ -1,0 +1,19 @@
+2026-12-08T16:57:26+09:00 aurora2 systemd[1]: Started ptp4l-gm.service - PTP4L Grandmaster on enp7s0.
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: ptp4l[12.947]: selected /dev/ptp0 as PTP clock
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: [12.947] selected /dev/ptp0 as PTP clock
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: ptp4l[12.948]: port 1 (enp7s0): INITIALIZING to LISTENING on INIT_COMPLETE
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: ptp4l[12.948]: port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: ptp4l[12.948]: port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: [12.948] port 1 (enp7s0): INITIALIZING to LISTENING on INIT_COMPLETE
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: [12.948] port 0 (/var/run/ptp4l): INITIALIZING to LISTENING on INIT_COMPLETE
+2026-12-08T16:57:26+09:00 aurora2 ptp4l[2513]: [12.948] port 0 (/var/run/ptp4lro): INITIALIZING to LISTENING on INIT_COMPLETE
+2026-12-08T16:57:30+09:00 aurora2 ptp4l[2513]: ptp4l[16.524]: port 1 (enp7s0): new foreign master 000748.fffe.14c0fd-1
+2026-12-08T16:57:30+09:00 aurora2 ptp4l[2513]: [16.524] port 1 (enp7s0): new foreign master 000748.fffe.14c0fd-1
+2026-12-08T16:57:33+09:00 aurora2 ptp4l[2513]: ptp4l[19.955]: port 1 (enp7s0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+2026-12-08T16:57:33+09:00 aurora2 ptp4l[2513]: ptp4l[19.955]: selected local clock e8ea6a.fffe.946a75 as best master
+2026-12-08T16:57:33+09:00 aurora2 ptp4l[2513]: ptp4l[19.955]: port 1 (enp7s0): assuming the grand master role
+2026-12-08T16:57:33+09:00 aurora2 ptp4l[2513]: [19.955] port 1 (enp7s0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+2026-12-08T16:57:33+09:00 aurora2 ptp4l[2513]: [19.955] selected local clock e8ea6a.fffe.946a75 as best master
+2026-12-08T16:57:33+09:00 aurora2 ptp4l[2513]: [19.955] port 1 (enp7s0): assuming the grand master role
+2026-12-08T16:57:34+09:00 aurora2 ptp4l[2513]: ptp4l[20.528]: port 1 (enp7s0): assuming the grand master role
+2026-12-08T16:57:34+09:00 aurora2 ptp4l[2513]: [20.528] port 1 (enp7s0): assuming the grand master role

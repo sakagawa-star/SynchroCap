@@ -1,0 +1,14 @@
+2026-12-09T13:46:45+09:00 aurora2 ptp4l[2513]: ptp4l[74971.632]: port 1 (enp7s0): link down
+2026-12-09T13:46:45+09:00 aurora2 ptp4l[2513]: [74971.632] port 1 (enp7s0): link down
+2026-12-09T13:46:45+09:00 aurora2 ptp4l[2513]: ptp4l[74971.633]: port 1 (enp7s0): MASTER to FAULTY on FAULT_DETECTED (FT_UNSPECIFIED)
+2026-12-09T13:46:45+09:00 aurora2 ptp4l[2513]: [74971.633] port 1 (enp7s0): MASTER to FAULTY on FAULT_DETECTED (FT_UNSPECIFIED)
+2026-12-09T13:46:45+09:00 aurora2 ptp4l[2513]: ptp4l[74971.633]: port 1 (enp7s0): assuming the grand master role
+2026-12-09T13:46:45+09:00 aurora2 ptp4l[2513]: [74971.633] port 1 (enp7s0): assuming the grand master role
+2026-12-09T13:47:52+09:00 aurora2 ptp4l[2513]: [75038.489] port 1 (enp7s0): link up
+2026-12-09T13:47:52+09:00 aurora2 ptp4l[2513]: ptp4l[75038.489]: port 1 (enp7s0): link up
+2026-12-09T13:47:52+09:00 aurora2 ptp4l[2513]: ptp4l[75038.490]: port 1 (enp7s0): FAULTY to LISTENING on INIT_COMPLETE
+2026-12-09T13:47:52+09:00 aurora2 ptp4l[2513]: [75038.490] port 1 (enp7s0): FAULTY to LISTENING on INIT_COMPLETE
+2026-12-09T13:47:58+09:00 aurora2 ptp4l[2513]: ptp4l[75044.869]: port 1 (enp7s0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+2026-12-09T13:47:58+09:00 aurora2 ptp4l[2513]: ptp4l[75044.869]: port 1 (enp7s0): assuming the grand master role
+2026-12-09T13:47:58+09:00 aurora2 ptp4l[2513]: [75044.869] port 1 (enp7s0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+2026-12-09T13:47:58+09:00 aurora2 ptp4l[2513]: [75044.869] port 1 (enp7s0): assuming the grand master role

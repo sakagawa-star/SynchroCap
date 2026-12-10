@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=atlantic-ptpfix check
+Comment=SynchroCap bug-010: PTP の修正版 atlantic ドライバが有効かを確認する
+Exec=@REPO@/tools/dkms/atlantic-ptpfix/check_atlantic.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,16 @@
+--- a/hw_atl/hw_atl_b0.c
++++ b/hw_atl/hw_atl_b0.c
+@@ -1274,6 +1274,13 @@ hw_atl_b0_mac_adj_param_calc(struct hw_fw_request_ptp_adj_freq *ptp_adj_freq,
+ 	adj_fns_val = (ptp_adj_freq->fns_mac + AQ_FRAC_PER_NS *
+ 		       ptp_adj_freq->ns_mac) + diff_in_mcp_overflow;
+ 
++	/* mac_ns_adj and mac_fns_adj are u32, so a negative value would be
++	 * sent to FW as about 2^32 ns and the PHC would jump by ~4.29 s.
++	 * Clamp it to 0 (SynchroCap bug-010).
++	 */
++	if (adj_fns_val < 0)
++		adj_fns_val = 0;
++
+ 	ptp_adj_freq->mac_ns_adj = div64_s64(adj_fns_val, AQ_FRAC_PER_NS);
+ 	ptp_adj_freq->mac_fns_adj = adj_fns_val - ptp_adj_freq->mac_ns_adj *
+ 				    AQ_FRAC_PER_NS;

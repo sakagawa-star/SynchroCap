@@ -1,0 +1,15 @@
+#!/bin/sh
+# SynchroCap bug-010: initramfs から atlantic を除く。
+# initramfs-tools は drivers/net/ethernet をディレクトリ単位でコピーするため、DKMS の修正版
+# （updates/dkms）ではなく in-tree 版が入り、起動時に先に読み込まれてしまう。initramfs に
+# atlantic が無ければ、起動後にルートファイルシステムの modules.dep に従って修正版が読み込まれる。
+# 対象は 7.0.0-44-generic で、かつ DKMS 版がある場合だけ。それ以外の版では何もしない。
+# 配置先: /etc/initramfs-tools/hooks/atlantic-ptpfix（実行権限 0755）
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+prereqs) prereqs; exit 0 ;;
+esac
+[ "${version}" = "7.0.0-44-generic" ] || exit 0
+ls "/lib/modules/${version}/updates/dkms/"atlantic.ko* >/dev/null 2>&1 || exit 0
+find "${DESTDIR}" -name 'atlantic.ko*' -delete
