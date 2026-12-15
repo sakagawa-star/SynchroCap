@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-011](issues/bug-011-phc2sys-stuck-after-link-down/) GM のリンク断の後、phc2sys が同期（s2）に戻らず s0 のまま止まる（コード変更なし。設定とドキュメントの修正）
+  - 原因: リンク断の間に phc2sys の clockcheck が既定の `max_frequency`（900000000 ppb）の補正を記憶し、リンク復帰後もすべての標本を不合格にする
+  - 対策（案 D）: phc2sys の設定ファイル `/etc/phc2sys-gm.conf` で `max_frequency 1000000` を指定し、`-f` で読み込む。実験（`experiments/max-frequency-2/`）で、既定の設定ではリンク断 3 回すべて止まったまま、案 D では 3 回すべて復帰することを確かめた
+  - 開発機: `fix/apply_fix.sh` でユニットファイル `phc2sys-gm.service` の `ExecStart` に `-f /etc/phc2sys-gm.conf` を入れ、実験用のドロップインを削除。実機確認 T1〜T3 合格（リンク断の後、T_up + 8.4 秒で s2 に復帰）
+  - `README.md`・`dev/tutorials/08_multi_cam_parallel/Readme.md`・`docs/TECH_STACK.md`: phc2sys の手順・ユニット例に設定ファイルと `-f` を追加し、`max_frequency` の理由と「PC が GM の構成でだけ確認」を注記
 - [bug-009](issues/bug-009-collinear-corners-crash/) 共線コーナーのキャプチャでキャリブレーション計算がクラッシュする
   - `BoardDetector._detect_charuco()` に共線判定 `_is_collinear()` を追加（float64化・中心化した2Dボード座標のSVD特異値比 < 1e-6 で判定）
   - ボード端の1列だけが映った検出（6点・完全共線）が `cv2.calibrateCamera()` 内部の `initIntrinsicParams2D` をクラッシュさせる問題を検出層で防止

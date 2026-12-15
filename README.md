@@ -75,11 +75,17 @@ EOF
 
 > 設定ファイルは「キー 値」を空白で区切る書式です（`key=value` の書式は ptp4l が解析できず起動に失敗します）。`-s` は「Slave 専用モード」の指定なので付けません。`-2` は L2 通信を強制して `network_transport UDPv4` を上書きするので付けません。UNIX ソケットは既定で `/var/run/ptp4l` に作られます。設定値は開発機で動作を確認している構成です（`priority1 1` と `serverOnly 1` で PC を GM に保つ。`tx_timestamp_timeout 200` は送信タイムスタンプの取得が遅い NIC への対策）。
 
-NIC の PHC（PTP Hardware Clock）をシステムクロックに同期（システムクロック → PHC）:
+NIC の PHC（PTP Hardware Clock）をシステムクロックに同期（システムクロック → PHC）。先に phc2sys の設定ファイル `/etc/phc2sys-gm.conf` を作ります:
 
 ```bash
-sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+sudo tee /etc/phc2sys-gm.conf >/dev/null <<'EOF'
+[global]
+max_frequency 1000000
+EOF
+sudo phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 ```
+
+> `max_frequency 1000000` は、phc2sys が PHC に書く周波数の補正を ±1000000 ppb（±1000 ppm）までに制限します。既定の上限（900000000 ppb）のままだと、GM の NIC のリンクが切れて戻った後に、phc2sys が同期状態（s2）に戻らず止まったままになることがあります（開発機の Aquantia AQC107 の NIC で発生。[bug-011](docs/issues/bug-011-phc2sys-stuck-after-link-down/)）。定常時の補正は数万 ppb で、この上限には届きません。この設定は PC が Grandmaster の構成（本手順）でだけ動作を確認しています。
 
 > この向きは、本手順のとおり PC が PTP Grandmaster になり、PC のシステムクロックが NTP で時刻同期していることを前提とします（Ubuntu 標準の `systemd-timesyncd` で可。`timedatectl` で `NTP service: active`、`System clock synchronized: yes` を確認）。時刻は NTP → システムクロック → PHC → カメラの順に伝わり、カメラの時刻も正しい時刻に揃います。逆向き（`-s enp3s0 -c CLOCK_REALTIME`）にすると、システムクロックを NTP と phc2sys が同時に制御して競合するため使いません。
 >

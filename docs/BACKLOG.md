@@ -9,12 +9,12 @@
 | [feat-019](issues/feat-019-lens-model-selection/) | Feature | Offline Calibration - Lens Model Selection (Normal / Wide-Angle) | Open | |
 | [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open | 撮影ガイドは参考資料として整備済み（`issues/feat-021-charuco-capture-guide/capture_guide.md`）。アプリへの取り込み方は未定 |
 | [bug-010](issues/bug-010-atlantic-phc-time-jump/) | Bug | PTP グランドマスター NIC（AQC107 / atlantic）の PHC が約 4.29 秒飛んで戻る | On Hold | 対策方針: atlantic ドライバに負の mac_adj を 0 に切り詰めるパッチを当て、DKMS で入れ替える。実機確認のフェーズ2が不合格（カメラ一覧の記録誤り）。bug-011 を先に対応し、その後イテレーション3で測り直す |
-| [bug-011](issues/bug-011-phc2sys-stuck-after-link-down/) | Bug | GM のリンク断の後、phc2sys が同期に戻らなくなる | In Progress | bug-010 の実機確認中に発見。リンク断 3 回中 2 回で再現 |
 
 ## Closed
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [bug-011](issues/bug-011-phc2sys-stuck-after-link-down/) | Bug | GM のリンク断の後、phc2sys が同期に戻らなくなる | 2026-12-15 |
 | [update-007](issues/update-007-ptp4l-doc-examples/) | Update | ptp4l の起動コマンドと設定例を実構成に合わせて修正 | 2026-12-08 |
 | [update-006](issues/update-006-phc2sys-direction/) | Update | PTP 手順の phc2sys の向きを実構成（システム時計→PHC）に修正 | 2026-12-08 |
 | [update-005](issues/update-005-adopt-herdr-review/) | Update | DEV_TEMPLATE 改訂の取り込み（Herdr レビュー方式ほか） | 2026-08-28 |

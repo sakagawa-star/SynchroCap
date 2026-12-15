@@ -4,7 +4,7 @@
 
 本案件はアプリ（`src/`）のコードではなく、開発機（aurora2）の PTP グランドマスター（GM）の時刻同期（linuxptp の phc2sys と NIC ドライバ atlantic）の不具合を扱う。
 
-本イテレーションでは、原因分析（1.1・1.2）までを書く。修正方針（1.3〜1.5）は、ユーザーの判断を受けてから書く（「1.3 修正内容」を参照）。
+本イテレーションでは、原因分析（1.1・1.2）と、修正方針（1.3〜1.5）を書く。1.3〜1.5 は、実験 `experiments/max-frequency-2/` の判定（2026-12-14、案 D は「有効」）とユーザーの決定（2026-12-14）を受けて書いた。
 
 ## 1.1 不具合の特定
 
@@ -275,26 +275,363 @@ python3 docs/issues/bug-011-phc2sys-stuck-after-link-down/analysis/ccreplay.py \
 
 ## 1.3 修正内容
 
-未作成。修正方針はユーザーの判断を受けて決める。候補と、上の原因分析との関係は次のとおり。
+### 修正方針（2026-12-14 決定）
 
-| 案 | 内容 | 原因分析との関係 |
-|---|---|---|
-| A | phc2sys が s0 のまま一定時間続いたら `phc2sys-gm` を再起動する監視を足す | 止まった状態（P2 の記憶）を、再起動で消す。原因を問わずに戻せる |
-| B | リンクが戻ったときに `phc2sys-gm` を再起動する（NetworkManager の dispatcher など） | 止まるきっかけは必ずリンクの変化（P1・P3・P4）なので、きっかけを捉えて記憶を消す |
-| C | phc2sys に `-L 0` を付けて clockcheck を無効にする | P2 そのものを外す。bug-010 の判定（"clock jumped" の行を数える C1）が成り立たなくなる |
-| D | phc2sys に `max_frequency 1000000` を設定し、サーボが書く補正の上限を ±1000000 ppb にする（設定ファイル `/etc/phc2sys-gm.conf` と、`-f` を足すドロップイン） | P2 で clockcheck が覚える補正値を小さくする。s0 に落ちても覚えている値が +1000000 ppb 以下なので、普通の速さで進む PHC を「遅すぎ」と判定しない（失敗の境目は約 +2.6 億 ppb。`experiments/max-frequency/experiment_log.md`「例外の標本での clockcheck の判定の確認」） |
+**案 D を採る**: phc2sys に設定ファイル `/etc/phc2sys-gm.conf`（`max_frequency 1000000`）を `-f` で読ませ、サーボが書く周波数の補正の上限を ±1000000 ppb にする。
 
-案 D の状況（2026-12-11 追記）:
+案の候補（2026-12-11 時点の表。採否の記録として残す）:
 
-- 効果を確かめる実験（`experiments/max-frequency/`、判定基準 `criteria.md`）を 2026-12-10〜11 に行い、試行 2 回はどちらも同期に戻った。しかし判定基準の「決定的な試行」の定義が、案 D が働かなかった回だけを数える定義になっていたので、**判定不能（criteria の定義の誤り）で中止した**。効果の正式な判定は済んでいない（`experiment_log.md`「実験の中止」）
-- 判定基準を作り直して実験をやり直す予定。作り直す基準では、リンク断の間に s0 に落ちた試行がすべて同期に戻るかで判定し、既定の設定での対照試行（strace なし、L2SW の電源を切っていた時間を測る）も入れる
-- 開発機の phc2sys は、案 D の設定を入れたまま動かしている（2026-12-10 16:00:57 から。作り直す実験でも同じ設定を使うため。ユーザー承認）
-- 実験の criteria と引き継ぎノートでは、案 D を「案1」と呼んでいる
+| 案 | 内容 | 原因分析との関係 | 採否 |
+|---|---|---|---|
+| A | phc2sys が s0 のまま一定時間続いたら `phc2sys-gm` を再起動する監視を足す | 止まった状態（P2 の記憶）を、再起動で消す。原因を問わずに戻せる | 採らない（止まってから戻すまでの間、PHC がずれ続ける。監視の仕組みを新たに持つ必要がある） |
+| B | リンクが戻ったときに `phc2sys-gm` を再起動する（NetworkManager の dispatcher など） | 止まるきっかけは必ずリンクの変化（P1・P3・P4）なので、きっかけを捉えて記憶を消す | 採らない（同上。phc2sys の外に仕組みを持つ必要がある） |
+| C | phc2sys に `-L 0` を付けて clockcheck を無効にする | P2 そのものを外す。bug-010 の判定（"clock jumped" の行を数える C1）が成り立たなくなる | 採らない（時刻の異常の検出を失う） |
+| D | phc2sys に `max_frequency 1000000` を設定し、サーボが書く補正の上限を ±1000000 ppb にする | P2 で clockcheck が覚える補正値を小さくする。s0 に落ちても覚えている値が +1000000 ppb 以下なので、普通の速さで進む PHC を「遅すぎ」と判定しない（失敗の境目は約 +2.6 億 ppb。`experiments/max-frequency/experiment_log.md`「例外の標本での clockcheck の判定の確認」） | **採る** |
+
+採る根拠: 実験 `experiments/max-frequency-2/`（判定基準 `criteria.md`、2026-12-11 ロック、結果 `experiment_log.md`「実験の判定（2026-12-14）」）で、案 D は「有効」と判定された。
+
+- フェーズ A（既定の設定）: L2SW の電源の入れ直しによるリンク断で、s0 落ちの試行 3 回（A1・A2・A3）がすべて止まったまま
+- フェーズ B（案 D の設定）: 定常の同期（C0）が合格（30 分、1775 標本すべて s2、\|offset\| の p99 212 ns・最大 1114 ns、警告 0 回）。s0 落ちの試行 3 回（B1・B2・B3）がすべて、phc2sys の再起動なしに同期に戻った（T_up から 8.1〜9.1 秒）
+- 結論の範囲は、この手順（L2SW の電源の入れ直しによる enp7s0 のリンク断）に限る（`criteria.md` 1 章「本実験の範囲」）
+
+対象は、PC が PTP Grandmaster の構成（phc2sys の向きが システム時計 → PHC）だけとする。PC が外部の GM の Slave になる構成（phc2sys の向きが PHC → システム時計）は、本案件の対象外とする（確かめていない。ユーザー決定 2026-12-14）。
+
+systemd での書き方は、開発機・文書とも、**ユニットファイル `phc2sys-gm.service` の `ExecStart` に `-f /etc/phc2sys-gm.conf` を直接書く形**にそろえる。実験で使ったドロップイン（`/etc/systemd/system/phc2sys-gm.service.d/max-frequency.conf` で `ExecStart` を差し替える形）は、開発機から消す（ユーザー決定 2026-12-14。開発機と文書で形を分けない）。
+
+### 変更対象ファイル
+
+| # | ファイル | 変更内容 | 誰が・いつ |
+|---|---|---|---|
+| 1 | `docs/issues/bug-011-phc2sys-stuck-after-link-down/fix/apply_fix.sh`（新規） | 開発機の設定を (a) の形にするスクリプト（下記「修正コード」の 1） | Sonnet サブエージェントが作る（ステップ6）。実行はユーザー（sudo、ステップ6） |
+| 2 | 開発機 aurora2 の `/etc/systemd/system/phc2sys-gm.service`（リポジトリ外） | `ExecStart` に `-f /etc/phc2sys-gm.conf` を書き足す | ユーザーが #1 を実行して変える（ステップ6） |
+| 3 | 開発機の `/etc/systemd/system/phc2sys-gm.service.d/max-frequency.conf` とそのディレクトリ（リポジトリ外） | 消す | 同上 |
+| 4 | 開発機の `/root/bug-011-backup/`（リポジトリ外。実験のフェーズ A でドロップインを退避した先） | 消す（中身は #3 と同じドロップインの写し。残すと (b) の形の写しが残る） | 同上 |
+| 5 | `dev/tutorials/08_multi_cam_parallel/Readme.md` | Quick test の phc2sys と、systemd のユニット例に、設定ファイルと `-f` を足す（下記「修正コード」の 2） | Sonnet サブエージェント（ステップ6） |
+| 6 | `docs/TECH_STACK.md` | phc2sys の行の備考に、設定を足す（下記「修正コード」の 3） | Sonnet サブエージェント（ステップ6） |
+| 7 | `README.md`（ルート） | 「1. PTP環境の構築」の phc2sys の手順に、設定ファイルと `-f` を足す（下記「修正コード」の 4） | Claude Code 本体（ステップ8。CLAUDE.md の規定で README.md の更新はサブエージェントに任せない） |
+| 8 | `docs/issues/bug-011-phc2sys-stuck-after-link-down/README.md` | 再現手順 0 の、開発機の状態の説明を修正後の状態に合わせる（下記「修正コード」の 5） | Claude Code 本体（ステップ8） |
+
+開発機の `/etc/phc2sys-gm.conf`（中身は `[global]` と `max_frequency 1000000` の 2 行。2026-12-10 15:52:50 作成）は変えない。
+
+### 変更しないファイル
+
+| ファイル | 理由 |
+|---|---|
+| `src/`、`tools/`、`tests/` | アプリは phc2sys を起動・設定しない（`grep -rn phc2sys src/ tools/` で該当なし）。GM 側の時計はアプリの範囲外（1.1「対応する設計セクション」） |
+| `~/bin/start_camera_aurora2.sh`（開発機、リポジトリ外） | phc2sys に触れない（`grep phc2sys` で該当なし） |
+| 開発機の `ptp4l-gm.service`・`/etc/ptp4l-gm.conf` | ptp4l は本不具合に関わらない |
+| `experiments/max-frequency/`・`experiments/max-frequency-2/` の切り替えスクリプト（`switch_to_default.sh`・`switch_to_maxfreq.sh`） | ロック済みの実験の記録なので変えない。どちらもドロップインを作る・退避する前提のスクリプトで、修正の後の開発機（ドロップインなし）では使わない（`switch_to_maxfreq.sh` を実行すると (b) の形に戻ってしまう） |
+| `docs/requirements.md`・`docs/feature_design.md`・`docs/architecture.md` | GM の時計の同期方法の記述が無い（1.1）。要求（§2.1 PTP 構成）は変わらない |
+
+### 修正コード
+
+#### 1. `fix/apply_fix.sh`（新規）
+
+ユーザーが `sudo bash /home/digital-twin/git/SynchroCap/docs/issues/bug-011-phc2sys-stuck-after-link-down/fix/apply_fix.sh` で実行する。想定と違う状態（設定ファイルの中身、ユニットファイルの `ExecStart`、ドロップインのディレクトリと退避先の中身）なら、何も変えずに中止する。削除は想定したファイル（`rm -f`）と空になったディレクトリ（`rmdir`）に限り、ディレクトリごとの削除（`rm -rf`）はしない（codex-20 の指摘への対応）。
+
+```bash
+#!/bin/bash
+# bug-011 の修正: phc2sys-gm のユニットファイルの ExecStart に -f /etc/phc2sys-gm.conf を書き、
+# 実験で使ったドロップインとその退避先を消す（investigation.md 1.3）
+set -euo pipefail
+UNIT=/etc/systemd/system/phc2sys-gm.service
+CONF=/etc/phc2sys-gm.conf
+DIR=/etc/systemd/system/phc2sys-gm.service.d
+DROPIN=$DIR/max-frequency.conf
+BACKUP=/root/bug-011-backup
+OLD='ExecStart=/usr/sbin/phc2sys -s CLOCK_REALTIME -c enp7s0 -O 0 -w'
+NEW='ExecStart=/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp7s0 -O 0 -w'
+BACKUP_FILE=$BACKUP/max-frequency.conf
+EXPECTED_CONF=$'[global]\nmax_frequency 1000000'
+EXPECTED_DROPIN=$'[Service]\nExecStart=\nExecStart=/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp7s0 -O 0 -w'
+
+# 事前確認（どれかが違えば、何も変えずに中止）
+if [ ! -f "$CONF" ] || [ "$(cat "$CONF")" != "$EXPECTED_CONF" ]; then
+    echo "中止: $CONF が無いか、中身が想定（[global] / max_frequency 1000000 の 2 行）と違う" >&2
+    exit 1
+fi
+if [ "$(grep -c '^ExecStart=' "$UNIT")" != 1 ] || ! grep -qxF "$OLD" "$UNIT"; then
+    echo "中止: $UNIT の ExecStart が想定（$OLD の 1 行だけ）と違う" >&2
+    exit 1
+fi
+# ドロップインのディレクトリと退避先: max-frequency.conf 以外が無く、その中身が想定（EXPECTED_DROPIN の 3 行）と同じこと
+for D in "$DIR" "$BACKUP"; do
+    if [ -d "$D" ]; then
+        OTHERS=$(find "$D" -mindepth 1 ! -path "$D/max-frequency.conf")
+        if [ -n "$OTHERS" ]; then
+            echo "中止: $D に max-frequency.conf 以外のものがある: $OTHERS" >&2
+            exit 1
+        fi
+        if [ -e "$D/max-frequency.conf" ] && [ "$(cat "$D/max-frequency.conf")" != "$EXPECTED_DROPIN" ]; then
+            echo "中止: $D/max-frequency.conf の中身が想定と違う" >&2
+            exit 1
+        fi
+    fi
+done
+
+# 変更
+sed -i "s|^${OLD}\$|${NEW}|" "$UNIT"
+rm -f "$DROPIN"
+if [ -d "$DIR" ]; then rmdir "$DIR"; fi
+rm -f "$BACKUP_FILE"
+if [ -d "$BACKUP" ]; then rmdir "$BACKUP"; fi
+systemctl daemon-reload
+echo "--- 反映時刻（restart の直前）"
+date '+%F %T.%N'
+systemctl restart phc2sys-gm
+sleep 3
+
+# 確認の出力（1.5 の T1 で使う）
+echo "--- ユニットファイル"
+cat "$UNIT"
+echo "--- ドロップインのディレクトリ（無いこと）"
+ls -la "$DIR" 2>&1 || true
+echo "--- 退避先（無いこと）"
+ls -la "$BACKUP" 2>&1 || true
+echo "--- systemctl cat（ドロップインが読まれていないこと）"
+systemctl cat phc2sys-gm --no-pager
+echo "--- 設定ファイル"
+cat "$CONF"
+echo "--- プロセス"
+systemctl show phc2sys-gm -p MainPID -p InvocationID -p ExecStart --no-pager
+ps -o pid,args -p "$(systemctl show phc2sys-gm -p MainPID --value)"
+```
+
+修正の後の開発機のユニットファイル（全文）:
+
+```ini
+[Unit]
+Description=PHC2SYS clock sync for PTP Grandmaster
+After=ptp4l-gm.service
+Requires=ptp4l-gm.service
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp7s0 -O 0 -w
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+（変わるのは `ExecStart` の行だけ。ほかの行は 2026-12-14 時点のユニットファイルと同じ）
+
+#### 2. `dev/tutorials/08_multi_cam_parallel/Readme.md`
+
+(2-1) Quick test の Terminal 2（461〜465 行目）。
+
+修正前:
+
+````
+Terminal 2 — **sync system clock → PHC** (PC as GM; the PC's system clock is assumed to be NTP-synchronized, and the NIC PHC follows it):
+
+```bash
+sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+```
+````
+
+修正後:
+
+````
+Terminal 2 — **sync system clock → PHC** (PC as GM; the PC's system clock is assumed to be NTP-synchronized, and the NIC PHC follows it). First create the phc2sys config file `/etc/phc2sys-gm.conf`:
+
+```bash
+sudo tee /etc/phc2sys-gm.conf >/dev/null <<'EOF'
+[global]
+max_frequency 1000000
+EOF
+sudo phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+```
+
+> `max_frequency 1000000` limits the frequency correction that phc2sys writes to the PHC to ±1,000,000 ppb (±1000 ppm). With the default limit (900,000,000 ppb), phc2sys can stay stuck in state `s0` after the GM NIC's link goes down and comes back, and never return to `s2` until it is restarted (observed on the development PC with an Aquantia AQC107 NIC; see `docs/issues/bug-011-phc2sys-stuck-after-link-down/`). The steady-state correction is tens of thousands of ppb, far below this limit. This setting has been verified only for the PC-as-GM setup.
+````
+
+（直後の「> Time flows NTP → system clock → ...」の注記は変えない）
+
+(2-2) systemd の節。`/etc/systemd/system/phc2sys-gm.service` の段落（533 行目）の直前に、設定ファイルの段落を足し、ユニット例の `ExecStart`（543 行目）を変える。
+
+修正前:
+
+````
+`/etc/systemd/system/phc2sys-gm.service` (PC as GM with an NTP-synchronized system clock; for a Slave to an external GM, see **Goal & Prereqs**):
+
+```ini
+...
+ExecStart=/usr/sbin/phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+...
+```
+````
+
+修正後:
+
+````
+`/etc/phc2sys-gm.conf` (phc2sys config; see the note under **Quick test** for why `max_frequency` is set):
+
+```ini
+[global]
+max_frequency 1000000
+```
+
+`/etc/systemd/system/phc2sys-gm.service` (PC as GM with an NTP-synchronized system clock; for a Slave to an external GM, see **Goal & Prereqs**):
+
+```ini
+...
+ExecStart=/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+...
+```
+````
+
+（`...` は変えない行。ユニット例のほかの行、`Enable:` 以降は変えない）
+
+#### 3. `docs/TECH_STACK.md`（48 行目）
+
+修正前:
+
+```
+| phc2sys | SystemClock → PHC 同期（`-s CLOCK_REALTIME -c <NIC>`） | システムサービス（アプリ外） | linuxptp パッケージ。システムクロックが NTP で同期していることが前提 |
+```
+
+修正後:
+
+```
+| phc2sys | SystemClock → PHC 同期（`-f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c <NIC>`） | システムサービス（アプリ外） | linuxptp パッケージ。システムクロックが NTP で同期していることが前提。設定ファイルで `max_frequency 1000000` を指定する（リンク断の後に止まったままになるのを防ぐ。bug-011） |
+```
+
+#### 4. `README.md`（ルート、「1. PTP環境の構築」、78〜82 行目）
+
+修正前:
+
+````
+NIC の PHC（PTP Hardware Clock）をシステムクロックに同期（システムクロック → PHC）:
+
+```bash
+sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+```
+````
+
+修正後:
+
+````
+NIC の PHC（PTP Hardware Clock）をシステムクロックに同期（システムクロック → PHC）。先に phc2sys の設定ファイル `/etc/phc2sys-gm.conf` を作ります:
+
+```bash
+sudo tee /etc/phc2sys-gm.conf >/dev/null <<'EOF'
+[global]
+max_frequency 1000000
+EOF
+sudo phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+```
+
+> `max_frequency 1000000` は、phc2sys が PHC に書く周波数の補正を ±1000000 ppb（±1000 ppm）までに制限します。既定の上限（900000000 ppb）のままだと、GM の NIC のリンクが切れて戻った後に、phc2sys が同期状態（s2）に戻らず止まったままになることがあります（開発機の Aquantia AQC107 の NIC で発生。[bug-011](docs/issues/bug-011-phc2sys-stuck-after-link-down/)）。定常時の補正は数万 ppb で、この上限には届きません。この設定は PC が Grandmaster の構成（本手順）でだけ動作を確認しています。
+````
+
+（直後の「> この向きは、本手順のとおり ...」以降の注記は変えない）
+
+#### 5. `docs/issues/bug-011-phc2sys-stuck-after-link-down/README.md`（再現手順 0、30 行目）
+
+修正前（30 行目の 2 文目以降）:
+
+```
+2026-12-11 の時点の開発機は、max_frequency の実験（`investigation.md` 1.3 の案 D、`experiments/max-frequency/experiment_log.md`「実験の中止」）のため、ドロップイン `/etc/systemd/system/phc2sys-gm.service.d/max-frequency.conf` で `-f /etc/phc2sys-gm.conf`（`max_frequency 1000000`）を付けたままにしている（ユーザー承認）。この状態は不具合が起きたときと条件が違うので、元の不具合の再現にはならない
+```
+
+修正後:
+
+```
+修正（`investigation.md` 1.3。案 D）の後の開発機は、ユニットファイル `/etc/systemd/system/phc2sys-gm.service` の `ExecStart` に `-f /etc/phc2sys-gm.conf`（`max_frequency 1000000`）が入っている。この状態は不具合が起きたときと条件が違うので、元の不具合の再現にはならない。再現するには、`ExecStart` から `-f /etc/phc2sys-gm.conf` を外して `sudo systemctl daemon-reload` と `sudo systemctl restart phc2sys-gm` をする（再現の後は元に戻す）。（2026-12-10〜14 の実験の間は、ユニットファイルを変えず、ドロップイン `/etc/systemd/system/phc2sys-gm.service.d/max-frequency.conf` で `-f` を付け外ししていた。修正で消した）
+```
+
+### 修正が設計書に沿っているか
+
+- 要求（`docs/requirements.md` §2.1 PTP 構成: PC が GM、カメラが Slave）は変わらない。phc2sys の同期の向き（システム時計 → PHC、update-006）も変わらない
+- 機能設計書（`docs/feature_design.md`）には GM の時計の扱いの記述が無いので、設計書の変更は無い
+- 変えるのは、環境構築の手順（README.md、チュートリアル、TECH_STACK.md）と開発機の設定だけである
 
 ## 1.4 影響範囲
 
-未作成（1.3 の決定後に書く）。
+### 他の機能への影響
+
+| 対象 | 影響 | 根拠 |
+|---|---|---|
+| phc2sys の定常の同期 | 変わらない | 実験の C0（案 D の設定、30 分）: すべて s2、\|offset\| の p99 212 ns・最大 1114 ns、freq +52119〜+53758。既定の設定の定常（A1〜A3 の手順 1、各 5 分）: \|offset\| の最大 285〜489 ns、freq +52623〜+53457。定常の補正は約 +5.3 万 ppb で、上限 ±1000000 ppb の約 1/19 |
+| phc2sys の起動直後 | 補正が ±1000000 ppb に切られる場面がある | 既定の設定では、起動の 3 標本目に freq +1661604 になった例がある（2026-12-11 17:07:48、A3 の復旧の再起動）。案 D の設定での起動（2026-12-11 17:07:55 の切り替え）では、起動の 3 標本目（17:07:58）に s2・offset +407 ns になった。起動直後の大きなずれは s1 のステップで合わせるので、上限が効くのはステップの後の数標本だけ |
+| clockcheck（時刻の異常の検出） | 残る | 案 D は clockcheck を無効にしない。リンク断の間・直後の警告は引き続きログに出る（B1〜B3 でも出た） |
+| bug-010 の判定（"clock jumped" の行を数える C1） | 判定の方法は使える | clockcheck が残るため。ただし bug-010 のイテレーション 3 の測り直しは、案 D の設定の下で行うことになる（bug-010 側で扱う） |
+| アプリ（`src/`）、ptp4l、カメラ | 無い | アプリは pmc で状態を読むだけで、phc2sys に触れない。ptp4l の設定は変えない |
+
+### リグレッションリスク
+
+- NIC の PHC の発振器の誤差が ±1000 ppm（±1000000 ppb）を超える NIC では、phc2sys が定常の補正を書き切れず、同期できない。開発機の NIC（AQC107）の誤差は約 53 ppm で、上限の約 1/19。ほかの NIC での値は確かめていない（README.md の手順を別の PC に使う場合は、定常時の freq が ±1000000 から十分離れていることを確かめる）
+- PC が外部の GM の Slave になる構成（phc2sys の向きが逆）では、本修正の設定を確かめていない（1.3 の対象外）。チュートリアル・README.md の注記に「PC が Grandmaster の構成でだけ確認」と書く
+- 開発機で実験用の `switch_to_maxfreq.sh` を実行すると、ドロップインが作り直され (b) の形に戻る。修正の後は使わない（1.3「変更しないファイル」）
+- 本修正は、リンク断の後に止まったままになることを防ぐもので、リンク断そのもの（P1・P3・P4）は直らない。リンク断の間とリンク復帰の直後は、これまでどおり PHC がずれる（B1〜B3 では、T_up の後の \|offset\| の最大 109〜162 µs、T_up から 8.1〜9.1 秒で同期に戻った）
 
 ## 1.5 確認方法
 
-未作成（1.3 の決定後に書く）。
+### テスト項目
+
+| # | 項目 | 合格の条件 | 方法 |
+|---|---|---|---|
+| T1 | 開発機の設定が (a) の形になっている | `apply_fix.sh` の出力で、(1) ユニットファイルの `ExecStart` が 1.3「修正コード」1 の全文どおり、(2) ドロップインのディレクトリと `/root/bug-011-backup` が無い、(3) `systemctl cat phc2sys-gm` の出力にドロップインのファイル（`phc2sys-gm.service.d`）が出ない、(4) `ps` の args が `/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp7s0 -O 0 -w` | ユーザーが `apply_fix.sh` を実行し、出力を貼る |
+| T2 | 再起動の後、定常の同期に入る | `apply_fix.sh` の restart から 5 分以上たった時点の直前 5 分の phc2sys の標本が、すべて s2・\|offset\| ≤ 10000 ns・clockcheck の警告 0 回・すべて T1 の MainPID の行 | Claude Code が `journalctl -b 0 -u phc2sys-gm --no-pager -o short-precise --since "<確認の 5 分前>" --until "<確認の時刻>"` で確かめる |
+| T3 | リンク断の後、再起動なしに同期に戻る | 下の手順で、`judge_trial2.py B` の出力が `process_same: True`、`observation_valid: True`、`C1: True`、`result: 復帰` | 実験 `experiments/max-frequency-2/criteria.md` 4.2 の手順 1〜6 と同じ（試行の前の確認 → ユーザーが L2SW のそばに着いた連絡 → 手順 1 → t1 + 120 秒以降に L2SW の電源を約 20 秒切る → T_up + 420 秒で手順 4 → ログを `fix/T3_phc2sys.log`・`fix/T3_kernel_link.log` に保存 → `judge_trial2.py B` で判定）。s0 落ちになるかどうかは問わない（s0 落ちの試行での効果は実験で判定済み。T3 は (a) の形の設定で同じ動作になることの確認） |
+
+- T1〜T3 は数値の判定を伴うが、修正の確認（手動テスト）であり、合格の条件は本書で実行前に定める（結果を見てから条件を変えない）
+- T3 で `result` が「復帰」でなければ不合格とし、`sudo systemctl restart phc2sys-gm` で復旧してから、investigation.md にイテレーション 2 を追記して原因を調べる
+
+### 自動テスト
+
+対象外。コード（`src/`、`tools/`、`tests/`）を変えないため、pytest で確かめる対象が無い。pytest の実行と `tests/results/bug-011_test_result.txt` の保存は行わない。
+
+### 手動テスト
+
+T1〜T3（上の表）。T1 はステップ6（ユーザーによる `apply_fix.sh` の実行）の直後、T2・T3 はステップ7（実機確認）で行う。
+
+### 確認結果（2026-12-15）
+
+T1〜T3 はすべて合格。
+
+| # | 結果 | 根拠 |
+|---|---|---|
+| T1 | 合格 | `apply_fix.sh` の出力（ユーザーが 2026-12-15 に実行。反映時刻 15:10:05.536）: (1) ユニットファイルの `ExecStart` が `ExecStart=/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp7s0 -O 0 -w`、(2) `/etc/systemd/system/phc2sys-gm.service.d` と `/root/bug-011-backup` は「そのようなファイルやディレクトリはありません」、(3) `systemctl cat` に出るのはユニットファイルだけ、(4) MainPID 730586（InvocationID c797c83db9ea4455b9c5473c130a3b0a）の args が `/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp7s0 -O 0 -w`。再起動後は 1 標本目（15:10:06）が s0、2 標本目（15:10:07）から s2 |
+| T2 | 合格 | 確認の時刻 15:15:55、直前 5 分（15:10:55〜15:15:55）の 296 標本: すべて s2、\|offset\| の最大 286 ns、警告 0 回、すべて PID 730586 |
+| T3 | 合格 | 下記 |
+
+T3 の記録（ログ: `fix/T3_phc2sys.log`、`fix/T3_kernel_link.log`。区間 [t1, t4]）:
+
+- 手順 1（ユーザーが L2SW のそばに着いた連絡の後）: t1 = 2026-12-15 15:34:30.533、MainPID 730586、InvocationID c797c83db9ea4455b9c5473c130a3b0a。直前 5 分の 296 標本: すべて s2、\|offset\| の最大 2105 ns、警告 0 回、すべて PID 730586
+- ユーザーが 15:36:30 以降に L2SW の電源を切って入れた。切っていた時間は 22 秒（ユーザーが測った値）
+- T_down = 15:37:09.944564、T_up = 15:38:37.006560
+- 手順 4: t4 = 2026-12-15 15:45:46.785517、MainPID 730586、InvocationID c797c83db9ea4455b9c5473c130a3b0a
+
+`judge_trial2.py B` の出力:
+
+```
+phase: B
+process_same: True
+outage_s: 87.062
+max_gap_s: 1.015
+links: [('15:37:09.944564', 'down'), ('15:38:37.006560', 'up')]
+observation_valid: True
+condition_valid: True
+freq_range_in_trial: (-1000000, 207589)
+C1: True
+s0_drop: True
+s0_drop_trial: True
+F: 15:37:23.206820
+F_minus_Tdown_s: 13.262
+exception_samples: [('15:37:29.219486', 19.27, 1.011, 2, 102101), ('15:38:13.249598', 63.31, 1.011, 2, 154842)]
+result: 復帰
+stuck_window_samples: 266
+S: 15:38:45.373197
+S_minus_Tup_s: 8.367
+max_abs_offset_after_Tup_30s_ns: 156535
+warn_after_Tup_count: 1
+warn_after_Tup_first5: [('15:38:37.260864', 'FWD')]
+states_after_Tup_first10: [('15:38:37', 0, -3183, 154842), ('15:38:38', 2, 49599, 207589), ('15:38:39', 2, -105450, 102139), ('15:38:40', 2, -156535, 19419), ('15:38:41', 2, -123515, 5479), ('15:38:42', 2, -75681, 16258), ('15:38:43', 2, -38494, 30741), ('15:38:44', 2, -15944, 41743), ('15:38:45', 2, -4647, 48256), ('15:38:46', 2, 137, 51646)]
+freq_after_S: (48256, 53234)
+```
+
+- `process_same: True`、`observation_valid: True`、`C1: True`、`result: 復帰` → 1.5 の T3 の合格の条件を満たす
+- s0 落ちの試行でもあった（F は T_down + 13.262 秒）。実験のフェーズ B（B1〜B3）と同じく、T_up + 8.367 秒で s2 に戻った

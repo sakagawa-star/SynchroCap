@@ -458,11 +458,17 @@ EOF
 
 > linuxptp config syntax is `key value` (whitespace-separated); `key=value` fails with `could not parse line`. Do not add `-2` (forces L2 and overrides `network_transport UDPv4`) or `-s` (client-only mode). These values are the configuration verified on the development PC: `priority1 1` + `serverOnly 1` keep the PC as GM, and `tx_timestamp_timeout 200` gives NICs with slow TX timestamps (e.g., Aquantia/atlantic) enough time.
 
-Terminal 2 — **sync system clock → PHC** (PC as GM; the PC's system clock is assumed to be NTP-synchronized, and the NIC PHC follows it):
+Terminal 2 — **sync system clock → PHC** (PC as GM; the PC's system clock is assumed to be NTP-synchronized, and the NIC PHC follows it). First create the phc2sys config file `/etc/phc2sys-gm.conf`:
 
 ```bash
-sudo phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+sudo tee /etc/phc2sys-gm.conf >/dev/null <<'EOF'
+[global]
+max_frequency 1000000
+EOF
+sudo phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 ```
+
+> `max_frequency 1000000` limits the frequency correction that phc2sys writes to the PHC to ±1,000,000 ppb (±1000 ppm). With the default limit (900,000,000 ppb), phc2sys can stay stuck in state `s0` after the GM NIC's link goes down and comes back, and never return to `s2` until it is restarted (observed on the development PC with an Aquantia AQC107 NIC; see `docs/issues/bug-011-phc2sys-stuck-after-link-down/`). The steady-state correction is tens of thousands of ppb, far below this limit. This setting has been verified only for the PC-as-GM setup.
 
 > Time flows NTP → system clock → NIC PHC → cameras, so camera timestamps stay aligned with real time. Do not use the reverse direction (`-s enp3s0 -c CLOCK_REALTIME`) on an NTP-synchronized PC: NTP and phc2sys would both steer the system clock and fight each other.
 
@@ -530,6 +536,13 @@ logSyncInterval        0
 logMinDelayReqInterval 0
 ```
 
+`/etc/phc2sys-gm.conf` (phc2sys config; see the note under **Quick test** for why `max_frequency` is set):
+
+```ini
+[global]
+max_frequency 1000000
+```
+
 `/etc/systemd/system/phc2sys-gm.service` (PC as GM with an NTP-synchronized system clock; for a Slave to an external GM, see **Goal & Prereqs**):
 
 ```ini
@@ -540,7 +553,7 @@ Requires=ptp4l-gm.service
 
 [Service]
 Type=simple
-ExecStart=/usr/sbin/phc2sys -s CLOCK_REALTIME -c enp3s0 -O 0 -w
+ExecStart=/usr/sbin/phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 Restart=on-failure
 RestartSec=5
 

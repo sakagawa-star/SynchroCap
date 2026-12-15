@@ -1,6 +1,6 @@
 # bug-011: GM のリンク断の後、phc2sys が同期に戻らなくなる
 
-- **Status**: In Progress
+- **Status**: Closed
 - **Type**: Bug
 - **作成日**: 2026-12-09
 - **関連要求**: `docs/requirements.md` §2.1 PTP 構成（PC が PTP グランドマスター）
@@ -27,7 +27,7 @@
 
 ## 再現手順
 
-0. phc2sys が既定の設定（`max_frequency` の設定ファイルなし）で動いていることを確かめる: `systemctl show phc2sys-gm -p ExecStart --no-pager` の出力に `-f /etc/phc2sys-gm.conf` が含まれていないこと。2026-12-11 の時点の開発機は、max_frequency の実験（`investigation.md` 1.3 の案 D、`experiments/max-frequency/experiment_log.md`「実験の中止」）のため、ドロップイン `/etc/systemd/system/phc2sys-gm.service.d/max-frequency.conf` で `-f /etc/phc2sys-gm.conf`（`max_frequency 1000000`）を付けたままにしている（ユーザー承認）。この状態は不具合が起きたときと条件が違うので、元の不具合の再現にはならない
+0. phc2sys が既定の設定（`max_frequency` の設定ファイルなし）で動いていることを確かめる: `systemctl show phc2sys-gm -p ExecStart --no-pager` の出力に `-f /etc/phc2sys-gm.conf` が含まれていないこと。修正（`investigation.md` 1.3。案 D）の後の開発機は、ユニットファイル `/etc/systemd/system/phc2sys-gm.service` の `ExecStart` に `-f /etc/phc2sys-gm.conf`（`max_frequency 1000000`）が入っている。この状態は不具合が起きたときと条件が違うので、元の不具合の再現にはならない。再現するには、`ExecStart` から `-f /etc/phc2sys-gm.conf` を外して `sudo systemctl daemon-reload` と `sudo systemctl restart phc2sys-gm` をする（再現の後は元に戻す）。（2026-12-10〜14 の実験の間は、ユニットファイルを変えず、ドロップイン `/etc/systemd/system/phc2sys-gm.service.d/max-frequency.conf` で `-f` を付け外ししていた。修正で消した）
 1. `ptp4l-gm` と `phc2sys-gm` が動いていて、phc2sys が s2・|offset| < 1 µs で同期している状態にする
 2. PC（enp7s0）とカメラをつなぐ L2SW（PoE 給電、PTPv2 の Transparent Clock 対応）の電源を入れ直す（電源を切って入れる）。L2SW は電源を入れてからポート間で通信できるようになるまで 1〜3 分程度かかり、enp7s0 のリンクは約 1 分落ちる（2026-12-09 の 3 回は 65.3〜67.5 秒。カーネルのログの `link change` の時刻の差）。ケーブルを抜く方法では試していない。`ip link set down` や `ethtool -G` は使わない（I/F が閉じて PHC が作り直され、別の経路になる）
 3. リンクが戻ってから 5 分待ち、phc2sys のログを見る:
