@@ -218,3 +218,9 @@ JSON の `invalid` は (f) のみ: `途中で異常終了: KeyboardInterrupt`（
 - ptp4l-gm: 10:10:37 `LISTENING to MASTER`。カメラ 8 台とも PtpStatus Slave、GevSCPSPacketSize 9000
 - RX は 2048 に戻っている（次の実験の前に設定し直す。IRQ の割り当ては読んでいない）
 - カメラ 8 台の設定は**まだ戻していない**（ユーザーの承認待ち）。`restore_cams.py` の `--dry` で読んだ値: 8 台とも AcquisitionFrameRate 30（元 15）、ExposureAuto Off（元 Continuous）、ExposureTime 10000（元 333、05520129 のみ 8592）。Width・Height・PixelFormat・TriggerMode は元の値と同じ
+
+### カメラの設定を戻した（2026-12-22 10:25、ユーザー承認済み）
+
+- `restore_cams.py` に `results/s1-30fps-try2.json` を渡して実行した。書き込みの失敗は 0 件
+- 書き込みの後に `--dry` で読み直した値: 8 台とも AcquisitionFrameRate 15、ExposureAuto Continuous、ExposureTime 333（05520129 のみ 8592）。Width・Height・PixelFormat・TriggerMode も元の値と同じ
+- 8 台とも PtpStatus Slave、GevSCPSPacketSize 9000

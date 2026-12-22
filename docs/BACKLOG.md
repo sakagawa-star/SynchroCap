@@ -10,7 +10,7 @@
 | [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open | 撮影ガイドは参考資料として整備済み（`issues/feat-021-charuco-capture-guide/capture_guide.md`）。アプリへの取り込み方は未定 |
 | [bug-010](issues/bug-010-atlantic-phc-time-jump/) | Bug | PTP グランドマスター NIC（AQC107 / atlantic）の PHC が約 4.29 秒飛んで戻る | On Hold | 対策方針: atlantic ドライバに負の mac_adj を 0 に切り詰めるパッチを当て、DKMS で入れ替える。実機確認のフェーズ2が不合格（カメラ一覧の記録誤り）。bug-011 を先に対応し、その後イテレーション3で測り直す |
 | [inv-003](issues/inv-003-nic-rx-ring-size/) | Investigation | GigE カメラ受信用 NIC の受信バッファ（rx ring）の設定は必要か、必要なら値はいくつか | On Hold | 起動スクリプトの `ethtool -G enp7s0 rx 4096` が実行中にリンクを切り PTP を止める。4096 は根拠のない値。実験で確定させる。2026-12-18 On Hold: 実験中に NIC が PCIe の致命的エラー（FCP）で 2 回止まり、測れないため（bug-012）。再開点: bug-012 の対応後に区切り 2（4096 → 8184 → 2048）を最初から。区切り 1 は完了（3 値とも InDroppedDma 0） |
-| [bug-012](issues/bug-012-tb-nic-pcie-fcp-fatal/) | Bug | カメラ 8 台・50 fps の受信中に、Thunderbolt 接続の NIC が PCIe の致命的エラー（FCP）で止まる | Open | inv-003 の実験中に 2 回（2026-12-17、12-18）。復旧は再起動のみ。カーネル・ドライバ（bug-010 のパッチ）・受信の量が同時期に変わっていて切り分けが未了 |
+| [bug-012](issues/bug-012-tb-nic-pcie-fcp-fatal/) | Bug | カメラ 8 台の受信中（50 fps・30 fps）に、Thunderbolt 接続の NIC が PCIe の致命的エラー（FCP）で止まる | In Progress | 3 回起きた（50 fps: 2026-12-17、12-18。30 fps: 12-22）。復旧は再起動のみ。切り分けの段 (1)（受信の量）は完了: 30 fps（約 4.42 Gb/s）に下げても起きる。次はアダプタを同じ型の予備に替える実験、その後に段 (2) ドライバ（bug-010 のパッチ版 → in-tree）、(3) L2SW のファームウェア、(4) カーネル |
 
 ## Closed
 
