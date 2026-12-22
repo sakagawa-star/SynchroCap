@@ -1,0 +1,6 @@
+12月 22 09:01:20 aurora2 kernel: pcieport 0000:00:07.0: AER: Uncorrectable (Fatal) error message received from 0000:06:01.0
+12月 22 09:01:20 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Uncorrectable (Fatal), type=Transaction Layer, (Receiver ID)
+12月 22 09:01:20 aurora2 kernel: pcieport 0000:06:01.0:    [13] FCP                    (First)
+12月 22 09:01:20 aurora2 kernel: atlantic 0000:07:00.0: AER: can't recover (no error_detected callback)
+12月 22 09:01:20 aurora2 kernel: pcieport 0000:06:01.0: AER: device recovery failed
+12月 22 09:01:31 aurora2 kernel: atlantic 0000:07:00.0 enp7s0: PTP Timeout. Clearing Tx Timestamp SKBs

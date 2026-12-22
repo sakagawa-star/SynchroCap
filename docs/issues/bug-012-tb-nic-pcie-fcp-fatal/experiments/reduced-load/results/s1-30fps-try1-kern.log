@@ -1,0 +1,16 @@
+12月 21 17:57:34 aurora2 kernel: atlantic 0000:07:00.0: PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)
+12月 21 17:57:34 aurora2 kernel: atlantic 0000:07:00.0:   device [1d6a:87b1] error status/mask=00000001/0000a000
+12月 21 17:57:34 aurora2 kernel: atlantic 0000:07:00.0:    [ 0] RxErr                  (First)
+12月 21 18:07:23 aurora2 kernel: atlantic 0000:07:00.0: PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)
+12月 21 18:07:23 aurora2 kernel: atlantic 0000:07:00.0:   device [1d6a:87b1] error status/mask=00000001/0000a000
+12月 21 18:07:23 aurora2 kernel: atlantic 0000:07:00.0:    [ 0] RxErr                  (First)
+12月 21 18:10:29 aurora2 kernel: atlantic 0000:07:00.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Transmitter ID)
+12月 21 18:10:29 aurora2 kernel: atlantic 0000:07:00.0:   device [1d6a:87b1] error status/mask=00001000/0000a000
+12月 21 18:10:29 aurora2 kernel: atlantic 0000:07:00.0:    [12] Timeout               
+12月 21 18:19:38 aurora2 kernel: atlantic 0000:07:00.0: PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)
+12月 21 18:19:38 aurora2 kernel: atlantic 0000:07:00.0:   device [1d6a:87b1] error status/mask=00000001/0000a000
+12月 21 18:19:38 aurora2 kernel: atlantic 0000:07:00.0:    [ 0] RxErr                  (First)
+12月 21 18:53:16 aurora2 kernel: atlantic 0000:07:00.0: PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)
+12月 21 18:53:16 aurora2 kernel: atlantic 0000:07:00.0:   device [1d6a:87b1] error status/mask=00000041/0000a000
+12月 21 18:53:16 aurora2 kernel: atlantic 0000:07:00.0:    [ 0] RxErr                  (First)
+12月 21 18:53:16 aurora2 kernel: atlantic 0000:07:00.0:    [ 6] BadTLP                

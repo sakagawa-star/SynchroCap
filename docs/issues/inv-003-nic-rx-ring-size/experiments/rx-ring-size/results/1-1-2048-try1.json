@@ -1,0 +1,121 @@
+{
+  "label": "1-1-2048",
+  "try": 1,
+  "expect_rx": 2048,
+  "duration_s": 3600.0,
+  "t0": null,
+  "start_skew_s": null,
+  "window_start_skew_s": null,
+  "read_skew_s": null,
+  "ring": {
+    "RX": 2048,
+    "TX": 4096
+  },
+  "nic_conf": null,
+  "cameras": [
+    {
+      "serial": "05520125",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "05520126",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Uncalibrated",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "05520128",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "05520129",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "09620700",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "41520554",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "41520556",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    },
+    {
+      "serial": "41520557",
+      "original": {},
+      "applied": {},
+      "unrestored": [],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size": 9012,
+      "throughput_limit_mode": "Off",
+      "settings_touched": []
+    }
+  ],
+  "counters_before": null,
+  "counters_after": null,
+  "counters_diff": null,
+  "counters_missing": [],
+  "invalid": [
+    "(b) 05520126 PtpStatus Uncalibrated != Slave"
+  ],
+  "error": ""
+}
