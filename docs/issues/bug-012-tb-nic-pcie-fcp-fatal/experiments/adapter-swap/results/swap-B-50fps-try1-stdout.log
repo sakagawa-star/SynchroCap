@@ -1,0 +1,235 @@
+[     60s] StreamDeliveredFrameCount 05520125=3032 05520126=3028 05520128=3024 05520129=3020 09620700=3016 41520554=3013 41520556=3009 41520557=3006
+[    120s] StreamDeliveredFrameCount 05520125=6040 05520126=6036 05520128=6032 05520129=6028 09620700=6024 41520554=6021 41520556=6017 41520557=6014
+[    180s] StreamDeliveredFrameCount 05520125=9048 05520126=9044 05520128=9040 05520129=9036 09620700=9032 41520554=9029 41520556=9025 41520557=9022
+[    240s] StreamDeliveredFrameCount 05520125=12056 05520126=12052 05520128=12048 05520129=12044 09620700=12040 41520554=12037 41520556=12033 41520557=12030
+[    300s] StreamDeliveredFrameCount 05520125=15064 05520126=15060 05520128=15056 05520129=15052 09620700=15048 41520554=15045 41520556=15041 41520557=15038
+[    360s] StreamDeliveredFrameCount 05520125=18072 05520126=18068 05520128=18063 05520129=18059 09620700=18056 41520554=18053 41520556=18049 41520557=18046
+[    420s] StreamDeliveredFrameCount 05520125=21080 05520126=21076 05520128=21071 05520129=21067 09620700=21064 41520554=21061 41520556=21057 41520557=21054
+[    480s] StreamDeliveredFrameCount 05520125=24088 05520126=24084 05520128=24079 05520129=24075 09620700=24072 41520554=24069 41520556=24065 41520557=24062
+[    541s] StreamDeliveredFrameCount 05520125=27096 05520126=27092 05520128=27087 05520129=27083 09620700=27080 41520554=27076 41520556=27073 41520557=27070
+[    601s] StreamDeliveredFrameCount 05520125=30104 05520126=30100 05520128=30095 05520129=30091 09620700=30088 41520554=30085 41520556=30081 41520557=30078
+[    661s] StreamDeliveredFrameCount 05520125=33112 05520126=33108 05520128=33103 05520129=33099 09620700=33096 41520554=33093 41520556=33089 41520557=33086
+[    721s] StreamDeliveredFrameCount 05520125=36120 05520126=36116 05520128=36112 05520129=36108 09620700=36104 41520554=36101 41520556=36097 41520557=36094
+[    781s] StreamDeliveredFrameCount 05520125=39128 05520126=39124 05520128=39120 05520129=39116 09620700=39112 41520554=39109 41520556=39105 41520557=39102
+[    841s] StreamDeliveredFrameCount 05520125=42136 05520126=42132 05520128=42128 05520129=42124 09620700=42120 41520554=42117 41520556=42113 41520557=42110
+[    901s] StreamDeliveredFrameCount 05520125=45144 05520126=45140 05520128=45135 05520129=45132 09620700=45128 41520554=45125 41520556=45121 41520557=45118
+[    961s] StreamDeliveredFrameCount 05520125=48152 05520126=48148 05520128=48143 05520129=48139 09620700=48136 41520554=48133 41520556=48129 41520557=48126
+[   1020s] StreamDeliveredFrameCount 05520125=51110 05520126=51106 05520128=51101 05520129=51097 09620700=51094 41520554=51090 41520556=51087 41520557=51084
+[   1080s] StreamDeliveredFrameCount 05520125=54118 05520126=54114 05520128=54109 05520129=54105 09620700=54102 41520554=54098 41520556=54095 41520557=54092
+[   1140s] StreamDeliveredFrameCount 05520125=57126 05520126=57122 05520128=57117 05520129=57113 09620700=57110 41520554=57106 41520556=57103 41520557=57100
+[   1200s] StreamDeliveredFrameCount 05520125=60134 05520126=60130 05520128=60125 05520129=60121 09620700=60118 41520554=60114 41520556=60111 41520557=60108
+[   1260s] StreamDeliveredFrameCount 05520125=63142 05520126=63138 05520128=63133 05520129=63129 09620700=63126 41520554=63122 41520556=63119 41520557=63115
+[   1320s] StreamDeliveredFrameCount 05520125=66150 05520126=66146 05520128=66141 05520129=66137 09620700=66134 41520554=66130 41520556=66127 41520557=66124
+[   1380s] StreamDeliveredFrameCount 05520125=69158 05520126=69154 05520128=69149 05520129=69145 09620700=69142 41520554=69138 41520556=69135 41520557=69131
+[   1440s] StreamDeliveredFrameCount 05520125=72166 05520126=72162 05520128=72157 05520129=72153 09620700=72150 41520554=72146 41520556=72143 41520557=72140
+[   1501s] StreamDeliveredFrameCount 05520125=75174 05520126=75170 05520128=75165 05520129=75161 09620700=75158 41520554=75154 41520556=75151 41520557=75147
+[   1561s] StreamDeliveredFrameCount 05520125=78182 05520126=78177 05520128=78173 05520129=78169 09620700=78166 41520554=78162 41520556=78159 41520557=78155
+[   1621s] StreamDeliveredFrameCount 05520125=81190 05520126=81186 05520128=81181 05520129=81177 09620700=81174 41520554=81170 41520556=81167 41520557=81163
+[   1681s] StreamDeliveredFrameCount 05520125=84198 05520126=84194 05520128=84189 05520129=84185 09620700=84182 41520554=84178 41520556=84175 41520557=84171
+[   1741s] StreamDeliveredFrameCount 05520125=87206 05520126=87201 05520128=87197 05520129=87193 09620700=87190 41520554=87186 41520556=87183 41520557=87179
+[   1801s] StreamDeliveredFrameCount 05520125=90214 05520126=90209 05520128=90205 05520129=90201 09620700=90197 41520554=90194 41520556=90191 41520557=90187
+[   1861s] StreamDeliveredFrameCount 05520125=93222 05520126=93217 05520128=93213 05520129=93209 09620700=93205 41520554=93202 41520556=93199 41520557=93195
+[   1921s] StreamDeliveredFrameCount 05520125=96230 05520126=96225 05520128=96221 05520129=96217 09620700=96214 41520554=96210 41520556=96207 41520557=96203
+[   1980s] StreamDeliveredFrameCount 05520125=99188 05520126=99183 05520128=99179 05520129=99175 09620700=99171 41520554=99168 41520556=99165 41520557=99161
+[   2040s] StreamDeliveredFrameCount 05520125=102196 05520126=102191 05520128=102187 05520129=102183 09620700=102179 41520554=102176 41520556=102173 41520557=102169
+[   2100s] StreamDeliveredFrameCount 05520125=105204 05520126=105199 05520128=105195 05520129=105191 09620700=105187 41520554=105184 41520556=105180 41520557=105177
+[   2160s] StreamDeliveredFrameCount 05520125=108212 05520126=108207 05520128=108202 05520129=108199 09620700=108195 41520554=108192 41520556=108188 41520557=108185
+[   2220s] StreamDeliveredFrameCount 05520125=111220 05520126=111215 05520128=111211 05520129=111207 09620700=111203 41520554=111200 41520556=111196 41520557=111193
+[   2280s] StreamDeliveredFrameCount 05520125=114228 05520126=114223 05520128=114219 05520129=114215 09620700=114211 41520554=114208 41520556=114204 41520557=114201
+[   2340s] StreamDeliveredFrameCount 05520125=117236 05520126=117231 05520128=117227 05520129=117223 09620700=117219 41520554=117216 41520556=117212 41520557=117209
+[   2400s] StreamDeliveredFrameCount 05520125=120244 05520126=120239 05520128=120235 05520129=120231 09620700=120227 41520554=120224 41520556=120220 41520557=120217
+[   2461s] StreamDeliveredFrameCount 05520125=123252 05520126=123247 05520128=123243 05520129=123239 09620700=123235 41520554=123232 41520556=123228 41520557=123225
+[   2521s] StreamDeliveredFrameCount 05520125=126260 05520126=126255 05520128=126251 05520129=126247 09620700=126243 41520554=126240 41520556=126237 41520557=126233
+[   2581s] StreamDeliveredFrameCount 05520125=129268 05520126=129263 05520128=129259 05520129=129255 09620700=129251 41520554=129248 41520556=129244 41520557=129241
+[   2641s] StreamDeliveredFrameCount 05520125=132276 05520126=132271 05520128=132267 05520129=132263 09620700=132259 41520554=132256 41520556=132252 41520557=132249
+[   2701s] StreamDeliveredFrameCount 05520125=135284 05520126=135279 05520128=135275 05520129=135271 09620700=135267 41520554=135264 41520556=135260 41520557=135257
+[   2761s] StreamDeliveredFrameCount 05520125=138292 05520126=138287 05520128=138283 05520129=138279 09620700=138275 41520554=138272 41520556=138269 41520557=138265
+[   2821s] StreamDeliveredFrameCount 05520125=141300 05520126=141295 05520128=141291 05520129=141287 09620700=141283 41520554=141280 41520556=141277 41520557=141273
+[   2881s] StreamDeliveredFrameCount 05520125=144308 05520126=144304 05520128=144299 05520129=144295 09620700=144292 41520554=144288 41520556=144285 41520557=144281
+[   2940s] StreamDeliveredFrameCount 05520125=147266 05520126=147261 05520128=147257 05520129=147253 09620700=147250 41520554=147246 41520556=147243 41520557=147239
+[   3000s] StreamDeliveredFrameCount 05520125=150274 05520126=150269 05520128=150265 05520129=150261 09620700=150257 41520554=150254 41520556=150251 41520557=150247
+[   3060s] StreamDeliveredFrameCount 05520125=153282 05520126=153278 05520128=153273 05520129=153269 09620700=153266 41520554=153262 41520556=153259 41520557=153255
+[   3120s] StreamDeliveredFrameCount 05520125=156290 05520126=156286 05520128=156281 05520129=156277 09620700=156274 41520554=156270 41520556=156267 41520557=156263
+[   3180s] StreamDeliveredFrameCount 05520125=159298 05520126=159294 05520128=159289 05520129=159285 09620700=159282 41520554=159278 41520556=159275 41520557=159271
+[   3240s] StreamDeliveredFrameCount 05520125=162306 05520126=162302 05520128=162297 05520129=162293 09620700=162290 41520554=162286 41520556=162283 41520557=162279
+[   3300s] StreamDeliveredFrameCount 05520125=165314 05520126=165310 05520128=165305 05520129=165301 09620700=165298 41520554=165294 41520556=165291 41520557=165287
+[   3360s] StreamDeliveredFrameCount 05520125=168322 05520126=168318 05520128=168313 05520129=168309 09620700=168306 41520554=168302 41520556=168299 41520557=168295
+[   3421s] StreamDeliveredFrameCount 05520125=171330 05520126=171326 05520128=171321 05520129=171318 09620700=171314 41520554=171310 41520556=171307 41520557=171303
+[   3481s] StreamDeliveredFrameCount 05520125=174338 05520126=174334 05520128=174329 05520129=174326 09620700=174322 41520554=174318 41520556=174315 41520557=174312
+[   3541s] StreamDeliveredFrameCount 05520125=177346 05520126=177342 05520128=177337 05520129=177334 09620700=177330 41520554=177326 41520556=177323 41520557=177320
+saved: docs/issues/bug-012-tb-nic-pcie-fcp-fatal/experiments/adapter-swap/results/swap-B-50fps-try1.json
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7cae90b58430>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+    Library.core.ic4_devinfo_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function PropertyMap.__del__ at 0x7cae90b5a320>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/properties.py", line 1322, in __del__
+    Library.core.ic4_propmap_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7cae90b66050>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+    Library.core.ic4_grabber_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called
+Exception ignored in: <function Sink.__del__ at 0x7cae90b64f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/sink.py", line 41, in __del__
+    Library.core.ic4_sink_unref(self._handle)
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+    raise RuntimeError("Library.init was not called")
+RuntimeError: Library.init was not called

@@ -1,0 +1,949 @@
+{
+  "label": "swap-B-50fps",
+  "try": 4,
+  "expect_rx": 4096,
+  "duration_s": 3600.0,
+  "fps": 50,
+  "t0": "2026-12-22T14:38:24.863783+09:00",
+  "start_skew_s": 0.5041308609997941,
+  "window_start_skew_s": 0.0001853220001066802,
+  "read_skew_s": null,
+  "ring": {
+    "RX": 4096,
+    "TX": 4096
+  },
+  "nic_conf": {
+    "mtu": 9126,
+    "smp_affinity_list": {
+      "196": "0-7",
+      "197": "0-7",
+      "198": "0-7",
+      "199": "0-7",
+      "200": "0-7",
+      "201": "0-7",
+      "202": "0-7",
+      "203": "0-7",
+      "204": "0-7",
+      "205": "0-7"
+    },
+    "gro": "on",
+    "lro": "on",
+    "rx_usecs": 112
+  },
+  "cameras": [
+    {
+      "serial": "05520125",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.483100455,
+      "start_wall": "2026-12-22T14:38:24.359655+09:00",
+      "window_start_mono": 11218.987303324,
+      "window_start_wall": "2026-12-22T14:38:24.863853+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 23,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "05520126",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.557849141,
+      "start_wall": "2026-12-22T14:38:24.434400+09:00",
+      "window_start_mono": 11218.987334579,
+      "window_start_wall": "2026-12-22T14:38:24.863885+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 19,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "05520128",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.637918503,
+      "start_wall": "2026-12-22T14:38:24.514470+09:00",
+      "window_start_mono": 11218.98736133,
+      "window_start_wall": "2026-12-22T14:38:24.863911+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 16,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "05520129",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 8592.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 8592.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.717873518,
+      "start_wall": "2026-12-22T14:38:24.594425+09:00",
+      "window_start_mono": 11218.987387005,
+      "window_start_wall": "2026-12-22T14:38:24.863937+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 11,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "09620700",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.787327372,
+      "start_wall": "2026-12-22T14:38:24.663879+09:00",
+      "window_start_mono": 11218.987411226,
+      "window_start_wall": "2026-12-22T14:38:24.863961+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 8,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "41520554",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.854518407,
+      "start_wall": "2026-12-22T14:38:24.731070+09:00",
+      "window_start_mono": 11218.987435694,
+      "window_start_wall": "2026-12-22T14:38:24.863986+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 5,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "41520556",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.920248971,
+      "start_wall": "2026-12-22T14:38:24.796800+09:00",
+      "window_start_mono": 11218.987459971,
+      "window_start_wall": "2026-12-22T14:38:24.864010+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 1,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    },
+    {
+      "serial": "41520557",
+      "original": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Continuous",
+        "ExposureTime": 333.0,
+        "AcquisitionFrameRate": 15.0
+      },
+      "applied": {
+        "TriggerMode": "Off",
+        "PixelFormat": "BayerGR8",
+        "Width": 1920,
+        "Height": 1200,
+        "ExposureAuto": "Off",
+        "ExposureTime": 10000.0,
+        "AcquisitionFrameRate": 50.0
+      },
+      "unrestored": [
+        {
+          "property": "AcquisitionFrameRate",
+          "original": 15.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (AcquisitionFrameRate) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureTime",
+          "original": 333.0,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_double: Set value (ExposureTime) failed: Generic Error')"
+        },
+        {
+          "property": "ExposureAuto",
+          "original": "Continuous",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        },
+        {
+          "property": "Height",
+          "original": 1200,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Height) failed: Generic Error')"
+        },
+        {
+          "property": "Width",
+          "original": 1920,
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_int64: Set value (Width) failed: Generic Error')"
+        },
+        {
+          "property": "PixelFormat",
+          "original": "BayerGR8",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value failed: Generic Error')"
+        },
+        {
+          "property": "TriggerMode",
+          "original": "Off",
+          "error": "(<ErrorCode.GenICamDeviceError: 102>, 'ic4_propmap_set_value_string: Set value by display name failed: Generic Error')"
+        }
+      ],
+      "stop_failed": [],
+      "errors": [],
+      "ptp_status": "Slave",
+      "packet_size_start": 9000,
+      "throughput_limit_mode": "Off",
+      "start_mono": 11218.987231316,
+      "start_wall": "2026-12-22T14:38:24.863783+09:00",
+      "window_start_mono": 11218.987488646,
+      "window_start_wall": "2026-12-22T14:38:24.864039+09:00",
+      "counters_window_start": {
+        "StreamDeliveredFrameCount": 0,
+        "StreamPacketLossFrameCount": 0,
+        "StreamResendRequestedPackets": 0,
+        "StreamLostFrameCount": 0
+      },
+      "packet_size_window_start": 9000,
+      "settings_touched": [
+        "TriggerMode",
+        "PixelFormat",
+        "Width",
+        "Height",
+        "ExposureAuto",
+        "ExposureTime",
+        "AcquisitionFrameRate"
+      ]
+    }
+  ],
+  "counters_before": {
+    "ethtool.InPackets": 1125917019,
+    "ethtool.InUCast": 1125865066,
+    "ethtool.InMCast": 51953,
+    "ethtool.InBCast": 0,
+    "ethtool.InErrors": 0,
+    "ethtool.OutPackets": 823090,
+    "ethtool.OutUCast": 745799,
+    "ethtool.OutMCast": 75028,
+    "ethtool.OutBCast": 2263,
+    "ethtool.InUCastOctets": 10044667063174,
+    "ethtool.OutUCastOctets": 47731226,
+    "ethtool.InMCastOctets": 5473129,
+    "ethtool.OutMCastOctets": 7770201,
+    "ethtool.InBCastOctets": 0,
+    "ethtool.OutBCastOctets": 144832,
+    "ethtool.InOctets": 10044672536303,
+    "ethtool.OutOctets": 55646259,
+    "ethtool.InPacketsDma": 1125980799,
+    "ethtool.OutPacketsDma": 822208,
+    "ethtool.InOctetsDma": 10040168138936,
+    "ethtool.OutOctetsDma": 45134327,
+    "ethtool.InDroppedDma": 12,
+    "ethtool.Queue[0] InPackets": 93831891,
+    "ethtool.Queue[0] InJumboPackets": 371072209,
+    "ethtool.Queue[0] InLroPackets": 0,
+    "ethtool.Queue[0] InErrors": 0,
+    "ethtool.Queue[0] AllocFails": 0,
+    "ethtool.Queue[0] SkbAllocFails": 0,
+    "ethtool.Queue[0] Polls": 93652192,
+    "ethtool.Queue[0] PageFlips": 47875568,
+    "ethtool.Queue[0] PageReuses": 411638817,
+    "ethtool.Queue[0] PageFrees": 5389702,
+    "ethtool.Queue[0] XdpAbort": 0,
+    "ethtool.Queue[0] XdpDrop": 0,
+    "ethtool.Queue[0] XdpPass": 0,
+    "ethtool.Queue[0] XdpTx": 0,
+    "ethtool.Queue[0] XdpInvalid": 0,
+    "ethtool.Queue[0] XdpRedirect": 0,
+    "ethtool.Queue[0] OutPackets": 251087,
+    "ethtool.Queue[0] Restarts": 0,
+    "ethtool.Queue[1] InPackets": 187530551,
+    "ethtool.Queue[1] InJumboPackets": 742143483,
+    "ethtool.Queue[1] InLroPackets": 0,
+    "ethtool.Queue[1] InErrors": 0,
+    "ethtool.Queue[1] AllocFails": 0,
+    "ethtool.Queue[1] SkbAllocFails": 0,
+    "ethtool.Queue[1] Polls": 168393824,
+    "ethtool.Queue[1] PageFlips": 107607179,
+    "ethtool.Queue[1] PageReuses": 801000398,
+    "ethtool.Queue[1] PageFrees": 21066450,
+    "ethtool.Queue[1] XdpAbort": 0,
+    "ethtool.Queue[1] XdpDrop": 0,
+    "ethtool.Queue[1] XdpPass": 0,
+    "ethtool.Queue[1] XdpTx": 0,
+    "ethtool.Queue[1] XdpInvalid": 0,
+    "ethtool.Queue[1] XdpRedirect": 0,
+    "ethtool.Queue[1] OutPackets": 11421,
+    "ethtool.Queue[1] Restarts": 0,
+    "ethtool.Queue[2] InPackets": 187534922,
+    "ethtool.Queue[2] InJumboPackets": 742142458,
+    "ethtool.Queue[2] InLroPackets": 0,
+    "ethtool.Queue[2] InErrors": 0,
+    "ethtool.Queue[2] AllocFails": 0,
+    "ethtool.Queue[2] SkbAllocFails": 0,
+    "ethtool.Queue[2] Polls": 167996246,
+    "ethtool.Queue[2] PageFlips": 116496921,
+    "ethtool.Queue[2] PageReuses": 792846051,
+    "ethtool.Queue[2] PageFrees": 20334392,
+    "ethtool.Queue[2] XdpAbort": 0,
+    "ethtool.Queue[2] XdpDrop": 0,
+    "ethtool.Queue[2] XdpPass": 0,
+    "ethtool.Queue[2] XdpTx": 0,
+    "ethtool.Queue[2] XdpInvalid": 0,
+    "ethtool.Queue[2] XdpRedirect": 0,
+    "ethtool.Queue[2] OutPackets": 90055,
+    "ethtool.Queue[2] Restarts": 0,
+    "ethtool.Queue[3] InPackets": 47145878,
+    "ethtool.Queue[3] InJumboPackets": 185525552,
+    "ethtool.Queue[3] InLroPackets": 0,
+    "ethtool.Queue[3] InErrors": 0,
+    "ethtool.Queue[3] AllocFails": 0,
+    "ethtool.Queue[3] SkbAllocFails": 0,
+    "ethtool.Queue[3] Polls": 46967436,
+    "ethtool.Queue[3] PageFlips": 24502480,
+    "ethtool.Queue[3] PageReuses": 204196455,
+    "ethtool.Queue[3] PageFrees": 3972486,
+    "ethtool.Queue[3] XdpAbort": 0,
+    "ethtool.Queue[3] XdpDrop": 0,
+    "ethtool.Queue[3] XdpPass": 0,
+    "ethtool.Queue[3] XdpTx": 0,
+    "ethtool.Queue[3] XdpInvalid": 0,
+    "ethtool.Queue[3] XdpRedirect": 0,
+    "ethtool.Queue[3] OutPackets": 83682,
+    "ethtool.Queue[3] Restarts": 0,
+    "ethtool.Queue[4] InPackets": 187600669,
+    "ethtool.Queue[4] InJumboPackets": 742123699,
+    "ethtool.Queue[4] InLroPackets": 0,
+    "ethtool.Queue[4] InErrors": 0,
+    "ethtool.Queue[4] AllocFails": 0,
+    "ethtool.Queue[4] SkbAllocFails": 0,
+    "ethtool.Queue[4] Polls": 150268504,
+    "ethtool.Queue[4] PageFlips": 136447735,
+    "ethtool.Queue[4] PageReuses": 764676155,
+    "ethtool.Queue[4] PageFrees": 28600455,
+    "ethtool.Queue[4] XdpAbort": 0,
+    "ethtool.Queue[4] XdpDrop": 0,
+    "ethtool.Queue[4] XdpPass": 0,
+    "ethtool.Queue[4] XdpTx": 0,
+    "ethtool.Queue[4] XdpInvalid": 0,
+    "ethtool.Queue[4] XdpRedirect": 0,
+    "ethtool.Queue[4] OutPackets": 22838,
+    "ethtool.Queue[4] Restarts": 0,
+    "ethtool.Queue[5] InPackets": 93896715,
+    "ethtool.Queue[5] InJumboPackets": 371071480,
+    "ethtool.Queue[5] InLroPackets": 0,
+    "ethtool.Queue[5] InErrors": 0,
+    "ethtool.Queue[5] AllocFails": 0,
+    "ethtool.Queue[5] SkbAllocFails": 0,
+    "ethtool.Queue[5] Polls": 75161698,
+    "ethtool.Queue[5] PageFlips": 66726188,
+    "ethtool.Queue[5] PageReuses": 385023250,
+    "ethtool.Queue[5] PageFrees": 13218738,
+    "ethtool.Queue[5] XdpAbort": 0,
+    "ethtool.Queue[5] XdpDrop": 0,
+    "ethtool.Queue[5] XdpPass": 0,
+    "ethtool.Queue[5] XdpTx": 0,
+    "ethtool.Queue[5] XdpInvalid": 0,
+    "ethtool.Queue[5] XdpRedirect": 0,
+    "ethtool.Queue[5] OutPackets": 201600,
+    "ethtool.Queue[5] Restarts": 0,
+    "ethtool.Queue[6] InPackets": 281301534,
+    "ethtool.Queue[6] InJumboPackets": 1113215464,
+    "ethtool.Queue[6] InLroPackets": 0,
+    "ethtool.Queue[6] InErrors": 0,
+    "ethtool.Queue[6] AllocFails": 0,
+    "ethtool.Queue[6] SkbAllocFails": 0,
+    "ethtool.Queue[6] Polls": 175665696,
+    "ethtool.Queue[6] PageFlips": 265161868,
+    "ethtool.Queue[6] PageReuses": 1050065048,
+    "ethtool.Queue[6] PageFrees": 79290073,
+    "ethtool.Queue[6] XdpAbort": 0,
+    "ethtool.Queue[6] XdpDrop": 0,
+    "ethtool.Queue[6] XdpPass": 0,
+    "ethtool.Queue[6] XdpTx": 0,
+    "ethtool.Queue[6] XdpInvalid": 0,
+    "ethtool.Queue[6] XdpRedirect": 0,
+    "ethtool.Queue[6] OutPackets": 14442,
+    "ethtool.Queue[6] Restarts": 0,
+    "ethtool.Queue[7] InPackets": 47022888,
+    "ethtool.Queue[7] InJumboPackets": 185522265,
+    "ethtool.Queue[7] InLroPackets": 0,
+    "ethtool.Queue[7] InErrors": 0,
+    "ethtool.Queue[7] AllocFails": 0,
+    "ethtool.Queue[7] SkbAllocFails": 0,
+    "ethtool.Queue[7] Polls": 46873608,
+    "ethtool.Queue[7] PageFlips": 23606420,
+    "ethtool.Queue[7] PageReuses": 205943640,
+    "ethtool.Queue[7] PageFrees": 2995084,
+    "ethtool.Queue[7] XdpAbort": 0,
+    "ethtool.Queue[7] XdpDrop": 0,
+    "ethtool.Queue[7] XdpPass": 0,
+    "ethtool.Queue[7] XdpTx": 0,
+    "ethtool.Queue[7] XdpInvalid": 0,
+    "ethtool.Queue[7] XdpRedirect": 0,
+    "ethtool.Queue[7] OutPackets": 75378,
+    "ethtool.Queue[7] Restarts": 0,
+    "ethtool.PTP Queue[16] InPackets": 44046,
+    "ethtool.PTP Queue[16] InJumboPackets": 0,
+    "ethtool.PTP Queue[16] InLroPackets": 0,
+    "ethtool.PTP Queue[16] InErrors": 0,
+    "ethtool.PTP Queue[16] AllocFails": 0,
+    "ethtool.PTP Queue[16] SkbAllocFails": 0,
+    "ethtool.PTP Queue[16] Polls": 0,
+    "ethtool.PTP Queue[16] PageFlips": 0,
+    "ethtool.PTP Queue[16] PageReuses": 44033,
+    "ethtool.PTP Queue[16] PageFrees": 0,
+    "ethtool.PTP Queue[16] XdpAbort": 0,
+    "ethtool.PTP Queue[16] XdpDrop": 0,
+    "ethtool.PTP Queue[16] XdpPass": 0,
+    "ethtool.PTP Queue[16] XdpTx": 0,
+    "ethtool.PTP Queue[16] XdpInvalid": 0,
+    "ethtool.PTP Queue[16] XdpRedirect": 0,
+    "ethtool.PTP Queue[16] OutPackets": 143410,
+    "ethtool.PTP Queue[16] Restarts": 0,
+    "ethtool.PTP Queue[31] InPackets": 0,
+    "ethtool.PTP Queue[31] InJumboPackets": 0,
+    "ethtool.PTP Queue[31] InLroPackets": 0,
+    "ethtool.PTP Queue[31] InErrors": 0,
+    "ethtool.PTP Queue[31] AllocFails": 0,
+    "ethtool.PTP Queue[31] SkbAllocFails": 0,
+    "ethtool.PTP Queue[31] Polls": 0,
+    "ethtool.PTP Queue[31] PageFlips": 0,
+    "ethtool.PTP Queue[31] PageReuses": 0,
+    "ethtool.PTP Queue[31] PageFrees": 0,
+    "ethtool.PTP Queue[31] XdpAbort": 0,
+    "ethtool.PTP Queue[31] XdpDrop": 0,
+    "ethtool.PTP Queue[31] XdpPass": 0,
+    "ethtool.PTP Queue[31] XdpTx": 0,
+    "ethtool.PTP Queue[31] XdpInvalid": 0,
+    "ethtool.PTP Queue[31] XdpRedirect": 0,
+    "ethtool.MACSec InCtlPackets": 0,
+    "ethtool.MACSec InTaggedMissPackets": 0,
+    "ethtool.MACSec InUntaggedMissPackets": 1125916126,
+    "ethtool.MACSec InNotagPackets": 1125916126,
+    "ethtool.MACSec InUntaggedPackets": 0,
+    "ethtool.MACSec InBadTagPackets": 0,
+    "ethtool.MACSec InNoSciPackets": 0,
+    "ethtool.MACSec InUnknownSciPackets": 0,
+    "ethtool.MACSec InCtrlPortPassPackets": 0,
+    "ethtool.MACSec InUnctrlPortPassPackets": 1125916126,
+    "ethtool.MACSec InCtrlPortFailPackets": 0,
+    "ethtool.MACSec InUnctrlPortFailPackets": 0,
+    "ethtool.MACSec InTooLongPackets": 0,
+    "ethtool.MACSec InIgpocCtlPackets": 0,
+    "ethtool.MACSec InEccErrorPackets": 0,
+    "ethtool.MACSec InUnctrlHitDropRedir": 0,
+    "ethtool.MACSec OutCtlPackets": 3,
+    "ethtool.MACSec OutUnknownSaPackets": 822205,
+    "ethtool.MACSec OutUntaggedPackets": 0,
+    "ethtool.MACSec OutTooLong": 0,
+    "ethtool.MACSec OutEccErrorPackets": 0,
+    "ethtool.MACSec OutUnctrlHitDropRedir": 0,
+    "softnet.dropped": 0,
+    "udp.InDatagrams": 1125950145,
+    "udp.NoPorts": 40,
+    "udp.InErrors": 0,
+    "udp.OutDatagrams": 855455,
+    "udp.RcvbufErrors": 0,
+    "udp.SndbufErrors": 0,
+    "udp.InCsumErrors": 0,
+    "udp.IgnoredMulti": 13527,
+    "udp.MemErrors": 0,
+    "carrier_changes": 3
+  },
+  "counters_after": null,
+  "counters_diff": null,
+  "counters_missing": [],
+  "invalid": [
+    "(f) 途中で異常終了: KeyboardInterrupt: ",
+    "(f) 05520125 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 05520126 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 05520128 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 05520129 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 09620700 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 41520554 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 41520556 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']",
+    "(f) 41520557 戻せなかったプロパティ: ['AcquisitionFrameRate', 'ExposureTime', 'ExposureAuto', 'Height', 'Width', 'PixelFormat', 'TriggerMode']"
+  ],
+  "error": "KeyboardInterrupt: "
+}

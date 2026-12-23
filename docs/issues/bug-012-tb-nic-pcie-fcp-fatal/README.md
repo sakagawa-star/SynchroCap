@@ -17,9 +17,9 @@ atlantic ドライバは PCIe のエラーから復旧する処理を持たな�
 
 - enp7s0 は `ip link` では UP のままだが、受信が止まる（`ethtool -S` の InPackets が増えない）
 - PHC が読めなくなり、phc2sys が s0 で異常なオフセットを出す（PTP グランドマスターとして働かない）
-- NIC の設定空間が初期値に戻ったまま（`Control: Mem- BusMaster-`、BAR が `[disabled]`）。**PC を再起動するまで戻らない**
+- NIC の設定空間が初期値に戻ったまま（`Control: Mem- BusMaster-`、BAR が `[disabled]`）。そのままでは戻らない。PC の再起動のほか、NIC を認識し直す方法でも戻った（2026-12-23、DLP の後に 1 回成功。手順は `experiments/adapter-swap/experiment_log.md`「OS を再起動しない復旧」。FCP の後では未確認）
 
-2026-12-22 までに 3 回起きた（50 fps で 2 回、30 fps で 1 回）。
+FCP は 2026-12-22 までに 3 回起きた（50 fps で 2 回、30 fps で 1 回）。このほか、同じ型の予備のアダプタでも、2026-12-22 15:20（50 fps）に同じ `06:01.0` で別の致命的エラー DLP（Data Link Protocol Error）が 1 回起き、NIC が同じように止まった（`experiments/adapter-swap/experiment_log.md`）。
 
 SynchroCap で同じ条件の録画をしたときにも起こりうる（SynchroCap では確かめていない）。
 
@@ -51,7 +51,7 @@ inv-003 の測るスクリプトで起きた。条件は、50 fps は inv-003 �
    30 fps で取り込むときは `--fps 30` を足す（省くと 50）
 
 3. カーネルログを見る: `journalctl -k -f | grep -E 'Uncorrectable|FCP|recovery failed'`
-4. 起きると、下の「観測結果」のログが出る。復旧は PC の再起動のみ。再起動の後、カメラの設定はスクリプトの結果の JSON の `original` の値に戻す（スクリプトが戻せないため）
+4. 起きると、下の「観測結果」のログが出る。復旧は PC の再起動、または NIC の認識し直し（上の「概要」を参照）。復旧の後、カメラの設定はスクリプトの結果の JSON の `original` の値に戻す（スクリプトが戻せないため）
 
 起きる割合: 50 fps の取り込みを 7 回始め、2 回で起きた（下の表）。30 fps では 2 回始め、1 回で起きた（その次の表）。何で起きる・起きないが決まるかは分かっていない。
 

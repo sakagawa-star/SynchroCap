@@ -32,7 +32,7 @@
 1. カメラ 8 台（1920 × 1200、BayerGR8、50 fps、フリーラン。映像のみで約 7.37 Gb/s）を IC4 で同時に取り込む（`tools/inv003_rx_ring_capture.py`）
 2. 取り込みの途中で、PCIe のブリッジ `0000:06:01.0`（TB310G2 の中の JHL6240 の下流ポート）が Uncorrectable (Fatal) の FCP を受ける
 3. atlantic ドライバに PCIe のエラーから復旧する処理が無く（`can't recover (no error_detected callback)`）、リンクのリセットの後も NIC は初期値の設定空間のまま止まる
-4. PC を再起動するまで、受信も PHC も戻らない
+4. そのままでは受信も PHC も戻らない。PC の再起動か、NIC の認識し直し（2026-12-23 に 1 回成功）が要る
 5. 同じ条件の取り込みを 7 回始め、2 回起きた（2026-12-17 13:25:51、開始から約 107 秒。2026-12-18 09:52:47、開始から約 358 秒）。起きなかった 5 回のうち 4 回は 1 時間、1 回は約 3 分（別の理由で止めた）
 
 ### 期待する動作
@@ -187,3 +187,40 @@ atlantic 0000:07:00.0 enp7s0: PTP Timeout. Clearing Tx Timestamp SKBs
 **アダプタの交換を、段 (2)（ドライバ）の前に入れる**（ユーザーの決定、2026-12-22。同じ型 StarTech.com TB310G2 の予備が見つかったため）。FCP を検出した `06:01.0` と NIC（`07:00.0`）の間の PCIe のリンクはアダプタの中にあり、今の計画の段 (1)〜(4) にはアダプタの個体を調べる段が無い。ドライバやカーネルを変えずに、仮説 H5 のうち「個体」の部分を直接調べられる。条件と判定は `experiments/adapter-swap/criteria.md` に書く。
 
 その後の段 (2)（ドライバ）は、アダプタの交換の結果を見て進める。計画の表では、受信の量を 50 fps に戻し、in-tree の atlantic に戻して取り込む。取り込みの長さ、RX の値、起きる割合の基準の置き方は、ユーザーと決めて段 (2) の criteria に書く。
+
+## 既知情報の調査（ネット検索、2026-12-23）
+
+それまで本案件ではネットの報告例を調べていなかった（ユーザーの指摘で実施）。
+
+**結果: 同じ症状（AQC107 が受信中に `06:01.0` 相当のポートの FCP・DLP で止まる）の報告と、確認済みの修正は見つからなかった。** 検索の範囲に限りがあるので、報告が無いことの証明ではない。
+
+| 報告 | 似ている点 | 違う点・限界 |
+|---|---|---|
+| [Proxmox: IOCREST の Aquantia USB4 10G NIC](https://forum.proxmox.com/threads/iocrest-aquantia-usb4-10g-nic-how-do-i-get-this-working.171494/)（2025-09） | **最も近い。** 通信量が多いと `Uncorrectable (Fatal), type=Transaction Layer, (Receiver ID)` が出て、やがて NIC が認識されなくなる。6.14 系では安定せず、6.8.4 と `pcie_aspm=off` で使えた | 種類（FCP か）の記載なし。カーネルと ASPM のどちらが効いたか分からない。「問題は残る」との記載あり |
+| [Olares One: OWC の Thunderbolt 3 10G](https://github.com/beclab/Olares/issues/3608)（2026-07） | 同じ AQC107S。BadDLLP、atlantic が復旧できない | 致命的エラーの行はない。報告者は BIOS の更新による後退を疑う。原因は未確定 |
+| [Proxmox: Sonnet Twin 10G](https://forum.proxmox.com/threads/pcie-bus-errors-with-sonnet-twin-10g-sfp-thunderbolt-3-and-intel-nuc-12-extreme.134932/)（2023-10） | Thunderbolt 3 の 10G NIC で BadDLLP の後に Fatal | NIC は Intel 82599。Fatal の種類は Inaccessible。報告者の環境では `pcie_aspm=off` は効かなかった |
+
+- 未読: [kernel bugzilla 221319](https://bugzilla.kernel.org/show_bug.cgi?id=221319)（403 で読めない）
+- `pci=noaer` などの AER を止める方法は、記録を消すもので、故障を直す証拠は見つからなかった
+- ASPM: 本機の `lspci`（エラーの後）では `06:01.0`・`07:00.0` とも `ASPM Disabled`。ただし `07:00.0` はリセットの後の値で、受信中の値は未確認
+
+## カーネルのソースの比較（6.17 と 7.0、2026-12-23）
+
+方法: kernel.org の 6.17 と 7.0 の `drivers/net/ethernet/aquantia`・`drivers/pci`・`drivers/thunderbolt` を比較。Ubuntu 7.0.0-44 の atlantic は DKMS のソース（`/usr/src/atlantic-ptpfix-7.0.0-44.44`）を本家と比較した。
+
+| 対象 | 事実 |
+|---|---|
+| atlantic（NIC のドライバ） | NIC の PCIe・DMA の設定（MRRS の上限、TX の要求数の上限、記述子の設定）に差は無い。受信中に通る経路の差は、断片の数え方の 5 行（`__aq_ring_rx_clean`）だけ。ほかは PTP の API の書き換え、停止・解放の処理、メモリ確保の書き方 |
+| bug-010 のパッチ | PHC の周波数補正の計算の 7 行のみ（既知） |
+| PCI の共通部分 | ASPM の既定値の変更は devicetree の機器だけが対象で、本機（ACPI）には効かない。端末の RCB（読み取り完了の区切り）をルートポートに合わせる処理が 7.0 で全機器に入った。流量制御（FC）を扱う変更は見つからない |
+| Thunderbolt | PCIe の経路の設定を変える差は見つからない（変数の確保、エラー表示、コメントが中心） |
+
+- **推測**: 7.0 のカーネルや修正版ドライバが致命的エラーの主因である可能性は下がった（H2・H4 を弱める）。流量制御とデータリンク層の制御は、両端のハードウェアが行い、ドライバは送受信しない
+- 限界: Ubuntu が `drivers/pci`・`drivers/thunderbolt` に足した変更、IOMMU・メモリ管理・ネットワークの共通部分は比べていない。ソースの比較だけでは無関係の証明にならない
+
+### エラーの内訳（`06:01.0` の累計、2026-12-22 11:31〜12-23）
+
+RxErr 0、BadTLP 19183、BadDLLP 2010737（約 105 倍）、Timeout 2。
+
+- **推測**: 受信中に `06:01.0` に届くのは、映像のデータ（TLP、1 個約 150 バイト）が大半で、制御パケット（DLLP）は 1 個 8 バイト程度と小さい。信号の品質が悪くて無作為にビットが化けるなら、BadTLP のほうが多くなるはずで、RxErr も出るはず。実測は逆なので、単純な信号の劣化より、NIC（AQC107S）とアダプタのブリッジ（JHL6240）の間の制御パケットの扱いの相性を疑う。2 台のアダプタで同じ傾向であることと合う
+- 確かめ方: `06:01.0` のリンク速度は OS から下げられる（`/sys/class/thermal/cooling_device32`、type `PCIe_Port_Link_Speed_0000:06:01.0`、現在 0、最大 2。番号は起動ごとに変わりうる）。8 GT/s と 5 GT/s で同じ受信をして、BadDLLP の件数を比べる

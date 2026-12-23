@@ -1,0 +1,118 @@
+12月 22 15:20:33.007656 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.007853 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.008007 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.008138 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:33.015669 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.015865 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.016015 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.016160 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:33.016283 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.016407 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.016523 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.016663 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:33.016791 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.016905 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.017031 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.017148 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:33.017270 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.017379 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.017498 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.017629 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:33.020637 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.020837 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.021015 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.021149 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:33.027673 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:33.027871 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:33.028019 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:33.028149 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.969640 aurora2 kernel: aer_ratelimit: 1060 callbacks suppressed
+12月 22 15:20:37.969748 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.969982 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.970139 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.970274 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.982728 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.982956 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.983111 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.983242 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.983368 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.983489 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.983633 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.983761 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.986782 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.986992 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.987137 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.987263 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.987384 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.987494 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.987630 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.987758 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.990696 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.990904 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.991058 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.991191 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.991314 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.991426 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.991549 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.991683 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.992696 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.992904 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.993052 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.993177 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:37.998670 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:37.998817 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:37.998907 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:37.998994 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:38.000803 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:38.000940 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:38.001032 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:38.001114 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.972731 aurora2 kernel: aer_ratelimit: 1083 callbacks suppressed
+12月 22 15:20:42.972808 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.973025 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.973178 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.973308 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.975647 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.975841 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.975991 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.976121 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.977684 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.977881 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.978035 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.978164 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.978287 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.978412 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.978540 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.978675 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.978796 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.978912 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.979029 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.979149 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.982755 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.982948 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.983094 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.983225 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:42.984696 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:42.984886 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:42.985036 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:42.985166 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:43.001714 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:43.001878 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:43.001999 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:43.002102 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:43.004713 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:43.004872 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:43.004990 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:43.005100 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:43.013690 aurora2 kernel: pcieport 0000:00:07.0: AER: Correctable error message received from 0000:06:01.0
+12月 22 15:20:43.013890 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Correctable, type=Data Link Layer, (Receiver ID)
+12月 22 15:20:43.014033 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000080/00002000
+12月 22 15:20:43.014157 aurora2 kernel: pcieport 0000:06:01.0:    [ 7] BadDLLP               
+12月 22 15:20:43.582685 aurora2 kernel: pcieport 0000:00:07.0: AER: Uncorrectable (Fatal) error message received from 0000:06:01.0
+12月 22 15:20:43.582923 aurora2 kernel: pcieport 0000:06:01.0: PCIe Bus Error: severity=Uncorrectable (Fatal), type=Data Link Layer, (Receiver ID)
+12月 22 15:20:43.583088 aurora2 kernel: pcieport 0000:06:01.0:   device [8086:15c0] error status/mask=00000010/00000000
+12月 22 15:20:43.583235 aurora2 kernel: pcieport 0000:06:01.0:    [ 4] DLP                    (First)
+12月 22 15:20:43.583367 aurora2 kernel: atlantic 0000:07:00.0: AER: can't recover (no error_detected callback)
+12月 22 15:20:43.758724 aurora2 kernel: pcieport 0000:06:01.0: AER: Downstream Port link has been reset (0)
+12月 22 15:20:43.758945 aurora2 kernel: pcieport 0000:06:01.0: AER: device recovery failed
+12月 22 15:20:54.454590 aurora2 kernel: atlantic 0000:07:00.0 enp7s0: PTP Timeout. Clearing Tx Timestamp SKBs
