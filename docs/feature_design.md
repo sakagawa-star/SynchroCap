@@ -468,6 +468,14 @@ self.tabs_lock_changed.emit(True)
 self.tabs_lock_changed.emit(False)
 ```
 
+### 11.4 アプリの終了手順（bug-016）
+
+1. `MainWindow.closeEvent` で、すべてのタブと Device メニューのカメラの映像を止める
+2. `main.py` の `main()` で、`MainWindow` と IC4 の部品を解放する（`del w` と `gc.collect()`）
+3. IC4 のライブラリを閉じる（`Library.exit()`）。`QApplication` はこの時点で残っていてよい
+
+カメラの映像を出す部品を新しく追加するときは、1 で止める対象に加える。表示部品（`DisplayWidget`）は、レイアウトに入れるか `setParent` で、必ず `MainWindow` の子にする。録画中の終了は feat-025 で定める。
+
 ---
 
 ## 12. 定数・設定値

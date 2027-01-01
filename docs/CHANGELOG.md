@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-016](issues/bug-016-ic4-errors-on-exit/) カメラの映像が出たままウィンドウを閉じると、`Library.init was not called` が大量に出て異常終了（コアダンプ）する
+  - 原因: 終了時に Tab2・Tab3 の映像を止めず、カメラの部品も残したまま IC4 のライブラリを閉じていた。Tab2 の映像は起動時に始まるため、タブを切り替えずに閉じても起きた
+  - `mainwindow.py`: 閉じるときに Tab2・Tab3 の映像も止める。Device メニュー用の表示部品を `MainWindow` の子にする
+  - `main.py`: ライブラリを閉じる前に、ウィンドウとカメラの部品を解放する
+  - `tests/test_app_exit.py` を追加（4 件）。実機確認は 5 つの状態すべて合格
+  - `docs/requirements.md` 5.6、`docs/feature_design.md` 11.4 に終了の要求と手順を追加。録画中に閉じた場合は対象外（feat-025）
 - [bug-014](issues/bug-014-camera-stays-unreachable/) カメラ 05520125 が「届かない（unreachable）」のまま開けなくなる（コード変更なし。開発機の起動スクリプトの修正）
   - 原因: 起動スクリプトが RX を変えて NIC のリンクが 5〜10 秒切れる間に、アプリがカメラを開こうとして失敗し、常駐プログラム `ic4-gentl-gev.service` が「届かない」と覚えたまま戻さない。実験（`experiments/trigger/`）で、リンク断の間に開くと 2 回中 2 回残り、リンク断だけでは 2 回中 0 回だった
   - 開発機: `~/bin/start_camera_aurora2.sh` が、リンクが戻ってカメラがそろって応答するのを待ってから起動する（上限 30 秒）。「届かない」が残っていれば常駐プログラムを再起動する。実機確認 T1〜T3 合格

@@ -1,9 +1,9 @@
 # bug-016: SynchroCap が終了時に異常終了（コアダンプ）し、`Library.init was not called` が大量に表示される
 
-- **Status**: Open（起票のみ。修正は未着手）
+- **Status**: Closed（2027-01-01）
 - **Type**: Bug
 - **作成日**: 2027-01-01
-- **関連案件**: inv-003、bug-012（表示が出た実験）
+- **関連案件**: inv-003、bug-012（表示が出た実験）、feat-025（録画中の終了）
 
 ## 概要
 
@@ -44,24 +44,11 @@ RuntimeError: Library.init was not called
 micromamba run -n SynchroCap python docs/issues/inv-003-nic-rx-ring-size/experiments/rx-ring-size/ptp_wait.py
 ```
 
-## 原因（コードと表示を読んで分かったこと。修正での確認は未実施）
+## 原因と修正
 
-共通: カメラの部品が残ったまま、IC4 のライブラリを閉じている。
+`investigation.md` を参照。起票時の「Tab2 の映像は閉じるときに止めている」という見立ては誤りで、Tab2 の映像も止めていなかった。Tab2 の映像は起動時に始まるため、タブを切り替えずに閉じても異常終了する。
 
-- **本体**: `MainWindow.closeEvent`（`src/synchroCap/mainwindow.py:304`）は、Tab5 の映像と Tab2 の映像（`self.grabber`）は止めるが、**マルチビューの 8 台を止めない**。映像が届き続けたまま `main.py` が `with` を抜けて `Library.exit()` を呼ぶので、届いた映像を受け取る処理が、閉じた後のライブラリを呼んで例外になる。その後の `abort` は IC4 の内部で起きており、止めていないことが原因と見る（推定）
-- **スクリプト**: `Grabber` などを指す変数が残ったまま `Library.exit()` が呼ばれ、後で Python がそれらを片付けるときに例外になる（`imagingcontrol4/grabber.py:98`）
+## 対象外
 
-## 修正の候補
-
-- 本体: `closeEvent` で `multi_view_widget.stop_all()` を呼ぶ。タブを切り替えるときに使っている既存の処理（`src/synchroCap/mainwindow.py:213` など）
-- 本体: 止めた後も部品を指す変数が残ると、スクリプトと同じ表示が出る可能性がある。`main.py` の `with` を抜ける前に片付くかも合わせて確かめる
-- スクリプト: `with` の中の処理を別の関数に分け、ライブラリを閉じる前に変数がなくなるようにする
-- 表示だけを隠す方法はとらない（本当のエラーまで隠すため）
-
-## 合わせて調べること
-
-- **録画中にウィンドウを閉じた場合**: `closeEvent` は録画中かどうかを確かめず、録画のスレッドは `daemon=True`（`src/synchroCap/recording_controller.py:308`）。録画ファイルが途中で切れるおそれがあるが、試していない
-
-## 進め方
-
-スクリプトは inv-003 の測定が終わったので変更してよい。不具合修正フローに従い、`investigation.md` の作成から始める。
+- 録画中にウィンドウを閉じた場合: feat-025 で扱う（2027-01-01、ユーザーの決定）
+- 測定用のスクリプト: 表示だけで実害がないため変更しない

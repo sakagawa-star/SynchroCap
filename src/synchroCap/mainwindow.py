@@ -179,6 +179,7 @@ class MainWindow(QMainWindow):
         self.tabs.currentChanged.connect(self.onTabChanged)
 
         self.video_widget = ic4.pyside6.DisplayWidget()
+        self.video_widget.setParent(self)
         self.video_widget.setMinimumSize(640, 480)
         self.video_widget.hide()
 
@@ -302,6 +303,8 @@ class MainWindow(QMainWindow):
         self.updateControls()
 
     def closeEvent(self, ev: QCloseEvent):
+        self.multi_view_widget.stop_all()
+        self.camera_settings_widget.stop_preview_only()
         if self.calibration_widget is not None:
             self.calibration_widget.stop_live_view()
 
