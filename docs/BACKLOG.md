@@ -17,6 +17,7 @@
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [bug-017](issues/bug-017-recording-blocked-after-failed-start/) | Bug | 録画の開始に一度失敗すると、アプリを再起動するまで録画を始められない | 2027-01-01 |
 | [bug-016](issues/bug-016-ic4-errors-on-exit/) | Bug | SynchroCap が終了時に異常終了（コアダンプ）し、`Library.init was not called` が大量に表示される | 2027-01-01 |
 | [inv-003](issues/inv-003-nic-rx-ring-size/) | Investigation | GigE カメラ受信用 NIC の受信バッファ（rx ring）の設定は必要か、必要なら値はいくつか（不要。既定の 2048 のままでよい） | 2027-01-01 |
 | [bug-014](issues/bug-014-camera-stays-unreachable/) | Bug | カメラ 05520125 が「届かない（unreachable）」のまま開けなくなる | 2027-01-01 |

@@ -238,7 +238,7 @@ class RecordingController:
             self._output_dir.mkdir(parents=True, exist_ok=True)
         except OSError as e:
             self._set_error(f"Failed to create output directory: {e}")
-            return False
+            return self._abort_prepare()
 
         # スロットからRecordingSlotを構築
         for slot in slots:
@@ -265,27 +265,31 @@ class RecordingController:
 
         if not self._slots:
             self._set_error("No valid cameras found")
-            return False
+            return self._abort_prepare()
 
         self._set_state(RecordingState.PREPARING, f"Preparing {len(self._slots)} cameras...")
 
         # Phase 3: PTP Slave待機
         if not self._wait_all_slaves():
-            self._cleanup()
-            return False
+            return self._abort_prepare()
 
         # Phase 4: オフセット計算とスケジュール設定
         if not self._calculate_and_schedule():
-            self._cleanup()
-            return False
+            return self._abort_prepare()
 
         # Phase 5: ffmpeg起動と録画sink準備
         if not self._setup_recording():
-            self._cleanup()
-            return False
+            return self._abort_prepare()
 
         self._set_state(RecordingState.SCHEDULED, f"Scheduled to start in {start_delay_s:.1f}s")
         return True
+
+    def _abort_prepare(self) -> bool:
+        """録画準備の失敗後に後始末をし、次の録画を始められる状態に戻す（bug-017）"""
+        self._cleanup()
+        # 失敗は _set_error() で通知済み。IDLE を通知すると画面側が録画の完了として扱うため、通知しない
+        self._state = RecordingState.IDLE
+        return False
 
     def start(self) -> bool:
         """

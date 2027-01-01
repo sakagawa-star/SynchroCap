@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-017](issues/bug-017-recording-blocked-after-failed-start/) 録画の開始に一度失敗すると、原因が解消しても「Recording is already in progress」となり、アプリを再起動するまで録画を始められない
+  - 原因: 失敗した後に状態が `ERROR` のままで、`IDLE` に戻していなかった（設計書 9.1 に反する）
+  - `recording_controller.py`: 録画の準備の失敗 5 か所で、後始末の後に `IDLE` に戻す（`_abort_prepare()`）。録画中の二重の開始は今までどおり断る
+  - `tests/test_recording_controller.py` を追加（7 件）。実機で、失敗の後に再起動せず 8 台を録画できることを確認
+  - `docs/feature_design.md`: 3.3 に `ERROR` を、9.1 に失敗した後の扱いを追加
 - [bug-016](issues/bug-016-ic4-errors-on-exit/) カメラの映像が出たままウィンドウを閉じると、`Library.init was not called` が大量に出て異常終了（コアダンプ）する
   - 原因: 終了時に Tab2・Tab3 の映像を止めず、カメラの部品も残したまま IC4 のライブラリを閉じていた。Tab2 の映像は起動時に始まるため、タブを切り替えずに閉じても起きた
   - `mainwindow.py`: 閉じるときに Tab2・Tab3 の映像も止める。Device メニュー用の表示部品を `MainWindow` の子にする
