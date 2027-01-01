@@ -1,0 +1,173 @@
+{
+ "note": "録画の実験の前にカメラ 8 台へ書く値（restore_cams.py の入力）。上限の fps だけ 40 に変えた",
+ "cameras": [
+  {
+   "serial": "05520125",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "05520126",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "05520128",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "05520129",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "09620700",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "41520554",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "41520556",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  },
+  {
+   "serial": "41520557",
+   "settings_touched": [
+    "TriggerMode",
+    "PixelFormat",
+    "Width",
+    "Height",
+    "ExposureAuto",
+    "ExposureTime",
+    "AcquisitionFrameRate"
+   ],
+   "original": {
+    "TriggerMode": "Off",
+    "PixelFormat": "BayerGR8",
+    "Width": 1920,
+    "Height": 1200,
+    "ExposureAuto": "Off",
+    "ExposureTime": 10000.0,
+    "AcquisitionFrameRate": 40.0
+   }
+  }
+ ]
+}

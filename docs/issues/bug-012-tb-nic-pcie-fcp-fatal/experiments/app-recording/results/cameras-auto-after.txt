@@ -1,0 +1,24 @@
+05520125 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 4.515 / WB_Red 1.3281 / WB_Green 1.0000 / WB_Blue 2.3281 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+05520126 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 8.278 / WB_Red 1.2969 / WB_Green 1.0000 / WB_Blue 2.4531 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+05520128 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 5.644 / WB_Red 1.3438 / WB_Green 1.0000 / WB_Blue 2.3594 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+05520129 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 10.536 / WB_Red 1.2344 / WB_Green 1.0000 / WB_Blue 2.3906 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+09620700 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 2.634 / WB_Red 1.2031 / WB_Green 1.0000 / WB_Blue 2.3438 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+41520554 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 7.902 / WB_Red 1.2656 / WB_Green 1.0000 / WB_Blue 2.5312 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+41520556 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 8.278 / WB_Red 1.2812 / WB_Green 1.0000 / WB_Blue 2.4375 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+41520557 BalanceWhiteAuto: Off -> Off / GainAuto: Off -> Off / Gain 6.021 / WB_Red 1.2969 / WB_Green 1.0000 / WB_Blue 2.3750 / Width 1920 / Height 1200 / AcquisitionFrameRate 40.0 / ExposureAuto Off / TriggerMode Off / PtpStatus Slave
+Off を確認 8 / 8
+Exception ignored in: <function DeviceInfo.__del__ at 0x76308bdb4f70>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x76308bdc2b90>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function PropertyMap.__del__ at 0x76308bdb6e60>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/properties.py", line 1322, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called

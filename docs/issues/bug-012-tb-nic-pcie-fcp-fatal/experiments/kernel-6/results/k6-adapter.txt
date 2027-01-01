@@ -1,0 +1,105 @@
+2026-12-24 16:49:21 +0900
+6.17.0-35-generic
+2026-12-24 16:44:57
+## boltctl
+ o StarTech.com TB310G2
+   |- type:          peripheral
+   |- name:          TB310G2
+   |- vendor:        StarTech.com
+   |- uuid:          d0010000-0082-8098-20e4-96c4aab24306
+   |- generation:    Thunderbolt 3
+   |- status:        disconnected
+   |- authorized:    2026年12月22日 01時10分24秒
+   |- connected:     2026年12月22日 01時10分20秒
+   `- stored:        2026年02月13日 06時56分43秒
+      |- policy:     iommu
+      `- key:        no
+
+ * StarTech.com TB310G2 #2
+   |- type:          peripheral
+   |- name:          TB310G2
+   |- vendor:        StarTech.com
+   |- uuid:          c2010000-0082-8098-a06a-55c3c4f23806
+   |- generation:    Thunderbolt 3
+   |- status:        authorized
+   |  |- domain:     a35d8780-503a-ea82-ffff-ffffffffffff
+   |  |- rx speed:   40 Gb/s = 2 lanes * 20 Gb/s
+   |  |- tx speed:   40 Gb/s = 2 lanes * 20 Gb/s
+   |  `- authflags:  none
+   |- authorized:    2026年12月24日 07時45分02秒
+   |- connected:     2026年12月24日 07時45分00秒
+   `- stored:        2026年12月22日 02時31分32秒
+      |- policy:     iommu
+      `- key:        no
+
+## thunderbolt 0-1
+unique_id: c2010000-0082-8098-a06a-55c3c4f23806
+device_name: TB310G2
+nvm_version: 23.0
+generation: 3
+rx_speed: 20.0 Gb/s
+rx_lanes: 2
+tx_speed: 20.0 Gb/s
+tx_lanes: 2
+authorized: 1
+## PCIe
+00:07.0 0x8086:0x7ec4 rev 0x10 link 2.5 GT/s PCIe x4
+05:00.0 0x8086:0x15c0 rev 0x01 link 2.5 GT/s PCIe x4
+06:01.0 0x8086:0x15c0 rev 0x01 link 8.0 GT/s PCIe x2
+07:00.0 0x1d6a:0x87b1 rev 0x02 link 8.0 GT/s PCIe x2
+## NIC
+Permanent address: e8:ea:6a:94:67:89
+driver: atlantic
+version: 6.17.0-35-generic
+firmware-version: 3.1.121
+4: enp7s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9126 qdisc mq state UP group default qlen 1000
+    link/ether e8:ea:6a:94:67:89 brd ff:ff:ff:ff:ff:ff
+    inet 10.10.10.101/24 brd 10.10.10.255 scope global noprefixroute enp7s0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::6faa:b359:5be9:c509/64 scope link noprefixroute 
+       valid_lft forever preferred_lft forever
+	Speed: 10000Mb/s
+	Duplex: Full
+	Link detected: yes
+srcversion: 588DA98FFF49F8E0F9D249A
+## ring
+Ring parameters for enp7s0:
+Pre-set maximums:
+RX:			8184
+RX Mini:		n/a
+RX Jumbo:		n/a
+TX:			8184
+TX push buff len:	n/a
+Current hardware settings:
+RX:			2048
+RX Mini:		n/a
+RX Jumbo:		n/a
+TX:			4096
+RX Buf Len:		n/a
+CQE Size:		n/a
+TX Push:		off
+RX Push:		off
+TX push buff len:	n/a
+TCP data split:		n/a
+## IRQ
+196 0-23
+197 0-23
+198 0-23
+199 0-23
+200 0-23
+201 0-23
+202 0-23
+203 0-23
+204 0-23
+205 0-23
+## services
+active
+active
+## kernel log
+12月 24 16:45:08 aurora2 kernel: atlantic 0000:07:00.0 enp7s0: atlantic: link change old 0 new 10000
+## ptp4l-gm
+12月 24 16:45:15 aurora2 ptp4l[2694]: [18.156] port 1 (enp7s0): LISTENING to MASTER on ANNOUNCE_RECEIPT_TIMEOUT_EXPIRES
+12月 24 16:45:15 aurora2 ptp4l[2694]: [18.156] selected local clock e8ea6a.fffe.946789 as best master
+12月 24 16:45:15 aurora2 ptp4l[2694]: [18.156] port 1 (enp7s0): assuming the grand master role
+12月 24 16:45:16 aurora2 ptp4l[2694]: ptp4l[18.401]: port 1 (enp7s0): assuming the grand master role
+12月 24 16:45:16 aurora2 ptp4l[2694]: [18.401] port 1 (enp7s0): assuming the grand master role

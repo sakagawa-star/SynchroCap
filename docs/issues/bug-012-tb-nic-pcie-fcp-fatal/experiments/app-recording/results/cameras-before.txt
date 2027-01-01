@@ -1,0 +1,115 @@
+devices 8
+41520556 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+09620700 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+05520128 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+41520554 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+05520129 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+05520126 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+05520125 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+41520557 PtpStatus Slave PacketSize 9000
+  AcquisitionFrameRate: now=30.0 orig=40.0
+  ExposureTime: now=10000.0 orig=10000.0
+  ExposureAuto: now=Off orig=Off
+  Height: now=1200 orig=1200
+  Width: now=1920 orig=1920
+  PixelFormat: now=BayerGR8 orig=BayerGR8
+  TriggerMode: now=Off orig=Off
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x7017709be170>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function Grabber.__del__ at 0x7017709cfd90>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function PropertyMap.__del__ at 0x7017709cc0d0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/properties.py", line 1322, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called

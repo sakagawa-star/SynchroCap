@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-012](issues/bug-012-tb-nic-pcie-fcp-fatal/) カメラ 8 台の受信中に Thunderbolt 接続の NIC が PCIe の致命的エラーで止まる （コード変更なし。開発機の設定で、PCIe リンクを Gen2 に自動で下げる）
+  - 致命的エラーは Gen3 で計 6 回（約 25.3 時間）、Gen2 では取り込み 16 時間と録画 約 72 分で 0 回。Gen3 で止まる原因は分からないまま調査を切り上げた（調べたことの一覧は案件の `README.md`「結論」）
+  - 開発機: `fix/apply_fix.sh` で udev ルール `90-synchrocap-nic-gen2.rules` を置き、アダプタがつながるたびに PCIe リンクを Gen2（5.0 GT/s）に下げる。起動スクリプト `~/bin/start_camera_aurora2.sh` に、リンクの速さの表示と警告を追加
+  - 実機確認 T1〜T3 合格（適用時の試験、PC の再起動、8 台の映像）。実際のケーブルの抜き差しでは確かめていない
+  - `docs/TECH_STACK.md`: 技術上の必須条件に Gen2 を追加
 - [bug-011](issues/bug-011-phc2sys-stuck-after-link-down/) GM のリンク断の後、phc2sys が同期（s2）に戻らず s0 のまま止まる（コード変更なし。設定とドキュメントの修正）
   - 原因: リンク断の間に phc2sys の clockcheck が既定の `max_frequency`（900000000 ppb）の補正を記憶し、リンク復帰後もすべての標本を不合格にする
   - 対策（案 D）: phc2sys の設定ファイル `/etc/phc2sys-gm.conf` で `max_frequency 1000000` を指定し、`-f` で読み込む。実験（`experiments/max-frequency-2/`）で、既定の設定ではリンク断 3 回すべて止まったまま、案 D では 3 回すべて復帰することを確かめた

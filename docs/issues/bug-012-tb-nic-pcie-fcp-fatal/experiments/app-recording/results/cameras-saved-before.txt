@@ -1,0 +1,59 @@
+05520125 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 4.515449934959718->4.515449934959718 / BalanceWhiteAuto Off->Off / WB_Red 1.328125->1.328125 / WB_Green 1.0->1.0 / WB_Blue 2.328125->2.328125 / Ptp Slave
+05520126 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 8.278324880759483->8.278324880759483(保存値 3.010299956639812) / BalanceWhiteAuto Off->Off / WB_Red 1.296875->1.296875(保存値 1.3125) / WB_Green 1.0->1.0 / WB_Blue 2.453125->2.453125(保存値 2.421875) / Ptp Slave
+05520128 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 5.644312418699648->5.644312418699648(保存値 4.139162440379741) / BalanceWhiteAuto Off->Off / WB_Red 1.34375->1.34375(保存値 1.328125) / WB_Green 1.0->1.0 / WB_Blue 2.359375->2.359375(保存値 2.4375) / Ptp Slave
+05520129 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 10.536049848239342->10.536049848239342(保存値 4.139162440379741) / BalanceWhiteAuto Off->Off / WB_Red 1.234375->1.234375(保存値 1.265625) / WB_Green 1.0->1.0 / WB_Blue 2.390625->2.390625(保存値 2.46875) / Ptp Slave
+41520554 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 7.902037386179507->7.902037386179507(保存値 3.010299956639812) / BalanceWhiteAuto Off->Off / WB_Red 1.265625->1.265625(保存値 1.3125) / WB_Green 1.0->1.0 / WB_Blue 2.53125->2.53125 / Ptp Slave
+41520556 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 8.278324880759483->8.278324880759483(保存値 3.7628749457997652) / BalanceWhiteAuto Off->Off / WB_Red 1.28125->1.28125 / WB_Green 1.0->1.0 / WB_Blue 2.4375->2.4375(保存値 2.46875) / Ptp Slave
+41520557 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 6.020599913279624->6.020599913279624(保存値 4.139162440379741) / BalanceWhiteAuto Off->Off / WB_Red 1.296875->1.296875(保存値 1.328125) / WB_Green 1.0->1.0 / WB_Blue 2.375->2.375(保存値 2.421875) / Ptp Slave
+09620700 違いあり TriggerMode On->On(保存値 Off) / PixelFormat BayerGR8->BayerGR8 / Width 1920->1920 / Height 1200->1200(保存値 1080) / ExposureAuto Off->Off / ExposureTime 10000.0->10000.0 / AcquisitionFrameRate 40.0->40.0(保存値 50.0) / GainAuto Off->Off / Gain 2.6340124620598355->2.6340124620598355 / BalanceWhiteAuto Off->Off / WB_Red 1.203125->1.203125 / WB_Green 1.0->1.0 / WB_Blue 2.34375->2.34375 / Ptp Slave
+保存値どおり 0 / 8
+Exception ignored in: <function Grabber.__del__ at 0x727bd05dfd00>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/grabber.py", line 98, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function PropertyMap.__del__ at 0x727bd05dc040>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/properties.py", line 1322, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called
+Exception ignored in: <function DeviceInfo.__del__ at 0x727bd05ce0e0>
+Traceback (most recent call last):
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/devenum.py", line 24, in __del__
+  File "/home/digital-twin/micromamba/envs/SynchroCap/lib/python3.10/site-packages/imagingcontrol4/library.py", line 20, in core
+RuntimeError: Library.init was not called

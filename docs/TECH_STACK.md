@@ -94,6 +94,7 @@
 | PTP Slave 必須 | 全カメラが PTP Slave 状態でなければ録画開始不可 | `docs/requirements.md` §2.2 |
 | DEFER_ACQUISITION_START 必須 | 複数カメラの同時開始に必須 | `docs/requirements.md` §5.3 |
 | NVIDIA GPU 必須 | hevc_nvenc の動作に必要 | `docs/requirements.md` §3.3 |
+| カメラ用 NIC の PCIe は Gen2（開発機 aurora2） | Thunderbolt 接続の 10GbE アダプタ（StarTech TB310G2）の中の PCIe リンクを 5.0 GT/s に下げて使う。Gen3 では受信中に致命的エラーで NIC が止まる。udev ルール `/etc/udev/rules.d/90-synchrocap-nic-gen2.rules` が自動で下げる | `docs/issues/bug-012-tb-nic-pcie-fcp-fatal/` |
 | linuxptp 必須 | ptp4l, phc2sys, pmc がシステムサービスとして動作すること | `README.md` |
 
 ### 使用禁止ライブラリ
