@@ -282,3 +282,515 @@ class TestExpectedFrames:
 
     def test_fps_50_3600s(self):
         assert expected_frames(50, 3600) == 180000
+
+
+# ---------------------------------------------------------------------------
+# --sync（rx-ring-sync/criteria.md 5 章）
+# ---------------------------------------------------------------------------
+
+import contextlib  # noqa: E402
+import json  # noqa: E402
+import os  # noqa: E402
+import signal  # noqa: E402
+import types  # noqa: E402
+
+import inv003_rx_ring_capture as cap  # noqa: E402
+
+T0 = 1_800_000_000_000_000_000
+P = 33_333_000
+SERIALS = sorted(cap.EXPECTED_SERIALS)
+
+
+def _frames(ks, phase=0, number_of=lambda k: k):
+    return [(number_of(k), T0 + k * P + phase) for k in ks]
+
+
+def _eight(ks=range(0, 9100), **per_camera):
+    frames = {s: _frames(ks) for s in SERIALS}
+    frames.update({k.lstrip("s"): v for k, v in per_camera.items()})
+    return frames
+
+
+def _analyze(frames, nic=2_000, delivered=(9000,) * 8):
+    return cap.analyze_sync(frames, T0, nic, list(delivered))
+
+
+def _codes(summary):
+    return sorted({r[:3] for r in summary["invalid"]})
+
+
+@pytest.mark.parametrize(
+    "offset, k, phase",
+    [
+        (0, 0, 0),
+        (5 * P + 10, 5, 10),
+        (5 * P - 10, 5, -10),
+        (5 * P + P // 2 - 1, 5, P // 2 - 1),
+        (5 * P + P // 2, 6, -(P // 2)),
+        (-P, -1, 0),
+    ],
+)
+def test_slot_k_and_phase(offset, k, phase):
+    assert cap.slot_k(T0 + offset, T0) == k
+    assert cap.slot_phase_ns(T0 + offset, T0) == phase
+
+
+def test_phase_spread_widens_then_returns():
+    frames = _eight()
+    frames[SERIALS[0]] = [
+        (k, T0 + k * P + (3_000_000 if 100 <= k < 110 else 0)) for k in range(9100)
+    ]
+    summary = _analyze(frames)
+    assert summary["phase_spread_max_ns"] == 3_000_000
+    assert _codes(summary) == ["(i)"]
+
+
+def test_phase_spread_limit_is_exclusive():
+    frames = _eight()
+    frames[SERIALS[0]] = _frames(range(9100), phase=1_000_000)
+    assert _analyze(frames)["invalid"] == []
+
+
+def test_phase_spread_ignores_k_missing_on_any_camera():
+    frames = _eight()
+    frames[SERIALS[0]] = _frames(k for k in range(9100) if k != 500)
+    frames[SERIALS[1]] = [
+        (k, T0 + k * P + (5_000_000 if k == 500 else 0)) for k in range(9100)
+    ]
+    summary = _analyze(frames)
+    assert summary["phase_spread_max_ns"] == 0
+    assert summary["sync_slots"] == 8999
+
+
+@pytest.mark.parametrize("missing, confirmed", [(89, True), (90, False)])
+def test_sync_confirmation_boundary(missing, confirmed):
+    frames = _eight()
+    frames[SERIALS[0]] = _frames(
+        k for k in range(9100) if not (1000 <= k < 1000 + missing)
+    )
+    summary = _analyze(frames)
+    assert summary["sync_slots"] == 9000 - missing
+    assert summary["sync_confirmed"] is confirmed
+    assert summary["F"] == missing
+    assert (summary["D"] is not None) is confirmed
+    assert summary["invalid"] == []
+
+
+def test_one_received_29_missing_is_unconfirmed():
+    frames = _eight()
+    frames[SERIALS[0]] = _frames(range(60, 9060, 30))
+    summary = _analyze(frames)
+    assert summary["sync_confirmed"] is False
+    assert summary["D"] is None
+    assert summary["F"] == 8700
+    assert summary["invalid"] == []
+
+
+def test_no_common_k():
+    frames = _eight()
+    frames[SERIALS[0]] = _frames(range(60, 9060, 2))
+    frames[SERIALS[1]] = _frames(range(61, 9060, 2))
+    summary = _analyze(frames)
+    assert summary["sync_slots"] == 0
+    assert summary["phase_spread_max_ns"] is None
+    assert summary["sync_confirmed"] is False
+    assert summary["D"] is None
+    assert summary["F"] == 9000
+    assert "(i)" not in _codes(summary)
+
+
+@pytest.mark.parametrize(
+    "missing, total",
+    [
+        ([], 0),
+        ([4000, 4001], 2),
+        ([60, 9059], 2),
+        ([59, 9060], 0),
+        (range(0, 60), 0),
+        (range(9060, 9100), 0),
+    ],
+)
+def test_received_missing(missing, total):
+    frames = _eight()
+    gone = set(missing)
+    frames[SERIALS[0]] = _frames(k for k in range(9100) if k not in gone)
+    summary = _analyze(frames)
+    assert summary["F"] == total
+    assert summary["invalid"] == []
+
+
+def test_c_normal():
+    assert cap.analyze_camera(_frames(range(9100)), T0)["c_reasons"] == []
+
+
+def test_c_every_other_trigger():
+    frames = _frames(range(0, 9100, 2), number_of=lambda k: k // 2)
+    rec = cap.analyze_camera(frames, T0)
+    assert rec["c_reasons"]
+    # 範囲の端の k = 9059 は後ろのフレームが無く「飛ばした数」に入らないので、欠けに 1 数える
+    assert rec["skipped"] == 4499
+    assert rec["missing"] == 1
+
+
+@pytest.mark.parametrize("skips, invalid", [(9, False), (10, True)])
+def test_c_number_spread_boundary(skips, invalid):
+    ks = [k for k in range(9100) if not 100 <= k < 100 + skips]
+    frames = [(n, T0 + k * P) for n, k in enumerate(ks)]
+    rec = cap.analyze_camera(frames, T0)
+    assert bool(rec["c_reasons"]) is invalid
+    assert rec["skipped"] == skips
+    assert rec["missing"] == 0
+
+
+@pytest.mark.parametrize(
+    "ks, invalid",
+    [
+        (range(0, 5000), True),  # 途中で停止
+        (range(89, 9100), False),
+        (range(90, 9100), True),
+        (range(0, 9031), False),
+        (range(0, 9030), True),
+    ],
+)
+def test_c_edges(ks, invalid):
+    assert bool(cap.analyze_camera(_frames(ks), T0)["c_reasons"]) is invalid
+
+
+def test_c_receive_loss_only_is_valid():
+    rec = cap.analyze_camera(_frames(range(0, 9100, 3)), T0)
+    assert rec["c_reasons"] == []
+    assert rec["missing"] == 6000
+    assert rec["skipped"] == 0
+
+
+def test_c_zero_frames_gives_null():
+    frames = _eight()
+    frames[SERIALS[0]] = []
+    summary = _analyze(frames)
+    assert summary["F"] is None
+    assert summary["D"] is None
+    assert summary["frames_missing_total"] is None
+    assert summary["phase_spread_max_ns"] is None
+    assert summary["cameras"][SERIALS[0]]["phase_min_ns"] is None
+    assert _codes(summary) == ["(c)"]
+
+
+def test_f_and_d_values():
+    summary = _analyze(_eight(), nic=144_000)
+    assert summary["F"] == 0
+    assert summary["D"] == 2.0
+
+
+@pytest.mark.parametrize(
+    "nic, delivered",
+    [
+        (None, (9000,) * 8),
+        (-1, (9000,) * 8),
+        (10, (9000,) * 7 + (None,)),
+        (10, (9000,) * 7 + (-1,)),
+        (10, (0,) * 8),
+    ],
+)
+def test_d_missing_values_are_null(nic, delivered):
+    summary = _analyze(_eight(), nic=nic, delivered=delivered)
+    assert summary["D"] is None
+    assert summary["F"] == 0
+
+
+def _stats(**override):
+    stats = {name: 0 for name in cap.STREAM_STATS}
+    stats.update(override)
+    return stats
+
+
+def test_drop_reasons():
+    ok = _stats(device_transmission_error=5, device_delivered=9000)
+    assert cap.drop_reasons("x", 0, ok) == []
+    assert cap.drop_reasons("x", 1, ok)[0].startswith("(j)")
+    for name in cap.DROP_STATS:
+        assert cap.drop_reasons("x", 0, _stats(**{name: 1}))[0].startswith("(j)")
+    assert cap.drop_reasons("x", 0, None)[0].startswith("(h)")
+
+
+def _pcie_root(tmp_path, speed="5.0 GT/s PCIe", width="2", fatal="0"):
+    for dev in cap.PCIE_DEVICES:
+        d = tmp_path / dev
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "current_link_speed").write_text(speed + "\n")
+        (d / "current_link_width").write_text(width + "\n")
+        (d / "aer_dev_fatal").write_text(f"Undefined 0\nTOTAL_ERR_FATAL {fatal}\n")
+        (d / "aer_dev_nonfatal").write_text("TOTAL_ERR_NONFATAL 0\n")
+    return cap.read_pcie(str(tmp_path))
+
+
+def test_pcie_checks(tmp_path):
+    good = _pcie_root(tmp_path)
+    assert cap.check_pcie_link(good) == []
+    assert cap.check_aer(good, good) == []
+    assert len(cap.check_pcie_link(_pcie_root(tmp_path, speed="8.0 GT/s PCIe"))) == 2
+    assert len(cap.check_pcie_link(_pcie_root(tmp_path, width="1"))) == 2
+    assert cap.check_aer(good, _pcie_root(tmp_path, fatal="1"))[0].startswith("(AER)")
+    assert cap.check_aer(good, _pcie_root(tmp_path, fatal="x"))[0].startswith("(h)")
+    missing = cap.read_pcie(str(tmp_path / "none"))
+    assert len(cap.check_pcie_link(missing)) == 4
+    assert all(r.startswith("(h)") for r in cap.check_aer(missing, None))
+
+
+@pytest.mark.parametrize(
+    "argv, ok",
+    [
+        (["--sync", "--fps", "50", "--duration", "300"], True),
+        (["--sync", "--duration", "300"], True),
+        (["--sync", "--fps", "30", "--duration", "300"], False),
+        (["--sync", "--fps", "50"], False),
+        (["--sync", "--duration", "60"], False),
+        (["--fps", "30", "--duration", "60"], True),
+    ],
+)
+def test_sync_args(argv, ok):
+    parser = build_parser()
+    args = parser.parse_args(["--expect-rx", "4096"] + argv)
+    if ok:
+        cap.check_sync_args(parser, args)
+    else:
+        with pytest.raises(SystemExit):
+            cap.check_sync_args(parser, args)
+
+
+# --- run() を偽の imagingcontrol4 で通す（カメラ・実機には触れない） ---
+
+
+class _Clock:
+    def __init__(self):
+        self.now = 1000.0
+        self.on_sleep = None
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+        if self.on_sleep:
+            self.on_sleep(self.now)
+
+
+class _Map:
+    def __init__(self, values, log):
+        self.values, self.log = values, log
+
+    def set_value(self, name, value):
+        self.log.append((name, value))
+        self.values[name] = value
+
+    def _get(self, name):
+        return self.values[name]
+
+    get_value_str = get_value_int = get_value_float = get_value_bool = _get
+
+
+def _fake_ic4(state):
+    class Grabber:
+        def __init__(self):
+            self.is_streaming = self.is_acquisition_active = False
+            self.is_device_open = False
+            self.log = []
+            self.stream_statistics = types.SimpleNamespace(**_stats())
+
+        def device_open(self, device):
+            self.serial = device.serial
+            self.is_device_open = True
+            self.device_property_map = _Map(
+                {
+                    "PtpStatus": "Slave",
+                    "GevSCPSPacketSize": 9000,
+                    "DeviceLinkThroughputLimitMode": "Off",
+                    "TriggerMode": "On",
+                    "TriggerSelector": "FrameStart",
+                    "TriggerSource": "Software",
+                    "PixelFormat": "BayerRG8",
+                    "Width": 640,
+                    "Height": 480,
+                    "ExposureAuto": "Continuous",
+                    "ExposureTime": 5000.0,
+                    "AcquisitionFrameRate": 30.0,
+                    "TimestampLatchValue": T0 - cap.SYNC_LEAD_NS,
+                },
+                self.log,
+            )
+            counters = {name: 0 for name in cap.IC4_COUNTERS}
+            counters["DropIncompleteFrames"] = state["drop_incomplete"]
+            self.driver_property_map = _Map(counters, [])
+            state["grabbers"].append(self)
+
+        def device_close(self):
+            self.is_device_open = False
+
+        def stream_setup(self, sink, setup_option):
+            self.sink, self.is_streaming = sink, True
+
+        def acquisition_start(self):
+            self.is_acquisition_active = True
+
+        def acquisition_stop(self):
+            self.is_acquisition_active = False
+            queue = [
+                types.SimpleNamespace(
+                    meta_data=types.SimpleNamespace(
+                        device_frame_number=k, device_timestamp_ns=T0 + k * P
+                    ),
+                    release=lambda: None,
+                )
+                for k in range(9100)
+            ]
+            self.sink.listener.frames_queued(
+                types.SimpleNamespace(
+                    try_pop_output_buffer=lambda: queue.pop(0) if queue else None
+                )
+            )
+
+        def stream_stop(self):
+            self.is_streaming = False
+
+    class QueueSink:
+        def __init__(self, listener, accepted_pixel_formats):
+            self.listener = listener
+
+        def alloc_and_queue_buffers(self, count):
+            pass
+
+    return types.SimpleNamespace(
+        Grabber=Grabber,
+        QueueSink=QueueSink,
+        QueueSinkListener=object,
+        PixelFormat=types.SimpleNamespace(BayerGR8=1),
+        StreamSetupOption=types.SimpleNamespace(DEFER_ACQUISITION_START=1),
+        Library=types.SimpleNamespace(init_context=contextlib.nullcontext),
+        DeviceEnum=types.SimpleNamespace(
+            devices=lambda: [types.SimpleNamespace(serial=s) for s in SERIALS]
+        ),
+    )
+
+
+@pytest.fixture
+def fake_env(monkeypatch, tmp_path):
+    state = {"grabbers": [], "drop_incomplete": True, "dropped": 0}
+    clock = _Clock()
+
+    def run_cmd(cmd):
+        if cmd[1] == "-g":
+            return ETHTOOL_G
+        state["dropped"] += 72_000
+        return f"NIC statistics:\n     InDroppedDma: {state['dropped']}\n"
+
+    def counters():
+        return {
+            "ethtool.InDroppedDma": int(clock.now),
+            "softnet.dropped": 0,
+            "udp.RcvbufErrors": 0,
+            "udp.InErrors": 0,
+            "carrier_changes": 2,
+        }
+
+    # 区間の終わりに IC4 の受け取った枚数を 9000 にする
+    def on_sleep(now):
+        if now > 1200:
+            for g in state["grabbers"]:
+                g.driver_property_map.values["StreamDeliveredFrameCount"] = 9000
+
+    clock.on_sleep = on_sleep
+    monkeypatch.setitem(sys.modules, "imagingcontrol4", _fake_ic4(state))
+    monkeypatch.setattr(cap, "time", clock)
+    monkeypatch.setattr(cap, "_run", run_cmd)
+    monkeypatch.setattr(
+        cap,
+        "read_nic_conf",
+        lambda: {
+            "mtu": 9126,
+            "smp_affinity_list": {"1": "0-7"},
+            "gro": "on",
+            "lro": "on",
+            "rx_usecs": 112,
+        },
+    )
+    monkeypatch.setattr(cap, "collect_counters", counters)
+    pcie = _pcie_root(tmp_path / "pcie")
+    monkeypatch.setattr(cap, "read_pcie", lambda: pcie)
+    state["clock"] = clock
+    return state
+
+
+def _run_sync(tmp_path):
+    code = cap.main(
+        ["--sync", "--fps", "50", "--expect-rx", "4096", "--duration", "300",
+         "--out", str(tmp_path / "out"), "--label", "t"]
+    )
+    return code, json.loads((tmp_path / "out/t-try1.json").read_text())
+
+
+def _assert_restored(grabber):
+    values = grabber.device_property_map.values
+    assert values["TriggerMode"] == "On"
+    assert values["TriggerSource"] == "Software"
+    assert values["PixelFormat"] == "BayerRG8"
+    assert values["AcquisitionFrameRate"] == 30.0
+    assert not grabber.is_device_open and not grabber.is_streaming
+
+
+def test_run_sync_flow(fake_env, tmp_path):
+    code, result = _run_sync(tmp_path)
+    assert result["invalid"] == [] and result["error"] == ""
+    assert code == 0
+    assert result["sync"] is True
+    assert result["action_time_ns"] == T0
+    assert result["interval_us"] == 33333
+    assert result["F"] == 0 and result["sync_slots"] == 9000
+    assert result["nic_dropped_window"]["delta"] == 72_000
+    assert result["D"] == 1.0
+    assert result["pcie_before"] and result["pcie_after"]
+    cam = result["cameras"][0]
+    assert cam["sync"]["first_k"] == 60 and cam["sync"]["last_k"] == 9059
+    assert cam["expected_frames"] == pytest.approx(cam["counting_s"] / 0.033333)
+    assert "listener" not in cam
+    # 取り込みを止めるのは区間の終わりの 1 秒以上後
+    assert fake_env["clock"].now >= 1000 + 5 + 300 + 1
+    for g in fake_env["grabbers"]:
+        log = g.log
+        names = [n for n, _ in log]
+        assert names[:3] == ["TriggerMode", "TriggerSelector", "TriggerSource"]
+        start = names.index("ActionSchedulerCancel")
+        assert log[start + 1] == ("TriggerMode", "On")
+        restore = len(names) - 1 - names[::-1].index("ActionSchedulerCancel")
+        assert log[restore - 1] == ("TriggerMode", "Off")
+        assert log[-1] == ("TriggerMode", "On")
+        _assert_restored(g)
+
+
+def test_run_sync_drop_incomplete_false(fake_env, tmp_path):
+    fake_env["drop_incomplete"] = False
+    code, result = _run_sync(tmp_path)
+    assert code == 1
+    assert len(result["invalid"]) == 8
+    assert all(r.startswith("(g)") for r in result["invalid"])
+    assert all(g.log == [] for g in fake_env["grabbers"])
+
+
+@pytest.mark.parametrize("signum", [signal.SIGINT, signal.SIGTERM])
+def test_run_sync_signal_cleans_up(fake_env, tmp_path, signum):
+    clock = fake_env["clock"]
+    sent = []
+
+    def interrupt(now):
+        if now > 1100 and not sent:
+            sent.append(True)
+            os.kill(os.getpid(), signum)
+
+    clock.on_sleep = interrupt
+    before = signal.getsignal(signum)
+    code, result = _run_sync(tmp_path)
+    assert code == 1
+    assert signal.Signals(signum).name in result["error"]
+    assert any(r.startswith("(f)") for r in result["invalid"])
+    assert result["F"] is None and result["D"] is None
+    for g in fake_env["grabbers"]:
+        _assert_restored(g)
+    assert signal.getsignal(signum) is before

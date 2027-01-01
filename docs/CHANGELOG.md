@@ -32,6 +32,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Camera Settings（Tab2）と同じ設計思想に統一
 
 ### Changed
+- [inv-003](issues/inv-003-nic-rx-ring-size/) NIC の受信バッファ（rx ring）は既定の 2048 のままでよいと確認し、起動スクリプトで変えるのをやめた（アプリのコード変更なし）
+  - 8 台の同期撮影（PCIe Gen2、1920 × 1200、30 fps、1 回 5 分）で 2048・4096・8184 を各 3 回測り、フレームの欠けはすべて 0、NIC が捨てるパケットの量の差は 0.3 % 以内だった。録画の保存・エンコードの負荷は含まない
+  - 開発機: `~/bin/start_camera_aurora2.sh` から `ethtool -G enp7s0 rx 4096` を削除（実行のたびにリンクが約 6 秒切れていた）。PC の再起動後、8 台の映像を確認
+  - `tools/inv003_rx_ring_capture.py` に、8 台を Action Scheduler で同期させて測る `--sync` を追加
 - [update-007](issues/update-007-ptp4l-doc-examples/) ptp4l の起動コマンドと設定例を実構成に合わせて修正（ドキュメントのみ、コード変更なし）
   - `README.md`・`dev/tutorials/08_multi_cam_parallel/Readme.md`: ptp4l の起動コマンドから `-2`（L2 強制）と `-s`（Slave 専用モード）を削除。設定ファイル例を ptp4l 4.0 で解析できる「キー 値」書式にし、値を開発機で動作確認済みの構成（`priority1 1`、`serverOnly 1`、`logSyncInterval 0`、`tx_timestamp_timeout 200` など）に変更
   - チュートリアル: systemd ユニット例を `ptp4l-gm.service` / `phc2sys-gm.service`（root 実行、設定ファイル `/etc/ptp4l-gm.conf`）に変更し、ソケットとぶつかる `RuntimeDirectory=ptp4l` を削除。pmc の例に `sudo` を付け（`s06_rec4cams` 節を含む）、`ptp_sync_check.py` 節の「No `sudo` required」を実際の動作に合わせて修正。Permissions 節を root なしで動かす場合の任意手順とした。外部 GM の Slave 構成では `serverOnly 0`・`clientOnly 1` に切り替えることを Goal & Prereqs に注記

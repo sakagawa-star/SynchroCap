@@ -9,13 +9,15 @@
 | [feat-019](issues/feat-019-lens-model-selection/) | Feature | Offline Calibration - Lens Model Selection (Normal / Wide-Angle) | Open | |
 | [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open | 撮影ガイドは参考資料として整備済み（`issues/feat-021-charuco-capture-guide/capture_guide.md`）。アプリへの取り込み方は未定 |
 | [bug-010](issues/bug-010-atlantic-phc-time-jump/) | Bug | PTP グランドマスター NIC（AQC107 / atlantic）の PHC が約 4.29 秒飛んで戻る | On Hold | 対策方針: atlantic ドライバに負の mac_adj を 0 に切り詰めるパッチを当て、DKMS で入れ替える。実機確認のフェーズ2が不合格（カメラ一覧の記録誤り）。bug-011 を先に対応し、その後イテレーション3で測り直す |
-| [inv-003](issues/inv-003-nic-rx-ring-size/) | Investigation | GigE カメラ受信用 NIC の受信バッファ（rx ring）の設定は必要か、必要なら値はいくつか | On Hold | 起動スクリプトの `ethtool -G enp7s0 rx 4096` が実行中にリンクを切り PTP を止める。4096 は根拠のない値。実験で確定させる。2026-12-18 On Hold: 実験中に NIC が PCIe の致命的エラー（FCP）で 2 回止まり、測れないため（bug-012）。再開点: bug-012 の対応後に区切り 2（4096 → 8184 → 2048）を最初から。区切り 1 は完了（3 値とも InDroppedDma 0） |
 | [bug-013](issues/bug-013-clock-slew-frame-interval/) | Bug | PC の時計が急に直されると、カメラの撮影の間隔がずれる | Open | 記録だけ（2026-12-31、ユーザーの指示。調査・対策は未着手）。1 時間の録画で 2 回、最大約 0.13 ms。フレームの欠けはない。chrony の補正が元と見るが未確認 |
+| [bug-015](issues/bug-015-camera-all-frames-incomplete/) | Bug | カメラ 05520128 の全フレームが「一部が届かない」として捨てられ、映像が 1 枚も残らないことがある | Open | 2027-01-01 起票。測定用のスクリプトで 2 回発生（2026-12-25、2027-01-01）。原因は未特定。SynchroCap での発生は未確認 |
+| [bug-016](issues/bug-016-ic4-errors-on-exit/) | Bug | SynchroCap が終了時に異常終了（コアダンプ）し、`Library.init was not called` が大量に表示される | Open | 2027-01-01 起票。マルチビューのカメラを止めずにライブラリを閉じるため（修正での確認は未実施）。測定用のスクリプトでも同じ文面が出る（異常終了はしない） |
 
 ## Closed
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [inv-003](issues/inv-003-nic-rx-ring-size/) | Investigation | GigE カメラ受信用 NIC の受信バッファ（rx ring）の設定は必要か、必要なら値はいくつか（不要。既定の 2048 のままでよい） | 2027-01-01 |
 | [bug-014](issues/bug-014-camera-stays-unreachable/) | Bug | カメラ 05520125 が「届かない（unreachable）」のまま開けなくなる | 2027-01-01 |
 | [bug-012](issues/bug-012-tb-nic-pcie-fcp-fatal/) | Bug | カメラ 8 台の受信中（50 fps・30 fps）に、Thunderbolt 接続の NIC が PCIe の致命的エラー（FCP）で止まる（Gen2 に下げて対策。原因は特定できず切り上げ） | 2027-01-01 |
 | [bug-011](issues/bug-011-phc2sys-stuck-after-link-down/) | Bug | GM のリンク断の後、phc2sys が同期に戻らなくなる | 2026-12-15 |
