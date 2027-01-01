@@ -7,8 +7,10 @@ MODE: none（src/ のコードのまま）/ parent（イテレーション2 の�
 
 - close_repro.py との違い: IC4 の表示部品（DisplayWidget）は本物を使い、OpenGL の描画だけを外す
 - 画面は出さない（offscreen）
+- 閉じる前に gc.collect() を 3 回呼ぶ（feat-025 イテレーション2）
 - アプリの設定ファイルは一時フォルダにコピーして使い、カメラへの保存値の適用は行わない
 """
+import gc
 import os
 import shutil
 import sys
@@ -74,6 +76,8 @@ class Driven(app_main.MainWindow):
               "tab3:", sum(s["grabber"].is_streaming for s in self.multi_view_widget.slots),
               "tab5:", int(calib is not None and calib.is_streaming),
               "device:", int(self.grabber.is_streaming), flush=True)
+        for _ in range(3):
+            gc.collect()
         self.close()
 
     def createUI(self):

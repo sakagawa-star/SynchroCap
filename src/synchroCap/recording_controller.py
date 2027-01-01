@@ -164,6 +164,7 @@ class RecordingController:
     FFMPEG_FLUSH_INTERVAL = 30
     RAW_FLUSH_INTERVAL = 30
     CSV_FLUSH_INTERVAL = 10
+    FFMPEG_WAIT_TIMEOUT_S = 10
 
     def __init__(self, on_state_changed: Optional[Callable[[RecordingState, str], None]] = None):
         """
@@ -181,6 +182,7 @@ class RecordingController:
         self._error_message: str = ""
         self._output_format: OutputFormat = OutputFormat.MP4
         self._frames_per_file: int = DEFAULT_FRAMES_PER_FILE
+        self._stop_event = threading.Event()
 
     # -------------------------------------------------------------------------
     # 公開メソッド
@@ -222,6 +224,7 @@ class RecordingController:
         if self._state != RecordingState.IDLE:
             self._set_error("Recording is already in progress")
             return False
+        self._stop_event.clear()
 
         self._start_delay_s = start_delay_s
         self._duration_s = duration_s
@@ -286,7 +289,7 @@ class RecordingController:
 
     def _abort_prepare(self) -> bool:
         """録画準備の失敗後に後始末をし、次の録画を始められる状態に戻す（bug-017）"""
-        self._cleanup()
+        self._cleanup(wait_until_saved=False)
         # 失敗は _set_error() で通知済み。IDLE を通知すると画面側が録画の完了として扱うため、通知しない
         self._state = RecordingState.IDLE
         return False
@@ -325,6 +328,11 @@ class RecordingController:
         monitor_thread.start()
 
         return True
+
+    def request_stop(self) -> None:
+        """録画の打ち切りを要求する。すぐに戻り、終わりは状態 IDLE の通知で分かる（feat-025）"""
+        self._log("Stop requested")
+        self._stop_event.set()
 
     # -------------------------------------------------------------------------
     # Phase 3: PTP Slave待機
@@ -614,7 +622,7 @@ class RecordingController:
         slot.frame_count = 0
 
         # フレーム取得ループ
-        while time.monotonic() < end_time:
+        while time.monotonic() < end_time and not self._stop_event.is_set():
             # ffmpeg異常終了チェック
             if ffmpeg_proc.poll() is not None:
                 self._log(f"[{serial}] ffmpeg terminated unexpectedly")
@@ -690,7 +698,7 @@ class RecordingController:
         slot.raw_files_created = []
 
         # フレーム取得ループ
-        while time.monotonic() < end_time:
+        while time.monotonic() < end_time and not self._stop_event.is_set():
             buf = sink.try_pop_output_buffer()
             if buf is None:
                 time.sleep(0.001)
@@ -769,8 +777,8 @@ class RecordingController:
             try:
                 slot.raw_file.flush()
                 slot.raw_file.close()
-            except Exception:
-                pass
+            except Exception as e:
+                self._log(f"[{serial}] Warning: failed to close raw file: {e}")
             slot.raw_file = None
 
         try:
@@ -799,7 +807,7 @@ class RecordingController:
         self._cleanup()
         self._set_state(RecordingState.IDLE, "Recording complete")
 
-    def _cleanup(self) -> None:
+    def _cleanup(self, wait_until_saved: bool = True) -> None:
         """リソースのクリーンアップ"""
         for slot in self._slots:
             # CSV終了処理（MP4/Raw共通）
@@ -821,18 +829,15 @@ class RecordingController:
                             slot.ffmpeg_proc.stdin.close()
                     except Exception:
                         pass
-                    try:
-                        slot.ffmpeg_proc.wait(timeout=10)
-                    except Exception:
-                        pass
+                    self._wait_ffmpeg(slot, wait_until_saved)
             else:
                 # Raw: 安全策 — raw_fileが閉じられていなければ閉じる
                 if slot.raw_file is not None:
                     try:
                         slot.raw_file.flush()
                         slot.raw_file.close()
-                    except Exception:
-                        pass
+                    except Exception as e:
+                        self._log(f"[{slot.serial}] Warning: failed to close raw file: {e}")
                     slot.raw_file = None
 
             # 保険的な停止処理（MP4/Raw共通）
@@ -853,6 +858,20 @@ class RecordingController:
 
         self._slots = []
         self._threads = {}
+
+    def _wait_ffmpeg(self, slot: RecordingSlot, wait_until_saved: bool) -> None:
+        """ffmpeg の終了を待つ。wait_until_saved が True なら、終わるまで待ち続ける（feat-025）"""
+        while True:
+            try:
+                code = slot.ffmpeg_proc.wait(timeout=self.FFMPEG_WAIT_TIMEOUT_S)
+            except subprocess.TimeoutExpired:
+                self._log(f"[{slot.serial}] Warning: ffmpeg is still running")
+                if wait_until_saved:
+                    continue
+                return
+            if code != 0:
+                self._log(f"[{slot.serial}] Warning: ffmpeg exited with code {code}")
+            return
 
     # -------------------------------------------------------------------------
     # ユーティリティ

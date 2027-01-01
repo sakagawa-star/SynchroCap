@@ -79,6 +79,40 @@ main.MainWindow = ClosingMainWindow
 main.main()
 """
 
+# Same as REAL_WINDOW_SCRIPT, but runs gc.collect() three times before closing
+# (feat-025). argv[1:] are prepended to sys.path.
+GC_WINDOW_SCRIPT = """
+import gc
+import sys
+
+sys.path[:0] = sys.argv[1:]
+
+import imagingcontrol4.pyside6.display
+from PySide6.QtCore import QTimer
+
+display_window = imagingcontrol4.pyside6.display._DisplayWindow
+display_window._lazy_initialize = lambda self: False
+display_window._render_now = lambda self, force=False: None
+
+import main
+
+
+class ClosingMainWindow(main.MainWindow):
+
+    def showEvent(self, ev):
+        super().showEvent(ev)
+        QTimer.singleShot(500, self._collect_and_close)
+
+    def _collect_and_close(self):
+        for _ in range(3):
+            gc.collect()
+        self.close()
+
+
+main.MainWindow = ClosingMainWindow
+main.main()
+"""
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -89,6 +123,7 @@ def _make_stub_window() -> MagicMock:
     stub = MagicMock()
     stub.grabber.is_streaming = False
     stub.grabber.is_device_valid = False
+    stub.multi_view_widget.is_recording_active.return_value = False
     return stub
 
 
@@ -142,6 +177,30 @@ def test_main_window_closes_without_errors(tmp_path: Path) -> None:
 
     result = subprocess.run(
         [sys.executable, "-c", REAL_WINDOW_SCRIPT, str(SRC_DIR)],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+    assert result.returncode == 0, result.stderr
+    output = result.stdout + result.stderr
+    assert "Traceback" not in output, output
+    assert "Error calling Python override" not in output, output
+    assert "Library.init was not called" not in output, output
+
+
+def test_main_window_closes_without_errors_after_gc(tmp_path: Path) -> None:
+    # Same as the test above, but full garbage collections run before closing
+    env = dict(
+        os.environ,
+        QT_QPA_PLATFORM="offscreen",
+        XDG_DATA_HOME=str(tmp_path),
+    )
+
+    result = subprocess.run(
+        [sys.executable, "-c", GC_WINDOW_SCRIPT, str(SRC_DIR)],
         cwd=tmp_path,
         env=env,
         capture_output=True,

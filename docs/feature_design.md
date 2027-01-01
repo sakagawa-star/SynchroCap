@@ -473,11 +473,19 @@ self.tabs_lock_changed.emit(False)
 
 ### 11.4 アプリの終了手順（bug-016）
 
+録画中は、先に次の手順で録画を終える（feat-025。詳細は `docs/issues/feat-025-abort-recording-on-close/design.md`）。
+
+- 確認ダイアログで承諾されたら、閉じる操作をいったん取り消し、`RecordingController.request_stop()` で打ち切りを要求する
+- 録画ワーカーはフレーム取得ループを抜け、4.3 と同じ停止シーケンスを通る
+- 録画が終わった通知を受けたら、プレビューを再開せずに、もう一度ウィンドウを閉じる
+
+録画中でなければ、次の手順で終わる。
+
 1. `MainWindow.closeEvent` で、すべてのタブと Device メニューのカメラの映像を止める
-2. `main.py` の `main()` で、`MainWindow` と IC4 の部品を解放する（`del w` と `gc.collect()`）
+2. `main.py` の `main()` で、先に画面の部品をまとめて片付け（`shiboken6.delete(w)`）、その後に IC4 の部品を解放する（`del w` と `gc.collect()`）。画面の部品の片付けを gc に任せると、表示部品の属性が先に消えてエラーになることがある（feat-025 イテレーション2）
 3. IC4 のライブラリを閉じる（`Library.exit()`）。`QApplication` はこの時点で残っていてよい
 
-カメラの映像を出す部品を新しく追加するときは、1 で止める対象に加える。表示部品（`DisplayWidget`）は、レイアウトに入れるか `setParent` で、必ず `MainWindow` の子にする。録画中の終了は feat-025 で定める。
+カメラの映像を出す部品を新しく追加するときは、1 で止める対象に加える。表示部品（`DisplayWidget`）は、レイアウトに入れるか `setParent` で、必ず `MainWindow` の子にする。
 
 ---
 

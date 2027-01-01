@@ -68,6 +68,7 @@ class MainWindow(QMainWindow):
         self.property_dialog = None
 
         self.createUI()
+        self._close_after_recording = False
         self._tabs_locked = False
         self._tab_lock_revert_pending = False
 
@@ -156,6 +157,7 @@ class MainWindow(QMainWindow):
             parent=self,
         )
         self.multi_view_widget.tabs_lock_changed.connect(self.set_tabs_locked)
+        self.multi_view_widget.recording_finished.connect(self._on_recording_finished)
         self.tabs.addTab(self.multi_view_widget, "Multi View")
 
         self.camera_settings_viewer_widget = CameraSettingsViewerWidget(
@@ -303,6 +305,17 @@ class MainWindow(QMainWindow):
         self.updateControls()
 
     def closeEvent(self, ev: QCloseEvent):
+        if self.multi_view_widget.is_recording_active():
+            # 後始末の間は何もしない。終わると _on_recording_finished が閉じる
+            if self._close_after_recording or not self._confirm_stop_recording():
+                ev.ignore()
+                return
+            # 確認の間に録画が終わっていれば、そのまま閉じる
+            if self.multi_view_widget.is_recording_active():
+                self._close_after_recording = True
+                self.multi_view_widget.request_recording_stop()
+                ev.ignore()
+                return
         self.multi_view_widget.stop_all()
         self.camera_settings_widget.stop_preview_only()
         if self.calibration_widget is not None:
@@ -313,6 +326,21 @@ class MainWindow(QMainWindow):
 
         if self.grabber.is_device_valid:
             self.grabber.device_save_state_to_file(self.device_file)
+
+    def _confirm_stop_recording(self) -> bool:
+        answer = QMessageBox.question(
+            self,
+            "Recording in progress",
+            "Recording is in progress. Stop recording and exit?\n"
+            "Frames recorded so far will be saved.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _on_recording_finished(self) -> None:
+        if self._close_after_recording:
+            QTimer.singleShot(0, self.close)
 
     def customEvent(self, ev: QEvent):
         if ev.type() == DEVICE_LOST_EVENT:

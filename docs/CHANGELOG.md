@@ -86,6 +86,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-025](issues/feat-025-abort-recording-on-close/) 録画中にウィンドウを閉じたら、確認のうえ録画を打ち切って保存してから終わる
+  - 録画中（開始待ちを含む）に閉じると確認を出す。Yes ならそこまでの映像を保存してから自動で閉じ、No なら録画を続ける
+  - `recording_controller.py`: 録画を途中で止める `request_stop()` を追加。録画の後始末では、ffmpeg が書き終わるまで待つ（以前は最大 10 秒で待つのをやめていた）
+  - `main.py`: 終了時に画面の部品を先にまとめて片付ける。閉じる前にメモリ整理（gc）が動くと `DisplayWidget` の AttributeError が出る不具合（bug-016 の修正の漏れ）を直した
+  - `tests/test_recording_abort.py` を追加（16 件）、`tests/test_app_exit.py` に 1 件追加。カメラ 8 台で、mp4・raw の打ち切りと各タブからの終了を確認
 - [feat-024](issues/feat-024-viewer-ptp-check/) Camera Settings Viewer - PTP Consistency Check
   - Tab4（Camera Settings Viewer）の右端に「PTP」列（On/Off/N/A）と「PTP Status」列（Slave/Master/生ステータス/N/A）を追加。録画開始の前提条件「全カメラがPTP Slave」を録画前に一覧確認できる
   - 判定は絶対値判定: 全カメラ PTP=On で OK、全カメラ Status=Slave で OK（全カメラ揃って Off/Master でも NG）。カメラ1台でも適用（既存列の「1台以下は無条件OK」の対象外）

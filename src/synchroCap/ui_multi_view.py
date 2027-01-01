@@ -46,6 +46,7 @@ class _SlotListener(ic4.QueueSinkListener):
 
 class MultiViewWidget(QWidget):
     tabs_lock_changed = Signal(bool)
+    recording_finished = Signal()
     _recording_state_changed = Signal(object, str)  # RecordingState, message
 
     def __init__(self, registry: ChannelRegistry, resolver, appdata_directory: str = "", parent: Optional[QWidget] = None) -> None:
@@ -58,6 +59,8 @@ class MultiViewWidget(QWidget):
         self._ptp_timer.setInterval(1000)
         self._ptp_timer.timeout.connect(self._update_ptp_all)
         self._recording = False
+        self._recording_active: bool = False
+        self._skip_preview_resume: bool = False
         self._recording_state_changed.connect(self._update_recording_ui)
         self._recording_controller = RecordingController(on_state_changed=self._emit_recording_state_changed)
         # Camera Settings Store for trigger_interval_fps
@@ -569,7 +572,17 @@ class MultiViewWidget(QWidget):
             return
 
         # 録画スレッド開始
+        self._recording_active = True
         self._recording_controller.start()
+
+    def is_recording_active(self) -> bool:
+        return self._recording_active
+
+    def request_recording_stop(self) -> None:
+        """録画を打ち切り、終わってもプレビューを再開しない（アプリの終了用）"""
+        self._skip_preview_resume = True
+        self._recording_controller.request_stop()
+        self.rec_status_label.setText("Stopping...")
 
     def _emit_recording_state_changed(self, state: RecordingState, message: str) -> None:
         """RecordingControllerからの状態変更コールバック（別スレッドから呼ばれる）"""
@@ -587,12 +600,15 @@ class MultiViewWidget(QWidget):
 
     def _on_recording_finished(self) -> None:
         """録画終了時の処理"""
+        self._recording_active = False
         self._recording = False
         self.tabs_lock_changed.emit(False)
-        self._set_recording_ui_enabled(True)
+        self._set_recording_ui_enabled(not self._skip_preview_resume)
 
-        # プレビュー再開
-        self.resume_selected()
+        # プレビュー再開（アプリを終了するときは再開しない）
+        if not self._skip_preview_resume:
+            self.resume_selected()
+        self.recording_finished.emit()
 
     def _set_recording_ui_enabled(self, enabled: bool) -> None:
         """録画関連UIの有効/無効を切り替え"""
