@@ -1,0 +1,48 @@
+{"ev": "before", "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}, "carrier": true}
+{"ev": "status", "begin": 1.001, "end": 1.011, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+READY
+{"ev": "link_down", "t": 1.668}
+{"ev": "status", "begin": 2.001, "end": 2.016, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+{"ev": "status", "begin": 3.001, "end": 3.02, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+{"ev": "status", "begin": 4.001, "end": 4.021, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+{"ev": "status", "begin": 5.001, "end": 5.02, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+{"ev": "status", "begin": 6.001, "end": 6.023, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+{"ev": "status", "begin": 7.001, "end": 7.02, "status": {"41520556": "Reachable", "05520125": "Reachable", "41520554": "Reachable", "41520557": "Reachable", "05520128": "Reachable", "09620700": "Reachable", "05520126": "Reachable", "05520129": "Reachable"}}
+{"ev": "status", "begin": 8.001, "end": 8.017, "status": {}}
+{"ev": "status", "begin": 9.001, "end": 9.018, "status": {}}
+{"ev": "status", "begin": 10.001, "end": 10.019, "status": {}}
+{"ev": "status", "begin": 11.001, "end": 11.013, "status": {}}
+{"ev": "link_up", "t": 11.927}
+{"ev": "status", "begin": 12.001, "end": 12.011, "status": {}}
+{"ev": "status", "begin": 13.001, "end": 13.021, "status": {}}
+{"ev": "status", "begin": 14.001, "end": 14.021, "status": {}}
+{"ev": "status", "begin": 15.001, "end": 15.018, "status": {}}
+{"ev": "status", "begin": 16.001, "end": 16.022, "status": {}}
+{"ev": "status", "begin": 17.001, "end": 17.02, "status": {}}
+{"ev": "status", "begin": 18.001, "end": 18.023, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 19.001, "end": 19.022, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 20.001, "end": 20.019, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 21.001, "end": 21.019, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 22.001, "end": 22.019, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 23.001, "end": 23.022, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 24.001, "end": 24.025, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 25.001, "end": 25.025, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 26.001, "end": 26.02, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 27.001, "end": 27.021, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 28.001, "end": 28.015, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 29.001, "end": 29.022, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 30.001, "end": 30.018, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 31.001, "end": 31.025, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 32.001, "end": 32.02, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 33.001, "end": 33.016, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 34.001, "end": 34.016, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 35.001, "end": 35.019, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 36.001, "end": 36.019, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 37.001, "end": 37.024, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 38.001, "end": 38.024, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 39.001, "end": 39.025, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 40.001, "end": 40.026, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 41.001, "end": 41.018, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 42.001, "end": 42.017, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "status", "begin": 43.001, "end": 43.023, "status": {"05520125": "Reachable", "05520129": "Reachable", "41520556": "Reachable", "41520557": "Reachable", "05520126": "Reachable", "41520554": "Reachable", "05520128": "Reachable", "09620700": "Reachable"}}
+{"ev": "end", "ok": true}

@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-014](issues/bug-014-camera-stays-unreachable/) カメラ 05520125 が「届かない（unreachable）」のまま開けなくなる（コード変更なし。開発機の起動スクリプトの修正）
+  - 原因: 起動スクリプトが RX を変えて NIC のリンクが 5〜10 秒切れる間に、アプリがカメラを開こうとして失敗し、常駐プログラム `ic4-gentl-gev.service` が「届かない」と覚えたまま戻さない。実験（`experiments/trigger/`）で、リンク断の間に開くと 2 回中 2 回残り、リンク断だけでは 2 回中 0 回だった
+  - 開発機: `~/bin/start_camera_aurora2.sh` が、リンクが戻ってカメラがそろって応答するのを待ってから起動する（上限 30 秒）。「届かない」が残っていれば常駐プログラムを再起動する。実機確認 T1〜T3 合格
 - [bug-012](issues/bug-012-tb-nic-pcie-fcp-fatal/) カメラ 8 台の受信中に Thunderbolt 接続の NIC が PCIe の致命的エラーで止まる （コード変更なし。開発機の設定で、PCIe リンクを Gen2 に自動で下げる）
   - 致命的エラーは Gen3 で計 6 回（約 25.3 時間）、Gen2 では取り込み 16 時間と録画 約 72 分で 0 回。Gen3 で止まる原因は分からないまま調査を切り上げた（調べたことの一覧は案件の `README.md`「結論」）
   - 開発機: `fix/apply_fix.sh` で udev ルール `90-synchrocap-nic-gen2.rules` を置き、アダプタがつながるたびに PCIe リンクを Gen2（5.0 GT/s）に下げる。起動スクリプト `~/bin/start_camera_aurora2.sh` に、リンクの速さの表示と警告を追加

@@ -11,12 +11,12 @@
 | [bug-010](issues/bug-010-atlantic-phc-time-jump/) | Bug | PTP グランドマスター NIC（AQC107 / atlantic）の PHC が約 4.29 秒飛んで戻る | On Hold | 対策方針: atlantic ドライバに負の mac_adj を 0 に切り詰めるパッチを当て、DKMS で入れ替える。実機確認のフェーズ2が不合格（カメラ一覧の記録誤り）。bug-011 を先に対応し、その後イテレーション3で測り直す |
 | [inv-003](issues/inv-003-nic-rx-ring-size/) | Investigation | GigE カメラ受信用 NIC の受信バッファ（rx ring）の設定は必要か、必要なら値はいくつか | On Hold | 起動スクリプトの `ethtool -G enp7s0 rx 4096` が実行中にリンクを切り PTP を止める。4096 は根拠のない値。実験で確定させる。2026-12-18 On Hold: 実験中に NIC が PCIe の致命的エラー（FCP）で 2 回止まり、測れないため（bug-012）。再開点: bug-012 の対応後に区切り 2（4096 → 8184 → 2048）を最初から。区切り 1 は完了（3 値とも InDroppedDma 0） |
 | [bug-013](issues/bug-013-clock-slew-frame-interval/) | Bug | PC の時計が急に直されると、カメラの撮影の間隔がずれる | Open | 記録だけ（2026-12-31、ユーザーの指示。調査・対策は未着手）。1 時間の録画で 2 回、最大約 0.13 ms。フレームの欠けはない。chrony の補正が元と見るが未確認 |
-| [bug-014](issues/bug-014-camera-stays-unreachable/) | Bug | カメラ 05520125 が「届かない（unreachable）」のまま開けなくなる | In Progress | 2027-01-01 起票。過去にも何度も発生（ユーザー）。PC 側の常駐プログラム `ic4-gentl-gev-service` に状態が残ると見て切り分け中 |
 
 ## Closed
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [bug-014](issues/bug-014-camera-stays-unreachable/) | Bug | カメラ 05520125 が「届かない（unreachable）」のまま開けなくなる | 2027-01-01 |
 | [bug-012](issues/bug-012-tb-nic-pcie-fcp-fatal/) | Bug | カメラ 8 台の受信中（50 fps・30 fps）に、Thunderbolt 接続の NIC が PCIe の致命的エラー（FCP）で止まる（Gen2 に下げて対策。原因は特定できず切り上げ） | 2027-01-01 |
 | [bug-011](issues/bug-011-phc2sys-stuck-after-link-down/) | Bug | GM のリンク断の後、phc2sys が同期に戻らなくなる | 2026-12-15 |
 | [update-007](issues/update-007-ptp4l-doc-examples/) | Update | ptp4l の起動コマンドと設定例を実構成に合わせて修正 | 2026-12-08 |

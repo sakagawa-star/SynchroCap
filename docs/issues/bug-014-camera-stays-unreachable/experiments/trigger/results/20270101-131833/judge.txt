@@ -1,0 +1,23 @@
+1-A-rx2048.jsonl
+    残らない
+    断 5.89 秒 | 戻りから 8 台 Reachable まで 0.42 秒 | 読み取り 10 回
+    戻り-6.60 秒 {'05520129': 'Reachable', '05520126': 'Reachable', '05520125': 'Reachable', '41520557': 'Reachable', '05520128': 'Reachable', '09620700': 'Reachable', '41520554': 'Reachable', '41520556': 'Reachable'}
+2-B-rx4096.jsonl
+    残る
+    断 5.58 秒 | 戻りから 8 台 Reachable まで None 秒 | 読み取り 10 回
+    開く: 断の 0.76 秒後、1.00 秒で 6 (<ErrorCode.DriverError: 6>, 'ic4_grabber_device_open: Failed to open device: Device is unreachable.')
+    戻り-6.24 秒 {'05520125': 'Reachable', '05520126': 'Reachable', '41520557': 'Reachable', '05520129': 'Reachable', '41520556': 'Reachable', '41520554': 'Reachable', '09620700': 'Reachable', '05520128': 'Reachable'}
+    戻り-4.24 秒 {'05520125': 'Unreachable', '05520126': 'Reachable', '41520557': 'Reachable', '05520129': 'Reachable', '41520556': 'Reachable', '41520554': 'Reachable', '09620700': 'Reachable', '05520128': 'Reachable'}
+3-B-rx2048.jsonl
+    残る
+    断 5.19 秒 | 戻りから 8 台 Reachable まで None 秒 | 読み取り 10 回
+    開く: 断の 0.76 秒後、1.00 秒で 6 (<ErrorCode.DriverError: 6>, 'ic4_grabber_device_open: Failed to open device: Device is unreachable.')
+    戻り-5.88 秒 {'41520557': 'Reachable', '05520125': 'Reachable', '41520556': 'Reachable', '05520126': 'Reachable', '05520129': 'Reachable', '41520554': 'Reachable', '05520128': 'Reachable', '09620700': 'Reachable'}
+    戻り-3.89 秒 {'41520557': 'Reachable', '05520125': 'Unreachable', '41520556': 'Reachable', '05520126': 'Reachable', '05520129': 'Reachable', '41520554': 'Reachable', '05520128': 'Reachable', '09620700': 'Reachable'}
+4-A-rx4096.jsonl
+    残らない
+    断 10.26 秒 | 戻りから 8 台 Reachable まで 6.1 秒 | 読み取り 10 回
+    戻り-10.93 秒 {'41520556': 'Reachable', '05520125': 'Reachable', '41520554': 'Reachable', '41520557': 'Reachable', '05520128': 'Reachable', '09620700': 'Reachable', '05520126': 'Reachable', '05520129': 'Reachable'}
+    戻り-3.93 秒 {}
+    戻り+6.07 秒 {'05520125': 'Reachable', '05520129': 'Reachable', '41520556': 'Reachable', '41520557': 'Reachable', '05520126': 'Reachable', '41520554': 'Reachable', '05520128': 'Reachable', '09620700': 'Reachable'}
+判定: きっかけと確かめた
