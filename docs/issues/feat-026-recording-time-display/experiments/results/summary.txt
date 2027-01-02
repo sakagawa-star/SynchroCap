@@ -1,0 +1,6 @@
+mp4 normal 1 rc=0 err=0 warn=0 RESULT: PASS
+mp4 abort 1 rc=0 err=0 warn=0 RESULT: PASS
+raw normal 1 rc=0 err=0 warn=0 RESULT: PASS
+mp4 normal 2 rc=0 err=0 warn=0 RESULT: FAIL 09620700 frames=295 fps=30.0; 41520556 frames=295 fps=30.0; 41520557 frames=295 fps=30.0
+mp4 abort 2 rc=0 err=0 warn=0 RESULT: PASS
+raw normal 2 rc=0 err=0 warn=0 RESULT: PASS

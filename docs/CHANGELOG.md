@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-018](issues/bug-018-unsynchronized-recording-start/) 録画の開始がカメラ間でそろわない（毎回 1.8〜5.4 ミリ秒、まれに約 750 ミリ秒）
+  - 原因: PC とカメラの時計の差の測定に、命令を送る順番と返事の遅れが混ざり、その値をカメラごとの開始時刻に足していた
+  - `recording_controller.py`: 録画の前に 1 台ずつ時計を確かめ、PC との差が 1.0 ミリ秒以内と言えなければ、カメラの番号を示して録画を始めない。全カメラに同じ開始時刻を設定する
+  - `tests/test_recording_start_sync.py` を追加（13 件）。カメラ 8 台の確認と、ユーザーの画面での録画（差 0.0003 ミリ秒以内）に合格
+  - 保証するのは各カメラと PC の差 1.0 ミリ秒以内で、カメラどうしは最大 2.0 ミリ秒。録画中の時計のずれは監視しない。返事が約 750 ミリ秒遅れる原因は未特定
+  - `docs/requirements.md`、`docs/feature_design.md`、`docs/architecture.md` の時刻の計算を新しい方式に変更
 - [bug-017](issues/bug-017-recording-blocked-after-failed-start/) 録画の開始に一度失敗すると、原因が解消しても「Recording is already in progress」となり、アプリを再起動するまで録画を始められない
   - 原因: 失敗した後に状態が `ERROR` のままで、`IDLE` に戻していなかった（設計書 9.1 に反する）
   - `recording_controller.py`: 録画の準備の失敗 5 か所で、後始末の後に `IDLE` に戻す（`_abort_prepare()`）。録画中の二重の開始は今までどおり断る
@@ -86,6 +92,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-026](issues/feat-026-recording-time-display/) 録画が始まるまでの秒数（`Starts in 5 sec`）と、録画中の秒数（`Recording 3 / 10 sec`）を Tab3 の Status 欄に表示する
+  - `recording_controller.py` に `get_elapsed_s()` を追加し、`ui_multi_view.py` で表示を更新する
+  - `tests/test_recording_time_display.py` を追加（17 件）。カメラ 8 台の確認 6 回と、ユーザーの画面での確認に合格
 - [feat-025](issues/feat-025-abort-recording-on-close/) 録画中にウィンドウを閉じたら、確認のうえ録画を打ち切って保存してから終わる
   - 録画中（開始待ちを含む）に閉じると確認を出す。Yes ならそこまでの映像を保存してから自動で閉じ、No なら録画を続ける
   - `recording_controller.py`: 録画を途中で止める `request_stop()` を追加。録画の後始末では、ffmpeg が書き終わるまで待つ（以前は最大 10 秒で待つのをやめていた）

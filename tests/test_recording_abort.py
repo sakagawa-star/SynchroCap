@@ -246,7 +246,10 @@ def _make_grabber(serial: str) -> MagicMock:
     grabber.device_info = MagicMock(serial=serial)
     grabber.device_property_map = MagicMock()
     grabber.device_property_map.get_value_str.return_value = "Slave"
-    grabber.device_property_map.get_value_int.return_value = FRAME_SIDE
+    grabber.device_property_map.get_value_int.side_effect = (
+        lambda prop: time.time_ns()
+        if prop == ic4.PropId.TIMESTAMP_LATCH_VALUE
+        else FRAME_SIDE)
     grabber.device_property_map.get_value_float.return_value = 30.0
     return grabber
 

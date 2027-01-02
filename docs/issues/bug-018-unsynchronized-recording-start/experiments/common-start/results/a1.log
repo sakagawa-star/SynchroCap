@@ -1,0 +1,534 @@
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support lower()
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support setParent!
+This plugin does not support lower()
+This plugin does not support lower()
+This plugin does not support lower()
+This plugin does not support lower()
+This plugin does not support lower()
+This plugin does not support lower()
+This plugin does not support lower()
+This plugin does not support lower()
+[01:59:49] INFO board_detector: Board config: charuco 5x7 square=30.0mm marker=22.0mm
+[01:59:49] INFO board_detector: Board config: charuco 5x7 square=50.0mm marker=30.0mm
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+[DBG][CHANGED_CHANNEL][1][t=29558.276] device_open begin device=DFK 33GR0234 05520125 valid=False streaming=False
+[DBG][CHANGED_CHANNEL][2][t=29558.286] device_open ok device=DFK 33GR0234 05520125 valid=True streaming=False
+[DBG][CHANGED_CHANNEL][3][t=29558.286] stream_setup begin device=DFK 33GR0234 05520125 valid=True streaming=False
+[DBG][CHANGED_CHANNEL][4][t=29558.363] stream_setup ok device=DFK 33GR0234 05520125 valid=True streaming=True
+[AutoWhiteBalance] notification registered
+[Exposure] ExposureTime notification registered
+[Exposure] ExposureAuto notification registered
+[Gain] Gain notification registered
+[Gain] GainAuto notification registered
+[AutoWhiteBalance] LOAD get_value_str=Off
+[Exposure] LOAD value=10000 us (10.00 ms)
+[Exposure] LOAD auto=Off
+[Gain] LOAD value=4.52 dB
+[Gain] LOAD auto=Off
+[tab-switch] to Tab3: stopping CameraSettings preview
+[DBG][STOP_PREVIEW][5][t=29558.913] stream_stop begin device=DFK 33GR0234 05520125 valid=True streaming=True
+[AutoWhiteBalance] NOTIFY get_value_str=Off (same)
+[DBG][STOP_PREVIEW][6][t=29558.922] stream_stop ok device=DFK 33GR0234 05520125 valid=True streaming=False
+[DBG][STOP_PREVIEW][7][t=29558.922] device_close begin device=DFK 33GR0234 05520125 valid=True streaming=False
+[DBG][STOP_PREVIEW][8][t=29558.926] device_close ok device=DFK 33GR0234 05520125 valid=False streaming=False
+[multi-view][slot1] start ok serial=05520125
+[ptp][slot1] enable=true status=Slave role=Slave
+[multi-view][slot2] start ok serial=05520126
+[ptp][slot2] enable=true status=Slave role=Slave
+[multi-view][slot3] start ok serial=05520128
+[ptp][slot3] enable=true status=Slave role=Slave
+[multi-view][slot4] start ok serial=05520129
+[ptp][slot4] enable=true status=Slave role=Slave
+[multi-view][slot5] start ok serial=41520554
+[ptp][slot5] enable=true status=Slave role=Slave
+[multi-view][slot6] start ok serial=41520556
+[ptp][slot6] enable=true status=Slave role=Slave
+[multi-view][slot7] start ok serial=41520557
+[ptp][slot7] enable=true status=Slave role=Slave
+[multi-view][slot8] start ok serial=09620700
+[ptp][slot8] enable=true status=Slave role=Slave
+[RecordingController] State: preparing - Preparing 8 cameras...
+[RecordingController] PTP OK: all 8 cameras are Slave
+CHECK run1-before 05520125 offset_ms=+0.0022 error_ms=0.1487 OK
+CHECK run1-before 05520126 offset_ms=+0.0019 error_ms=0.1709 OK
+CHECK run1-before 05520128 offset_ms=-0.0719 error_ms=0.2120 OK
+CHECK run1-before 05520129 offset_ms=-0.0277 error_ms=0.2063 OK
+CHECK run1-before 09620700 offset_ms=+0.0054 error_ms=0.2023 OK
+CHECK run1-before 41520554 offset_ms=+0.0095 error_ms=0.1517 OK
+CHECK run1-before 41520556 offset_ms=+0.0015 error_ms=0.1446 OK
+CHECK run1-before 41520557 offset_ms=+0.0003 error_ms=0.1565 OK
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+[RecordingController] [05520125] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [05520126] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [05520128] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [05520129] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [41520554] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [41520556] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [41520557] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [09620700] Scheduled at 1798822797044613186, interval=33333us
+[RecordingController] [05520125] Recording setup complete (mp4)
+[RecordingController] [05520126] Recording setup complete (mp4)
+[RecordingController] [05520128] Recording setup complete (mp4)
+[RecordingController] [05520129] Recording setup complete (mp4)
+[RecordingController] [41520554] Recording setup complete (mp4)
+[RecordingController] [41520556] Recording setup complete (mp4)
+[RecordingController] [41520557] Recording setup complete (mp4)
+[RecordingController] [09620700] Recording setup complete (mp4)
+[RecordingController] State: scheduled - Scheduled to start in 5.0s
+[RecordingController] State: recording - Recording...
+[RecordingController] [05520126] Recording finished: 96 frames
+[RecordingController] [05520128] Recording finished: 96 frames
+[RecordingController] [05520129] Recording finished: 96 frames
+[RecordingController] [05520125] Recording finished: 96 frames
+[RecordingController] [41520557] Recording finished: 96 frames
+[RecordingController] [41520554] Recording finished: 96 frames
+[RecordingController] [41520556] Recording finished: 96 frames
+[RecordingController] [09620700] Recording finished: 96 frames
+[RecordingController] State: stopping - Finalizing...
+[RecordingController] === Recording Report ===
+[RecordingController]   [05520125] frames=96, expected=90, delta=+6
+[RecordingController]   [05520126] frames=96, expected=90, delta=+6
+[RecordingController]   [05520128] frames=96, expected=90, delta=+6
+[RecordingController]   [05520129] frames=96, expected=90, delta=+6
+[RecordingController]   [41520554] frames=96, expected=90, delta=+6
+[RecordingController]   [41520556] frames=96, expected=90, delta=+6
+[RecordingController]   [41520557] frames=96, expected=90, delta=+6
+[RecordingController]   [09620700] frames=96, expected=90, delta=+6
+[RecordingController] State: idle - Recording complete
+[multi-view][slot1] start ok serial=05520125
+[ptp][slot1] enable=true status=Slave role=Slave
+[multi-view][slot2] start ok serial=05520126
+[ptp][slot2] enable=true status=Slave role=Slave
+[multi-view][slot3] start ok serial=05520128
+[ptp][slot3] enable=true status=Slave role=Slave
+[multi-view][slot4] start ok serial=05520129
+[ptp][slot4] enable=true status=Slave role=Slave
+[multi-view][slot5] start ok serial=41520554
+[ptp][slot5] enable=true status=Slave role=Slave
+[multi-view][slot6] start ok serial=41520556
+[ptp][slot6] enable=true status=Slave role=Slave
+[multi-view][slot7] start ok serial=41520557
+[ptp][slot7] enable=true status=Slave role=Slave
+[multi-view][slot8] start ok serial=09620700
+[ptp][slot8] enable=true status=Slave role=Slave
+CHECK run1-after 05520125 offset_ms=+0.0119 error_ms=0.1817 OK
+CHECK run1-after 05520126 offset_ms=+0.0004 error_ms=0.1449 OK
+CHECK run1-after 05520128 offset_ms=+0.0072 error_ms=0.1693 OK
+CHECK run1-after 05520129 offset_ms=-0.1534 error_ms=0.3127 OK
+CHECK run1-after 09620700 offset_ms=-0.0423 error_ms=0.2137 OK
+CHECK run1-after 41520554 offset_ms=-0.0049 error_ms=0.1435 OK
+CHECK run1-after 41520556 offset_ms=+0.0028 error_ms=0.1629 OK
+CHECK run1-after 41520557 offset_ms=-0.0065 error_ms=0.1451 OK
+CSV run1 05520125 rows=96 first_minus_target_ms=+12.1616
+CSV run1 05520126 rows=96 first_minus_target_ms=+12.1616
+CSV run1 05520128 rows=96 first_minus_target_ms=+12.1617
+CSV run1 05520129 rows=96 first_minus_target_ms=+12.1616
+CSV run1 09620700 rows=96 first_minus_target_ms=+12.1617
+CSV run1 41520554 rows=96 first_minus_target_ms=+12.1616
+CSV run1 41520556 rows=96 first_minus_target_ms=+12.1615
+CSV run1 41520557 rows=96 first_minus_target_ms=+12.1616
+RUN 1 PASS  empty=[] first_spread_ms=0.000201 worst_spread_ms=0.000201 common=96
+[RecordingController] State: preparing - Preparing 8 cameras...
+[RecordingController] PTP OK: all 8 cameras are Slave
+CHECK run2-before 05520125 offset_ms=-0.2158 error_ms=0.3538 OK
+CHECK run2-before 05520126 offset_ms=+0.0129 error_ms=0.1601 OK
+CHECK run2-before 05520128 offset_ms=-0.0066 error_ms=0.1511 OK
+CHECK run2-before 05520129 offset_ms=+0.0061 error_ms=0.1669 OK
+CHECK run2-before 09620700 offset_ms=-0.0830 error_ms=0.2255 OK
+CHECK run2-before 41520554 offset_ms=-0.0022 error_ms=0.1756 OK
+CHECK run2-before 41520556 offset_ms=-0.1953 error_ms=0.3350 OK
+CHECK run2-before 41520557 offset_ms=-0.1351 error_ms=0.3249 OK
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+[RecordingController] [05520125] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [05520126] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [05520128] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [05520129] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [41520554] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [41520556] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [41520557] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [09620700] Scheduled at 1798822808277431142, interval=33333us
+[RecordingController] [05520125] Recording setup complete (mp4)
+[RecordingController] [05520126] Recording setup complete (mp4)
+[RecordingController] [05520128] Recording setup complete (mp4)
+[RecordingController] [05520129] Recording setup complete (mp4)
+[RecordingController] [41520554] Recording setup complete (mp4)
+[RecordingController] [41520556] Recording setup complete (mp4)
+[RecordingController] [41520557] Recording setup complete (mp4)
+[RecordingController] [09620700] Recording setup complete (mp4)
+[RecordingController] State: scheduled - Scheduled to start in 5.0s
+[RecordingController] State: recording - Recording...
+[RecordingController] [05520128] Recording finished: 96 frames
+[RecordingController] [05520129] Recording finished: 96 frames
+[RecordingController] [05520125] Recording finished: 96 frames
+[RecordingController] [05520126] Recording finished: 96 frames
+[RecordingController] [41520557] Recording finished: 97 frames
+[RecordingController] [09620700] Recording finished: 97 frames
+[RecordingController] [41520554] Recording finished: 97 frames
+[RecordingController] [41520556] Recording finished: 97 frames
+[RecordingController] State: stopping - Finalizing...
+[RecordingController] === Recording Report ===
+[RecordingController]   [05520125] frames=96, expected=90, delta=+6
+[RecordingController]   [05520126] frames=96, expected=90, delta=+6
+[RecordingController]   [05520128] frames=96, expected=90, delta=+6
+[RecordingController]   [05520129] frames=96, expected=90, delta=+6
+[RecordingController]   [41520554] frames=97, expected=90, delta=+7
+[RecordingController]   [41520556] frames=97, expected=90, delta=+7
+[RecordingController]   [41520557] frames=97, expected=90, delta=+7
+[RecordingController]   [09620700] frames=97, expected=90, delta=+7
+[RecordingController] State: idle - Recording complete
+[multi-view][slot1] start ok serial=05520125
+[ptp][slot1] enable=true status=Slave role=Slave
+[multi-view][slot2] start ok serial=05520126
+[ptp][slot2] enable=true status=Slave role=Slave
+[multi-view][slot3] start ok serial=05520128
+[ptp][slot3] enable=true status=Slave role=Slave
+[multi-view][slot4] start ok serial=05520129
+[ptp][slot4] enable=true status=Slave role=Slave
+[multi-view][slot5] start ok serial=41520554
+[ptp][slot5] enable=true status=Slave role=Slave
+[multi-view][slot6] start ok serial=41520556
+[ptp][slot6] enable=true status=Slave role=Slave
+[multi-view][slot7] start ok serial=41520557
+[ptp][slot7] enable=true status=Slave role=Slave
+[multi-view][slot8] start ok serial=09620700
+[ptp][slot8] enable=true status=Slave role=Slave
+CHECK run2-after 05520125 offset_ms=+0.0173 error_ms=0.1666 OK
+CHECK run2-after 05520126 offset_ms=-0.0076 error_ms=0.1484 OK
+CHECK run2-after 05520128 offset_ms=-0.0026 error_ms=0.1461 OK
+CHECK run2-after 05520129 offset_ms=-0.1057 error_ms=0.2789 OK
+CHECK run2-after 09620700 offset_ms=-0.0042 error_ms=0.1545 OK
+CHECK run2-after 41520554 offset_ms=+0.0170 error_ms=0.1506 OK
+CHECK run2-after 41520556 offset_ms=+0.0025 error_ms=0.1490 OK
+CHECK run2-after 41520557 offset_ms=-0.0100 error_ms=0.1456 OK
+CSV run2 05520125 rows=96 first_minus_target_ms=+12.1615
+CSV run2 05520126 rows=96 first_minus_target_ms=+12.1615
+CSV run2 05520128 rows=96 first_minus_target_ms=+12.1617
+CSV run2 05520129 rows=96 first_minus_target_ms=+12.1615
+CSV run2 09620700 rows=97 first_minus_target_ms=+12.1615
+CSV run2 41520554 rows=97 first_minus_target_ms=+12.1615
+CSV run2 41520556 rows=97 first_minus_target_ms=+12.1615
+CSV run2 41520557 rows=97 first_minus_target_ms=+12.1616
+RUN 2 PASS  empty=[] first_spread_ms=0.000207 worst_spread_ms=0.000207 common=96
+[RecordingController] State: preparing - Preparing 8 cameras...
+[RecordingController] PTP OK: all 8 cameras are Slave
+CHECK run3-before 05520125 offset_ms=-0.0002 error_ms=0.1435 OK
+CHECK run3-before 05520126 offset_ms=-0.0064 error_ms=0.1529 OK
+CHECK run3-before 05520128 offset_ms=-0.1666 error_ms=0.3190 OK
+CHECK run3-before 05520129 offset_ms=-0.0053 error_ms=0.1446 OK
+CHECK run3-before 09620700 offset_ms=-0.0970 error_ms=0.2840 OK
+CHECK run3-before 41520554 offset_ms=-0.0001 error_ms=0.1412 OK
+CHECK run3-before 41520556 offset_ms=-0.0047 error_ms=0.1433 OK
+CHECK run3-before 41520557 offset_ms=-0.0016 error_ms=0.1668 OK
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+[RecordingController] [05520125] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [05520126] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [05520128] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [05520129] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [41520554] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [41520556] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [41520557] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [09620700] Scheduled at 1798822818804074467, interval=33333us
+[RecordingController] [05520125] Recording setup complete (mp4)
+[RecordingController] [05520126] Recording setup complete (mp4)
+[RecordingController] [05520128] Recording setup complete (mp4)
+[RecordingController] [05520129] Recording setup complete (mp4)
+[RecordingController] [41520554] Recording setup complete (mp4)
+[RecordingController] [41520556] Recording setup complete (mp4)
+[RecordingController] [41520557] Recording setup complete (mp4)
+[RecordingController] [09620700] Recording setup complete (mp4)
+[RecordingController] State: scheduled - Scheduled to start in 5.0s
+[RecordingController] State: recording - Recording...
+[RecordingController] [05520126] Recording finished: 97 frames
+[RecordingController] [05520125] Recording finished: 96 frames
+[RecordingController] [05520128] Recording finished: 97 frames
+[RecordingController] [05520129] Recording finished: 97 frames
+[RecordingController] [41520556] Recording finished: 97 frames
+[RecordingController] [41520554] Recording finished: 97 frames
+[RecordingController] [09620700] Recording finished: 97 frames
+[RecordingController] [41520557] Recording finished: 97 frames
+[RecordingController] State: stopping - Finalizing...
+[RecordingController] === Recording Report ===
+[RecordingController]   [05520125] frames=96, expected=90, delta=+6
+[RecordingController]   [05520126] frames=97, expected=90, delta=+7
+[RecordingController]   [05520128] frames=97, expected=90, delta=+7
+[RecordingController]   [05520129] frames=97, expected=90, delta=+7
+[RecordingController]   [41520554] frames=97, expected=90, delta=+7
+[RecordingController]   [41520556] frames=97, expected=90, delta=+7
+[RecordingController]   [41520557] frames=97, expected=90, delta=+7
+[RecordingController]   [09620700] frames=97, expected=90, delta=+7
+[RecordingController] State: idle - Recording complete
+[multi-view][slot1] start ok serial=05520125
+[ptp][slot1] enable=true status=Slave role=Slave
+[multi-view][slot2] start ok serial=05520126
+[ptp][slot2] enable=true status=Slave role=Slave
+[multi-view][slot3] start ok serial=05520128
+[ptp][slot3] enable=true status=Slave role=Slave
+[multi-view][slot4] start ok serial=05520129
+[ptp][slot4] enable=true status=Slave role=Slave
+[multi-view][slot5] start ok serial=41520554
+[ptp][slot5] enable=true status=Slave role=Slave
+[multi-view][slot6] start ok serial=41520556
+[ptp][slot6] enable=true status=Slave role=Slave
+[multi-view][slot7] start ok serial=41520557
+[ptp][slot7] enable=true status=Slave role=Slave
+[multi-view][slot8] start ok serial=09620700
+[ptp][slot8] enable=true status=Slave role=Slave
+CHECK run3-after 05520125 offset_ms=-0.0003 error_ms=0.1682 OK
+CHECK run3-after 05520126 offset_ms=+0.0090 error_ms=0.1658 OK
+CHECK run3-after 05520128 offset_ms=-0.1580 error_ms=0.3468 OK
+CHECK run3-after 05520129 offset_ms=+0.0114 error_ms=0.1690 OK
+CHECK run3-after 09620700 offset_ms=+0.0041 error_ms=0.1523 OK
+CHECK run3-after 41520554 offset_ms=-0.0059 error_ms=0.1662 OK
+CHECK run3-after 41520556 offset_ms=-0.0052 error_ms=0.1507 OK
+CHECK run3-after 41520557 offset_ms=-0.1799 error_ms=0.3320 OK
+CSV run3 05520125 rows=96 first_minus_target_ms=+12.1613
+CSV run3 05520126 rows=97 first_minus_target_ms=+12.1614
+CSV run3 05520128 rows=97 first_minus_target_ms=+12.1615
+CSV run3 05520129 rows=97 first_minus_target_ms=+12.1614
+CSV run3 09620700 rows=97 first_minus_target_ms=+12.1615
+CSV run3 41520554 rows=97 first_minus_target_ms=+12.1614
+CSV run3 41520556 rows=97 first_minus_target_ms=+12.1614
+CSV run3 41520557 rows=97 first_minus_target_ms=+12.1615
+RUN 3 PASS  empty=[] first_spread_ms=0.000136 worst_spread_ms=0.000325 common=96
+[RecordingController] State: preparing - Preparing 8 cameras...
+[RecordingController] PTP OK: all 8 cameras are Slave
+CHECK run4-before 05520125 offset_ms=-0.1955 error_ms=0.3528 OK
+CHECK run4-before 05520126 offset_ms=+0.0016 error_ms=0.1449 OK
+CHECK run4-before 05520128 offset_ms=-0.0099 error_ms=0.1516 OK
+CHECK run4-before 05520129 offset_ms=-0.0149 error_ms=0.1540 OK
+CHECK run4-before 09620700 offset_ms=-0.0092 error_ms=0.1491 OK
+CHECK run4-before 41520554 offset_ms=-0.0001 error_ms=0.1734 OK
+CHECK run4-before 41520556 offset_ms=-0.2064 error_ms=0.3550 OK
+CHECK run4-before 41520557 offset_ms=-0.0013 error_ms=0.1578 OK
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+[RecordingController] [05520125] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [05520126] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [05520128] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [05520129] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [41520554] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [41520556] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [41520557] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [09620700] Scheduled at 1798822829345248384, interval=33333us
+[RecordingController] [05520125] Recording setup complete (mp4)
+[RecordingController] [05520126] Recording setup complete (mp4)
+[RecordingController] [05520128] Recording setup complete (mp4)
+[RecordingController] [05520129] Recording setup complete (mp4)
+[RecordingController] [41520554] Recording setup complete (mp4)
+[RecordingController] [41520556] Recording setup complete (mp4)
+[RecordingController] [41520557] Recording setup complete (mp4)
+[RecordingController] [09620700] Recording setup complete (mp4)
+[RecordingController] State: scheduled - Scheduled to start in 5.0s
+[RecordingController] State: recording - Recording...
+[RecordingController] [05520128] Recording finished: 96 frames
+[RecordingController] [05520125] Recording finished: 96 frames
+[RecordingController] [05520129] Recording finished: 96 frames
+[RecordingController] [05520126] Recording finished: 96 frames
+[RecordingController] [41520556] Recording finished: 96 frames
+[RecordingController] [41520554] Recording finished: 96 frames
+[RecordingController] [09620700] Recording finished: 96 frames
+[RecordingController] [41520557] Recording finished: 96 frames
+[RecordingController] State: stopping - Finalizing...
+[RecordingController] === Recording Report ===
+[RecordingController]   [05520125] frames=96, expected=90, delta=+6
+[RecordingController]   [05520126] frames=96, expected=90, delta=+6
+[RecordingController]   [05520128] frames=96, expected=90, delta=+6
+[RecordingController]   [05520129] frames=96, expected=90, delta=+6
+[RecordingController]   [41520554] frames=96, expected=90, delta=+6
+[RecordingController]   [41520556] frames=96, expected=90, delta=+6
+[RecordingController]   [41520557] frames=96, expected=90, delta=+6
+[RecordingController]   [09620700] frames=96, expected=90, delta=+6
+[RecordingController] State: idle - Recording complete
+[multi-view][slot1] start ok serial=05520125
+[ptp][slot1] enable=true status=Slave role=Slave
+[multi-view][slot2] start ok serial=05520126
+[ptp][slot2] enable=true status=Slave role=Slave
+[multi-view][slot3] start ok serial=05520128
+[ptp][slot3] enable=true status=Slave role=Slave
+[multi-view][slot4] start ok serial=05520129
+[ptp][slot4] enable=true status=Slave role=Slave
+[multi-view][slot5] start ok serial=41520554
+[ptp][slot5] enable=true status=Slave role=Slave
+[multi-view][slot6] start ok serial=41520556
+[ptp][slot6] enable=true status=Slave role=Slave
+[multi-view][slot7] start ok serial=41520557
+[ptp][slot7] enable=true status=Slave role=Slave
+[multi-view][slot8] start ok serial=09620700
+[ptp][slot8] enable=true status=Slave role=Slave
+CHECK run4-after 05520125 offset_ms=-0.0006 error_ms=0.1468 OK
+CHECK run4-after 05520126 offset_ms=-0.0044 error_ms=0.1447 OK
+CHECK run4-after 05520128 offset_ms=+0.0031 error_ms=0.1445 OK
+CHECK run4-after 05520129 offset_ms=-0.1110 error_ms=0.2759 OK
+CHECK run4-after 09620700 offset_ms=-0.0478 error_ms=0.2297 OK
+CHECK run4-after 41520554 offset_ms=+0.0064 error_ms=0.1690 OK
+CHECK run4-after 41520556 offset_ms=-0.0067 error_ms=0.1469 OK
+CHECK run4-after 41520557 offset_ms=+0.0063 error_ms=0.1664 OK
+CSV run4 05520125 rows=96 first_minus_target_ms=+12.1614
+CSV run4 05520126 rows=96 first_minus_target_ms=+12.1615
+CSV run4 05520128 rows=96 first_minus_target_ms=+12.1615
+CSV run4 05520129 rows=96 first_minus_target_ms=+12.1614
+CSV run4 09620700 rows=96 first_minus_target_ms=+12.1614
+CSV run4 41520554 rows=96 first_minus_target_ms=+12.1616
+CSV run4 41520556 rows=96 first_minus_target_ms=+12.1614
+CSV run4 41520557 rows=96 first_minus_target_ms=+12.1615
+RUN 4 PASS  empty=[] first_spread_ms=0.000202 worst_spread_ms=0.000254 common=96
+[RecordingController] State: preparing - Preparing 8 cameras...
+[RecordingController] PTP OK: all 8 cameras are Slave
+CHECK run5-before 05520125 offset_ms=+0.0046 error_ms=0.1640 OK
+CHECK run5-before 05520126 offset_ms=-0.1206 error_ms=0.2894 OK
+CHECK run5-before 05520128 offset_ms=+0.0030 error_ms=0.1451 OK
+CHECK run5-before 05520129 offset_ms=-0.0064 error_ms=0.1455 OK
+CHECK run5-before 09620700 offset_ms=+0.0097 error_ms=0.1784 OK
+CHECK run5-before 41520554 offset_ms=+0.0002 error_ms=0.1449 OK
+CHECK run5-before 41520556 offset_ms=+0.0135 error_ms=0.1667 OK
+CHECK run5-before 41520557 offset_ms=-0.0973 error_ms=0.2441 OK
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+This plugin does not support raise()
+[RecordingController] [05520125] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [05520126] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [05520128] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [05520129] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [41520554] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [41520556] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [41520557] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [09620700] Scheduled at 1798822839878734409, interval=33333us
+[RecordingController] [05520125] Recording setup complete (mp4)
+[RecordingController] [05520126] Recording setup complete (mp4)
+[RecordingController] [05520128] Recording setup complete (mp4)
+[RecordingController] [05520129] Recording setup complete (mp4)
+[RecordingController] [41520554] Recording setup complete (mp4)
+[RecordingController] [41520556] Recording setup complete (mp4)
+[RecordingController] [41520557] Recording setup complete (mp4)
+[RecordingController] [09620700] Recording setup complete (mp4)
+[RecordingController] State: scheduled - Scheduled to start in 5.0s
+[RecordingController] State: recording - Recording...
+[RecordingController] [05520125] Recording finished: 96 frames
+[RecordingController] [05520129] Recording finished: 96 frames
+[RecordingController] [05520128] Recording finished: 96 frames
+[RecordingController] [05520126] Recording finished: 96 frames
+[RecordingController] [41520554] Recording finished: 96 frames
+[RecordingController] [41520557] Recording finished: 96 frames
+[RecordingController] [09620700] Recording finished: 96 frames
+[RecordingController] [41520556] Recording finished: 96 frames
+[RecordingController] State: stopping - Finalizing...
+[RecordingController] === Recording Report ===
+[RecordingController]   [05520125] frames=96, expected=90, delta=+6
+[RecordingController]   [05520126] frames=96, expected=90, delta=+6
+[RecordingController]   [05520128] frames=96, expected=90, delta=+6
+[RecordingController]   [05520129] frames=96, expected=90, delta=+6
+[RecordingController]   [41520554] frames=96, expected=90, delta=+6
+[RecordingController]   [41520556] frames=96, expected=90, delta=+6
+[RecordingController]   [41520557] frames=96, expected=90, delta=+6
+[RecordingController]   [09620700] frames=96, expected=90, delta=+6
+[RecordingController] State: idle - Recording complete
+[multi-view][slot1] start ok serial=05520125
+[ptp][slot1] enable=true status=Slave role=Slave
+[multi-view][slot2] start ok serial=05520126
+[ptp][slot2] enable=true status=Slave role=Slave
+[multi-view][slot3] start ok serial=05520128
+[ptp][slot3] enable=true status=Slave role=Slave
+[multi-view][slot4] start ok serial=05520129
+[ptp][slot4] enable=true status=Slave role=Slave
+[multi-view][slot5] start ok serial=41520554
+[ptp][slot5] enable=true status=Slave role=Slave
+[multi-view][slot6] start ok serial=41520556
+[ptp][slot6] enable=true status=Slave role=Slave
+[multi-view][slot7] start ok serial=41520557
+[ptp][slot7] enable=true status=Slave role=Slave
+[multi-view][slot8] start ok serial=09620700
+[ptp][slot8] enable=true status=Slave role=Slave
+CHECK run5-after 05520125 offset_ms=-0.0776 error_ms=0.2609 OK
+CHECK run5-after 05520126 offset_ms=-0.0525 error_ms=0.2180 OK
+CHECK run5-after 05520128 offset_ms=-0.2071 error_ms=0.3797 OK
+CHECK run5-after 05520129 offset_ms=-0.0490 error_ms=0.2356 OK
+CHECK run5-after 09620700 offset_ms=+0.0182 error_ms=0.1694 OK
+CHECK run5-after 41520554 offset_ms=-0.0861 error_ms=0.2550 OK
+CHECK run5-after 41520556 offset_ms=+0.0163 error_ms=0.1665 OK
+CHECK run5-after 41520557 offset_ms=-0.1664 error_ms=0.3390 OK
+CSV run5 05520125 rows=96 first_minus_target_ms=+12.1615
+CSV run5 05520126 rows=96 first_minus_target_ms=+12.1616
+CSV run5 05520128 rows=96 first_minus_target_ms=+12.1615
+CSV run5 05520129 rows=96 first_minus_target_ms=+12.1616
+CSV run5 09620700 rows=96 first_minus_target_ms=+12.1615
+CSV run5 41520554 rows=96 first_minus_target_ms=+12.1617
+CSV run5 41520556 rows=96 first_minus_target_ms=+12.1616
+CSV run5 41520557 rows=96 first_minus_target_ms=+12.1615
+RUN 5 PASS  empty=[] first_spread_ms=0.000167 worst_spread_ms=0.00042 common=96
+DONE a1 pass=5 fail=0 invalid=0

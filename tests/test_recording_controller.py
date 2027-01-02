@@ -3,6 +3,7 @@
 No real camera. The IC4 library is never initialized and ffmpeg is never run.
 """
 
+import time
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -25,7 +26,10 @@ def _make_grabber(ptp_status: str = "Slave") -> MagicMock:
     grabber.device_info = MagicMock(serial="00000000")
     grabber.device_property_map = MagicMock()
     grabber.device_property_map.get_value_str.return_value = ptp_status
-    grabber.device_property_map.get_value_int.return_value = 640
+    grabber.device_property_map.get_value_int.side_effect = (
+        lambda prop: time.time_ns()
+        if prop == ic4.PropId.TIMESTAMP_LATCH_VALUE
+        else 640)
     grabber.device_property_map.get_value_float.return_value = 30.0
     return grabber
 

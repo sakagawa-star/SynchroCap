@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, BinaryIO, Callable, Dict, List, Optional, TextIO
+from typing import Any, BinaryIO, Callable, Dict, List, Optional, TextIO, Tuple
 
 import imagingcontrol4 as ic4
 
@@ -68,7 +68,6 @@ class RecordingSlot:
     height: int = 0
     fps: float = 0.0
     trigger_interval_fps: float = 50.0  # Action Scheduler用トリガー間隔
-    delta_ns: int = 0  # ホストとの時刻オフセット
     # CSV関連
     csv_path: Optional[Path] = None
     csv_file: Optional[TextIO] = None
@@ -165,6 +164,8 @@ class RecordingController:
     RAW_FLUSH_INTERVAL = 30
     CSV_FLUSH_INTERVAL = 10
     FFMPEG_WAIT_TIMEOUT_S = 10
+    CLOCK_LIMIT_MS = 1.0  # カメラと PC の時計の差の上限（bug-018）
+    CLOCK_REPEAT = 5      # 1 台あたりの、時計を測る回数
 
     def __init__(self, on_state_changed: Optional[Callable[[RecordingState, str], None]] = None):
         """
@@ -178,6 +179,7 @@ class RecordingController:
         self._output_dir: Optional[Path] = None
         self._threads: Dict[str, threading.Thread] = {}
         self._host_target_ns: int = 0
+        self._start_monotonic: float = 0.0
         self._on_state_changed = on_state_changed
         self._error_message: str = ""
         self._output_format: OutputFormat = OutputFormat.MP4
@@ -199,6 +201,10 @@ class RecordingController:
     def is_recording(self) -> bool:
         """録画中かどうか"""
         return self._state in (RecordingState.SCHEDULED, RecordingState.RECORDING)
+
+    def get_elapsed_s(self) -> float:
+        """開始予定時刻からの経過秒数を返す。開始前は負（feat-026）。録画中（RECORDING）にだけ意味がある"""
+        return time.monotonic() - self._start_monotonic
 
     def prepare(
         self,
@@ -276,7 +282,7 @@ class RecordingController:
         if not self._wait_all_slaves():
             return self._abort_prepare()
 
-        # Phase 4: オフセット計算とスケジュール設定
+        # Phase 4: 時計の確認とスケジュール設定
         if not self._calculate_and_schedule():
             return self._abort_prepare()
 
@@ -382,11 +388,11 @@ class RecordingController:
         return None
 
     # -------------------------------------------------------------------------
-    # Phase 4: オフセット計算とスケジュール設定
+    # Phase 4: 時計の確認とスケジュール設定
     # -------------------------------------------------------------------------
 
     def _calculate_and_schedule(self) -> bool:
-        """オフセット計算とAction Scheduler設定"""
+        """時計の確認と Action Scheduler の設定"""
 
         # カメラパラメータを取得
         for slot in self._slots:
@@ -400,31 +406,13 @@ class RecordingController:
                 self._set_error(f"Failed to get camera parameters for {slot.serial}: {e}")
                 return False
 
-        # TIMESTAMP_LATCHでオフセット計算
-        host_ref_before_ns = time.time_ns()
-        for slot in self._slots:
-            try:
-                slot.grabber.device_property_map.set_value(ic4.PropId.TIMESTAMP_LATCH, True)
-            except ic4.IC4Exception as e:
-                self._log(f"[{slot.serial}] Warning: TIMESTAMP_LATCH failed: {e}")
-        host_ref_after_ns = time.time_ns()
-        host_ref_ns = (host_ref_before_ns + host_ref_after_ns) // 2
-
-        # 各カメラのオフセットを計算
-        for slot in self._slots:
-            try:
-                camera_time_ns = int(
-                    slot.grabber.device_property_map.get_value_float(ic4.PropId.TIMESTAMP_LATCH_VALUE)
-                )
-                slot.delta_ns = camera_time_ns - host_ref_ns
-                delta_ms = slot.delta_ns / 1_000_000.0
-                self._log(f"[{slot.serial}] delta_ms={delta_ms:+.3f}")
-            except ic4.IC4Exception as e:
-                self._set_error(f"Failed to get timestamp for {slot.serial}: {e}")
-                return False
+        # カメラの時計が PC と合っているか確かめる（bug-018）
+        if not self._check_camera_clocks():
+            return False
 
         # スケジュール時刻計算
         self._host_target_ns = time.time_ns() + int(self._start_delay_s * 1_000_000_000)
+        self._start_monotonic = time.monotonic() + self._start_delay_s  # 画面の秒数の表示用（feat-026）
 
         # 各カメラにAction Scheduler設定
         for slot in self._slots:
@@ -432,6 +420,49 @@ class RecordingController:
                 return False
 
         return True
+
+    def _check_camera_clocks(self) -> bool:
+        """全カメラの時計が PC と合っているか確かめる。合っていると言えなければ録画を始めない（bug-018）"""
+        problems = []
+        for slot in self._slots:
+            measured = self._measure_clock(slot)
+            if measured is None:
+                problems.append(f"{slot.serial} (could not read the clock)")
+                continue
+            offset_ms, error_ms = measured
+            self._log(f"[{slot.serial}] clock offset_ms={offset_ms:+.3f}, error_ms={error_ms:.3f}")
+            if abs(offset_ms) + error_ms > self.CLOCK_LIMIT_MS:
+                problems.append(f"{slot.serial} (offset {offset_ms:+.3f} ms, error {error_ms:.3f} ms)")
+        if problems:
+            self._set_error(
+                f"Camera clocks could not be confirmed to match the PC within {self.CLOCK_LIMIT_MS} ms: "
+                + ", ".join(problems)
+            )
+            return False
+        return True
+
+    def _measure_clock(self, slot: RecordingSlot) -> Optional[Tuple[float, float]]:
+        """カメラの時計と PC の時計の（ずれ, 誤差の最大）を ms で返す。1 回も読めなければ None（bug-018）"""
+        prop_map = slot.grabber.device_property_map
+        best: Optional[Tuple[int, int]] = None  # 往復が最も短い回の（往復, ずれ）ns
+        for _ in range(self.CLOCK_REPEAT):
+            try:
+                before_ns = time.time_ns()
+                prop_map.set_value(ic4.PropId.TIMESTAMP_LATCH, True)
+                after_ns = time.time_ns()
+                camera_ns = prop_map.get_value_int(ic4.PropId.TIMESTAMP_LATCH_VALUE)
+            except ic4.IC4Exception as e:
+                self._log(f"[{slot.serial}] Warning: failed to read the camera clock: {e}")
+                continue
+            round_trip_ns = after_ns - before_ns
+            if round_trip_ns < 0:
+                self._log(f"[{slot.serial}] Warning: the PC clock went back while reading the camera clock")
+                continue
+            if best is None or round_trip_ns < best[0]:
+                best = (round_trip_ns, camera_ns - (before_ns + after_ns) // 2)
+        if best is None:
+            return None
+        return best[1] / 1_000_000.0, best[0] / 2 / 1_000_000.0
 
     def _configure_action_scheduler(self, slot: RecordingSlot) -> bool:
         """Action SchedulerとTrigger設定"""
@@ -454,7 +485,6 @@ class RecordingController:
             self._log(f"[{slot.serial}] Warning: failed to set TRIGGER_MODE: {e}")
 
         # Action Scheduler設定（これは必須）
-        camera_target_ns = self._host_target_ns + slot.delta_ns
         interval_us = round(1_000_000 / slot.trigger_interval_fps)
 
         try:
@@ -463,7 +493,7 @@ class RecordingController:
             self._log(f"[{slot.serial}] Warning: failed to cancel action scheduler: {e}")
 
         try:
-            prop_map.set_value(ic4.PropId.ACTION_SCHEDULER_TIME, int(camera_target_ns))
+            prop_map.set_value(ic4.PropId.ACTION_SCHEDULER_TIME, int(self._host_target_ns))
         except ic4.IC4Exception as e:
             self._set_error(f"Failed to set ACTION_SCHEDULER_TIME for {slot.serial}: {e}")
             return False
@@ -480,7 +510,7 @@ class RecordingController:
             self._set_error(f"Failed to commit ACTION_SCHEDULER for {slot.serial}: {e}")
             return False
 
-        self._log(f"[{slot.serial}] Scheduled at {camera_target_ns}, interval={interval_us}us")
+        self._log(f"[{slot.serial}] Scheduled at {self._host_target_ns}, interval={interval_us}us")
         return True
 
     # -------------------------------------------------------------------------

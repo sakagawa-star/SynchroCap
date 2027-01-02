@@ -1,0 +1,46 @@
+CHECK B1-before 05520125 offset_ms=+0.0015 error_ms=0.1411 OK
+CHECK B1-before 05520126 offset_ms=-0.0743 error_ms=0.2336 OK
+CHECK B1-before 05520128 offset_ms=-0.0026 error_ms=0.1449 OK
+CHECK B1-before 05520129 offset_ms=-0.0670 error_ms=0.2394 OK
+CHECK B1-before 09620700 offset_ms=-0.0097 error_ms=0.1606 OK
+CHECK B1-before 41520554 offset_ms=-0.0656 error_ms=0.2452 OK
+CHECK B1-before 41520556 offset_ms=-0.0066 error_ms=0.1624 OK
+CHECK B1-before 41520557 offset_ms=+0.0194 error_ms=0.1686 OK
+RESULT B1 PASS {'05520125': 'Slave', '41520557': 'Slave', '41520556': 'Slave', '09620700': 'Slave', '05520128': 'Slave', '05520129': 'Slave', '41520554': 'Slave', '05520126': 'Slave'}
+DRIFT   0.0s Disabled offset_ms=-1797401972827.7378 error_ms=0.1602
+DRIFT   2.0s Disabled offset_ms=-1797401972827.8271 error_ms=0.4038
+DRIFT   4.0s Disabled offset_ms=-1797401972827.8726 error_ms=0.4670
+DRIFT   6.0s Disabled offset_ms=-1797401972827.7485 error_ms=0.2969
+DRIFT   8.1s Disabled offset_ms=-1797401972827.8450 error_ms=0.3943
+DRIFT  10.1s Disabled offset_ms=-1797401972827.7664 error_ms=0.4832
+DRIFT  12.1s Disabled offset_ms=-1797401972827.7476 error_ms=0.4660
+DRIFT  14.1s Disabled offset_ms=-1797401972827.7849 error_ms=0.4984
+DRIFT  16.1s Disabled offset_ms=-1797401972827.8584 error_ms=0.3858
+DRIFT  18.1s Disabled offset_ms=-1797401972827.9053 error_ms=0.4371
+CHECK B2-shifted 05520125 offset_ms=-0.0078 error_ms=0.3797 OK
+CHECK B2-shifted 05520126 offset_ms=-1798822966726.1028 error_ms=0.1677 OFF
+CHECK B2-shifted 05520128 offset_ms=-0.0608 error_ms=0.2238 OK
+CHECK B2-shifted 05520129 offset_ms=-0.1159 error_ms=0.3152 OK
+CHECK B2-shifted 09620700 offset_ms=-0.0610 error_ms=0.2233 OK
+CHECK B2-shifted 41520554 offset_ms=+0.0554 error_ms=0.2155 OK
+CHECK B2-shifted 41520556 offset_ms=+0.0614 error_ms=0.2183 OK
+CHECK B2-shifted 41520557 offset_ms=+0.0059 error_ms=0.1727 OK
+RESULT B2 PASS
+RESULT B3 PASS gap_ms=+0.0586 allowed_ms=0.8913
+RECOVER   0.0s Uncalibrated offset_ms=-0.0029 error_ms=0.1674 OK
+RECOVER   1.0s Uncalibrated offset_ms=+0.0885 error_ms=0.3512 OK
+RECOVER   2.0s Uncalibrated offset_ms=+0.0387 error_ms=0.4467 OK
+RECOVER   3.1s Uncalibrated offset_ms=+0.0979 error_ms=0.4429 OK
+RECOVER   4.1s Uncalibrated offset_ms=+0.1227 error_ms=0.4661 OK
+RECOVER   5.1s Uncalibrated offset_ms=+0.1000 error_ms=0.3731 OK
+RECOVER   6.1s Uncalibrated offset_ms=+0.1169 error_ms=0.3979 OK
+RECOVER   7.1s Slave offset_ms=-0.0101 error_ms=0.4864 OK
+CHECK B4-restored 05520125 offset_ms=+0.0153 error_ms=0.1640 OK
+CHECK B4-restored 05520126 offset_ms=+0.1691 error_ms=0.2639 OK
+CHECK B4-restored 05520128 offset_ms=+0.0147 error_ms=0.1667 OK
+CHECK B4-restored 05520129 offset_ms=-0.0451 error_ms=0.2210 OK
+CHECK B4-restored 09620700 offset_ms=+0.0083 error_ms=0.1812 OK
+CHECK B4-restored 41520554 offset_ms=+0.0474 error_ms=0.2970 OK
+CHECK B4-restored 41520556 offset_ms=-0.0281 error_ms=0.2134 OK
+CHECK B4-restored 41520557 offset_ms=-0.0117 error_ms=0.1663 OK
+RESULT B4 PASS recovered=7.120145056000183 total=7.2 {'05520125': 'Slave', '41520557': 'Slave', '41520556': 'Slave', '09620700': 'Slave', '05520128': 'Slave', '05520129': 'Slave', '41520554': 'Slave', '05520126': 'Slave'}

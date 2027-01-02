@@ -48,21 +48,22 @@ Action Scheduler（Action0）を用いて FrameStart を同時に発火させ、
 
 ### 2.2 PTP Slave 待機
 録画スケジュール設定前に、全カメラが PTP Slave 状態であることを確認する。  
-待機方法・判定方法は `debug.demoapp/s10_rec4cams.py` と同一方式を踏襲する。
+待機方法・判定方法は `dev/tutorials/10_csv_continuity/s10_rec4cams.py` と同一方式を踏襲する。
 
-### 2.3 host–camera 時刻差分算出
-`s10_rec4cams.py` と同一方式で以下を行う。
-- TIMESTAMP_LATCH によりカメラ時刻をラッチ
-- TIMESTAMP_LATCH_VALUE から camera_time_ns を取得
-- host_ref_ns は time.time_ns() の前後平均
-- delta_ns = camera_time_ns - host_ref_ns
+### 2.3 カメラと PC の時計の確認
+カメラの時計が PC と合っていることを、録画のたびに確かめる（bug-018）。PTP の状態が Slave であることだけでは、合っているとみなさない。
+- 1 台ずつ、TIMESTAMP_LATCH の直前・直後の time.time_ns() と、TIMESTAMP_LATCH_VALUE のカメラの時刻を組にする
+- ずれ = カメラの時刻 - 直前と直後の真ん中。誤差の最大 = 直前から直後までの半分
+- 1 台につき 5 回測り、直前から直後までが最も短い回を使う。測っている間に PC の時計が戻って負になった回は使わない
+- 「ずれの大きさ + 誤差」が 1.0 ミリ秒を超えるカメラ、または時計を読めないカメラが 1 台でもあれば、録画を始めずにエラーを出す
+- 測ったずれは、開始時刻の計算に使わない
+- 保証するのは、各カメラと PC の差が 1.0 ミリ秒以内であること。2 台が反対向きにずれていれば、カメラどうしの差（＝録画の開始の差）は最大 2.0 ミリ秒になりうる。これを許容する
 
 ### 2.4 相対秒から ACTION_SCHEDULER_TIME への写像
 GUI 入力は相対秒のみとする。
 
 - host_target_ns = time.time_ns() + start_delay_s * 1e9
-- camera_target_ns = host_target_ns + delta_ns
-- ACTION_SCHEDULER_TIME = camera_target_ns
+- ACTION_SCHEDULER_TIME = host_target_ns（全カメラで同じ値。bug-018）
 - ACTION_SCHEDULER_COMMIT を実行
 
 スケジュールが過去になっても補正は行わない。
@@ -113,6 +114,9 @@ GUI 入力は相対秒のみとする。
 - Start によりスケジュール確定・録画開始
 - UI 上で明示的な停止操作は行わない
 - Duration 経過で自動停止
+
+### 4.3 録画の秒数の表示（feat-026）
+- 録画が始まるまでの残り秒数と、録画が始まってからの秒数を Status 欄に出す。詳細は `docs/issues/feat-026-recording-time-display/requirements.md`
 
 ---
 

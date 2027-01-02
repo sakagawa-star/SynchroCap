@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import os
 from typing import List, Optional
 
@@ -32,6 +33,13 @@ MAX_SLOTS = 8
 GRID_COLUMNS = 4
 
 
+def format_recording_time(elapsed_s: float, duration_s: int) -> str:
+    """Status 欄に出す秒数の文字を返す。elapsed_s は開始予定時刻からの秒数で、開始前は負（feat-026）"""
+    if elapsed_s < 0:
+        return f"Starts in {math.ceil(-elapsed_s)} sec"
+    return f"Recording {min(int(elapsed_s), duration_s)} / {duration_s} sec"
+
+
 class _SlotListener(ic4.QueueSinkListener):
     def sink_connected(self, sink: ic4.QueueSink, image_type: ic4.ImageType, min_buffers_required: int) -> bool:
         sink.alloc_and_queue_buffers(min_buffers_required + 2)
@@ -58,6 +66,9 @@ class MultiViewWidget(QWidget):
         self._ptp_timer = QTimer(self)
         self._ptp_timer.setInterval(1000)
         self._ptp_timer.timeout.connect(self._update_ptp_all)
+        self._rec_time_timer = QTimer(self)
+        self._rec_time_timer.setInterval(100)
+        self._rec_time_timer.timeout.connect(self._update_recording_time)
         self._recording = False
         self._recording_active: bool = False
         self._skip_preview_resume: bool = False
@@ -582,6 +593,7 @@ class MultiViewWidget(QWidget):
         """録画を打ち切り、終わってもプレビューを再開しない（アプリの終了用）"""
         self._skip_preview_resume = True
         self._recording_controller.request_stop()
+        self._rec_time_timer.stop()
         self.rec_status_label.setText("Stopping...")
 
     def _emit_recording_state_changed(self, state: RecordingState, message: str) -> None:
@@ -591,12 +603,22 @@ class MultiViewWidget(QWidget):
 
     def _update_recording_ui(self, state: RecordingState, message: str) -> None:
         """録画UIを更新（メインスレッドで実行）"""
-        self.rec_status_label.setText(message)
+        if state == RecordingState.RECORDING:
+            self._update_recording_time()
+            self._rec_time_timer.start()
+        else:
+            self._rec_time_timer.stop()
+            self.rec_status_label.setText(message)
 
         if state == RecordingState.IDLE:
             self._on_recording_finished()
         elif state == RecordingState.ERROR:
             self._on_recording_finished()
+
+    def _update_recording_time(self) -> None:
+        """Status 欄の秒数を更新する（feat-026）"""
+        elapsed_s = self._recording_controller.get_elapsed_s()
+        self.rec_status_label.setText(format_recording_time(elapsed_s, self.rec_duration_sec.value()))
 
     def _on_recording_finished(self) -> None:
         """録画終了時の処理"""

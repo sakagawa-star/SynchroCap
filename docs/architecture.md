@@ -107,7 +107,7 @@ RecordingController
 
 **録画フロー**:
 1. PTP Slave状態の待機
-2. タイムスタンプオフセット計算
+2. カメラと PC の時計の一致の確認（bug-018）
 3. Action Scheduler設定
 4. ffmpeg起動
 5. DEFER_ACQUISITION_STARTでストリーム準備
@@ -142,12 +142,11 @@ Camera → IC4 Grabber → QueueSink → Recording Thread → ffmpeg stdin → M
 - `ActionSchedulerInterval`: フレーム間隔（マイクロ秒）
 - Action0 → FrameStartトリガー
 
-### オフセット計算
+### 時計の確認と開始時刻
 
 ```
-TIMESTAMP_LATCH → カメラ時刻取得
-delta_ns = camera_time_ns - host_time_ns
-camera_target_ns = host_target_ns + delta_ns
+TIMESTAMP_LATCH → カメラの時刻を 1 台ずつ読み、PC との差が 1.0 ms 以内と確かめる（超えたら録画しない。bug-018）
+ACTION_SCHEDULER_TIME = host_target_ns（全カメラで同じ値）
 ```
 
 ## 外部依存

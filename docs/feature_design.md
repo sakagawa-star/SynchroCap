@@ -2,7 +2,7 @@
 
 対象: `src/synchroCap/`（中核アプリ：PTP同期複数カメラ録画）
 基準文書: `requirements.md`
-参照実装（由来プロトタイプ）: `debug.demoapp/s10_rec4cams.py`
+参照実装（由来プロトタイプ）: `dev/tutorials/10_csv_continuity/s10_rec4cams.py`
 調査記録: `investigation.md`
 
 > **位置づけ**: 本書は中核アプリ（PTP同期録画）の機能設計書。増分機能は `docs/issues/{案件}/design.md` を参照。
@@ -62,19 +62,22 @@ RecordingController
 │   ├── _duration_s: float                 # 録画時間（秒）
 │   ├── _output_dir: Path                  # 出力ディレクトリ
 │   ├── _threads: Dict[str, Thread]        # 録画スレッド
-│   └── _host_target_ns: int               # スケジュール開始時刻（ns）
+│   ├── _host_target_ns: int               # スケジュール開始時刻（ns）
+│   └── _start_monotonic: float            # スケジュール開始時刻（単調時計の秒。画面の秒数の表示用。feat-026）
 │
 ├── 公開メソッド
 │   ├── prepare(slots, start_delay_s, duration_s) -> bool
 │   ├── start() -> bool
 │   ├── is_recording() -> bool
+│   ├── get_elapsed_s() -> float           # 開始予定時刻からの秒数。開始前は負（feat-026）
 │   └── get_state() -> RecordingState
 │
 └── 内部メソッド
     ├── _wait_all_slaves() -> bool
-    ├── _calculate_offsets() -> Dict[str, int]
-    ├── _schedule_action(delta_map) -> int
-    ├── _configure_trigger(grabber)
+    ├── _calculate_and_schedule() -> bool       # 時計の確認と開始時刻の設定（bug-018）
+    ├── _check_camera_clocks() -> bool
+    ├── _measure_clock(slot) -> Optional[Tuple[float, float]]  # (ずれ, 誤差の最大) ms
+    ├── _configure_action_scheduler(slot) -> bool
     ├── _worker(slot) -> int
     └── _cleanup()
 ```
@@ -105,7 +108,7 @@ RecordingSlot
 ```
 class RecordingState(Enum):
     IDLE = "idle"
-    PREPARING = "preparing"      # PTP待機・オフセット計算中
+    PREPARING = "preparing"      # PTP待機・時計の確認中
     SCHEDULED = "scheduled"      # スケジュール確定、開始待ち
     RECORDING = "recording"      # 録画中
     STOPPING = "stopping"        # 停止処理中
@@ -130,7 +133,7 @@ User        MultiViewWidget    RecordingController    Camera(Grabber)    ffmpeg
  │                │                    │──TIMESTAMP_LATCH──>│              │
  │                │                    │<──camera_time_ns───│              │
  │                │                    │                    │              │
- │                │                    │──calculate delta───│              │
+ │                │                    │──時計の一致を確認──│              │
  │                │                    │                    │              │
  │                │                    │──configure_trigger─>│              │
  │                │                    │  (FrameStart=Action0)              │
@@ -203,40 +206,38 @@ RecordingThread    Grabber    ffmpeg    RecordingController
 │ 入力                                                             │
 │   start_delay_s: float (GUI入力、相対秒)                         │
 │   duration_s: float (GUI入力)                                    │
-└─────────────────────────────────────┬────────────────────────────┘
+└──────────────────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│ Step 1: ホスト参照時刻取得                                        │
-│   host_ref_before_ns = time.time_ns()                            │
-│   [TIMESTAMP_LATCH実行]                                          │
-│   host_ref_after_ns = time.time_ns()                             │
-│   host_ref_ns = (host_ref_before_ns + host_ref_after_ns) // 2    │
-└─────────────────────────────────────┬────────────────────────────┘
+│ Step 1: カメラの時計を読む（1 台ずつ 5 回。bug-018）             │
+│   before_ns = time.time_ns()                                     │
+│   [TIMESTAMP_LATCH 実行]                                         │
+│   after_ns = time.time_ns()                                      │
+│   camera_ns = TIMESTAMP_LATCH_VALUE                              │
+│   往復（after_ns - before_ns）が最も短い回を使う                 │
+│   （負の回は PC の時計が戻ったので使わない）                     │
+└──────────────────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│ Step 2: カメラ時刻取得（各カメラ）                                │
-│   camera_time_ns = TIMESTAMP_LATCH_VALUE                         │
-└─────────────────────────────────────┬────────────────────────────┘
+│ Step 2: PC と合っているか確かめる（各カメラ）                    │
+│   ずれ = camera_ns - (before_ns + after_ns) // 2                 │
+│   誤差 = (after_ns - before_ns) / 2                              │
+│   |ずれ| + 誤差 > 1.0 ms、または読めないカメラがあれば           │
+│   録画を始めない                                                 │
+└──────────────────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│ Step 3: オフセット計算（各カメラ）                                │
-│   delta_ns = camera_time_ns - host_ref_ns                        │
-└─────────────────────────────────────┬────────────────────────────┘
-                                      │
-                                      ▼
-┌──────────────────────────────────────────────────────────────────┐
-│ Step 4: スケジュール時刻計算                                      │
+│ Step 3: スケジュール時刻計算（ずれは足さない）                   │
 │   host_target_ns = time.time_ns() + start_delay_s * 1e9          │
-│   camera_target_ns = host_target_ns + delta_ns (各カメラ)        │
-└─────────────────────────────────────┬────────────────────────────┘
+└──────────────────────────────────────────────────────────────────┘
                                       │
                                       ▼
 ┌──────────────────────────────────────────────────────────────────┐
-│ Step 5: Action Scheduler設定（各カメラ）                          │
-│   ACTION_SCHEDULER_TIME = camera_target_ns                       │
+│ Step 4: Action Scheduler設定（各カメラに同じ値）                 │
+│   ACTION_SCHEDULER_TIME = host_target_ns                         │
 │   ACTION_SCHEDULER_COMMIT = True                                 │
 └──────────────────────────────────────────────────────────────────┘
 ```
@@ -278,10 +279,13 @@ captures/
 | 状態 | Start after | Duration | Start | Stop | Status表示 |
 |------|-------------|----------|-------|------|-----------|
 | IDLE | 編集可 | 編集可 | 有効 | 無効 | "Ready" |
-| PREPARING | 無効 | 無効 | 無効 | 無効 | "Waiting for PTP..." |
-| SCHEDULED | 無効 | 無効 | 無効 | 無効 | "Scheduled: HH:MM:SS" |
-| RECORDING | 無効 | 無効 | 無効 | 無効 | "Recording... XX sec" |
-| STOPPING | 無効 | 無効 | 無効 | 無効 | "Stopping..." |
+| PREPARING | 無効 | 無効 | 無効 | 無効 | "Preparing N cameras..."、"Waiting for PTP... (Slave: n/N)" |
+| SCHEDULED | 無効 | 無効 | 無効 | 無効 | "Scheduled to start in N.Ns"（直後に RECORDING になるため見えない） |
+| RECORDING（開始予定時刻の前） | 無効 | 無効 | 無効 | 無効 | "Starts in N sec" |
+| RECORDING（開始予定時刻の後） | 無効 | 無効 | 無効 | 無効 | "Recording N / D sec"（D は Duration） |
+| STOPPING | 無効 | 無効 | 無効 | 無効 | "Finalizing..." |
+
+秒数の表示は feat-026（`docs/issues/feat-026-recording-time-display/design.md`）。ウィンドウを閉じて録画を打ち切るときは、RECORDING の間に "Stopping..." に変わる（feat-025）。
 
 ---
 
@@ -295,12 +299,12 @@ captures/
 | TriggerSource | Action0 | driver_property_map |
 | TriggerMode | On | driver_property_map |
 
-### 7.2 Action Scheduler設定（各カメラ個別）
+### 7.2 Action Scheduler設定（1 台ずつ設定する）
 
 | プロパティ | 値 | 備考 |
 |-----------|-----|------|
 | ACTION_SCHEDULER_CANCEL | True | 既存スケジュールキャンセル |
-| ACTION_SCHEDULER_TIME | camera_target_ns | カメラ時刻基準（単位: ns） |
+| ACTION_SCHEDULER_TIME | host_target_ns | PC の時刻（単位: ns）。全カメラで同じ値（bug-018） |
 | ACTION_SCHEDULER_INTERVAL | round(1_000_000 / fps) | **必須**: 連続フレーム取得間隔（単位: μs） |
 | ACTION_SCHEDULER_COMMIT | True | スケジュール確定 |
 
@@ -352,6 +356,7 @@ ffmpeg \
 |------|------|
 | PTP Slave待機タイムアウト（30秒） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | ffmpeg起動失敗 | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
+| カメラと PC の時計の差が 1.0 ミリ秒以内と確かめられない、または時計を読めない（bug-018） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 
 上の表にない録画開始前の失敗（出力フォルダの作成、カメラのパラメータ取得、スケジュール設定など）も同じ扱いとする。失敗を `ERROR` で画面に通知し、後始末が終わったら、通知せずに IDLE へ戻す。次の Start で録画を始められること（bug-017）。
 
@@ -421,6 +426,7 @@ ffmpeg \
 | `rec_start_button` | 未接続 | `_on_start_recording` 接続 |
 | `rec_stop_button` | 未接続 | 無効化（本フェーズ対象外） |
 | Recording GroupBox | GUI only表示 | 実機能として動作 |
+| `_rec_time_timer` | なし | 録画中だけ 100 ミリ秒ごとに Status 欄の秒数を更新する（feat-026） |
 
 **前提条件（INV-008）: 録画中はチャンネル変更不可**
 
@@ -512,7 +518,8 @@ self.tabs_lock_changed.emit(False)
 |--------|-----|------|
 | PTP_SLAVE_TIMEOUT_S | 30.0 | Slave待機タイムアウト |
 | PTP_POLL_INTERVAL_S | 1.0 | ポーリング間隔 |
-| OFFSET_THRESHOLD_MS | 3.0 | オフセット閾値（将来用） |
+| CLOCK_LIMIT_MS | 1.0 | カメラと PC の時計の差の上限（ミリ秒）。これ以内と確かめられなければ録画を始めない（bug-018） |
+| CLOCK_REPEAT | 5 | 1 台あたりの、時計を測る回数 |
 
 ### 12.3 バッファ設定
 
@@ -538,7 +545,7 @@ self.tabs_lock_changed.emit(False)
 1. **Phase 1**: `RecordingSlot`, `RecordingState` データ構造作成
 2. **Phase 2**: `RecordingController` 基本構造作成
 3. **Phase 3**: PTP Slave待機機能実装
-4. **Phase 4**: オフセット計算・スケジュール設定実装
+4. **Phase 4**: 時計の確認・スケジュール設定実装
 5. **Phase 5**: ffmpeg起動・録画スレッド実装
 6. **Phase 6**: Duration自動停止・クリーンアップ実装
 7. **Phase 7**: `MultiViewWidget` UI統合
@@ -551,8 +558,8 @@ self.tabs_lock_changed.emit(False)
 | 参照実装（s10_rec4cams.py） | 本設計 |
 |----------------------------|--------|
 | `_wait_for_cameras_slave()` | `RecordingController._wait_all_slaves()` |
-| `_check_offsets_and_schedule()` | `RecordingController._calculate_offsets()` + `_schedule_action()` |
-| `configure_camera_for_bayer_gr8()` | `RecordingController._configure_trigger()` |
+| `_check_offsets_and_schedule()` | `RecordingController._calculate_and_schedule()` + `_check_camera_clocks()`（ずれは足さない。bug-018） |
+| `configure_camera_for_bayer_gr8()` | `RecordingController._configure_action_scheduler()` |
 | `allocate_queue_sink()` | `RecordingSlot` 初期化時 |
 | `record_raw_frames()` | `RecordingController._worker()` |
 | `_worker()` | `RecordingController._worker()` |

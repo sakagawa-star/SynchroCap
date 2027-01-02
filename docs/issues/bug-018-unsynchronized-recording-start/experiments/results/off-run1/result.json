@@ -1,0 +1,18 @@
+{
+ "result": "PASS",
+ "problems": [],
+ "errors": [
+  "Failed to start recording:\nCamera clocks could not be confirmed to match the PC within 1.0 ms: 05520126 (offset -1798822966801.729 ms, error 0.164 ms)"
+ ],
+ "recovered_s": 7.044219380004506,
+ "states": {
+  "05520125": "Slave",
+  "05520126": "Slave",
+  "05520128": "Slave",
+  "05520129": "Slave",
+  "41520554": "Slave",
+  "41520556": "Slave",
+  "41520557": "Slave",
+  "09620700": "Slave"
+ }
+}
