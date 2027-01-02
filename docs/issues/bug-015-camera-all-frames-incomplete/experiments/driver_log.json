@@ -1,0 +1,5 @@
+{
+  "log_level": 0,
+  "log_level_DeviceCommunicationTracing": 0,
+  "log_level_StreamPacketTracing": 0
+}

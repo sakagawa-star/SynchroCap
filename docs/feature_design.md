@@ -74,10 +74,16 @@ RecordingController
 │
 └── 内部メソッド
     ├── _wait_all_slaves() -> bool
+    ├── _read_camera_parameters() -> bool       # 画像の大きさなどをカメラから読む
+    ├── _setup_recording() -> bool              # ffmpeg の起動と録画用ストリームの準備
+    ├── _check_frame_delivery() -> bool         # 試し撮りと撮影の始め直し（bug-015）
+    ├── _take_test_frames(slots) -> Optional[Dict[str, int]]  # カメラごとの枚数
     ├── _calculate_and_schedule() -> bool       # 時計の確認と開始時刻の設定（bug-018）
     ├── _check_camera_clocks() -> bool
     ├── _measure_clock(slot) -> Optional[Tuple[float, float]]  # (ずれ, 誤差の最大) ms
-    ├── _configure_action_scheduler(slot) -> bool
+    ├── _configure_trigger(slot) -> None
+    ├── _schedule_action(slot, target_ns) -> bool
+    ├── _discard_test_frame(slot, buf) -> bool  # 遅れて届いた試し撮りを捨てる（bug-015）
     ├── _worker(slot) -> int
     └── _cleanup()
 ```
@@ -98,7 +104,8 @@ RecordingSlot
 ├── frame_count: int
 ├── width: int                              # カメラから動的取得
 ├── height: int                             # カメラから動的取得
-└── fps: float                              # カメラから動的取得
+├── fps: float                              # カメラから動的取得
+└── frame_number_base: int                  # 試し撮りの最後のフレーム番号（bug-015）
 ```
 
 **注**: 録画用sinkはプレビュー用sinkとは別に新規作成する（INV-002）。
@@ -108,7 +115,7 @@ RecordingSlot
 ```
 class RecordingState(Enum):
     IDLE = "idle"
-    PREPARING = "preparing"      # PTP待機・時計の確認中
+    PREPARING = "preparing"      # PTP待機・試し撮り・時計の確認中
     SCHEDULED = "scheduled"      # スケジュール確定、開始待ち
     RECORDING = "recording"      # 録画中
     STOPPING = "stopping"        # 停止処理中
@@ -130,13 +137,20 @@ User        MultiViewWidget    RecordingController    Camera(Grabber)    ffmpeg
  │                │                    │──wait_all_slaves()─>│              │
  │                │                    │<──Slave確認────────│              │
  │                │                    │                    │              │
+ │                │                    │──Popen(ffmpeg)────────────────────>│
+ │                │                    │──stream_setup(DEFER)>│              │
+ │                │                    │                    │              │
+ │                │                    │──試し撮り（bug-015）│              │
+ │                │                    │  configure_trigger (FrameStart=Action0)
+ │                │                    │  1.0 秒後を予約 → acquisition_start()
+ │                │                    │<──3 枚ずつ受け取る─│              │
+ │                │                    │  予約を取り消し、残りを捨てる      │
+ │                │                    │  （届かないカメラは撮影を始め直す）│
+ │                │                    │                    │              │
  │                │                    │──TIMESTAMP_LATCH──>│              │
  │                │                    │<──camera_time_ns───│              │
  │                │                    │                    │              │
  │                │                    │──時計の一致を確認──│              │
- │                │                    │                    │              │
- │                │                    │──configure_trigger─>│              │
- │                │                    │  (FrameStart=Action0)              │
  │                │                    │                    │              │
  │                │                    │──ACTION_SCHEDULER_TIME────────────>│
  │                │                    │──ACTION_SCHEDULER_COMMIT──────────>│
@@ -145,12 +159,7 @@ User        MultiViewWidget    RecordingController    Camera(Grabber)    ffmpeg
  │                │                    │                    │              │
  │                │──start()──────────>│                    │              │
  │                │                    │                    │              │
- │                │                    │──Popen(ffmpeg)────────────────────>│
- │                │                    │                    │              │
- │                │                    │──stream_setup(DEFER)>│              │
- │                │                    │                    │              │
  │                │                    │──Thread.start()────│              │
- │                │                    │   └─acquisition_start()            │
  │                │                    │                    │              │
  │                │                    │      [Action0発火時刻到達]          │
  │                │                    │                    │──FrameStart──>│
@@ -304,7 +313,7 @@ captures/
 | プロパティ | 値 | 備考 |
 |-----------|-----|------|
 | ACTION_SCHEDULER_CANCEL | True | 既存スケジュールキャンセル |
-| ACTION_SCHEDULER_TIME | host_target_ns | PC の時刻（単位: ns）。全カメラで同じ値（bug-018） |
+| ACTION_SCHEDULER_TIME | host_target_ns | PC の時刻（単位: ns）。全カメラで同じ値（bug-018）。試し撮りのときだけ、カメラごとに「その時の PC の時刻 + 1.0 秒」（bug-015） |
 | ACTION_SCHEDULER_INTERVAL | round(1_000_000 / fps) | **必須**: 連続フレーム取得間隔（単位: μs） |
 | ACTION_SCHEDULER_COMMIT | True | スケジュール確定 |
 
@@ -356,6 +365,7 @@ ffmpeg \
 |------|------|
 | PTP Slave待機タイムアウト（30秒） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | ffmpeg起動失敗 | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
+| 試し撮りで 3 回とも 3 枚届かないカメラがある、または試し撮りの開始・停止に失敗した（bug-015） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | カメラと PC の時計の差が 1.0 ミリ秒以内と確かめられない、または時計を読めない（bug-018） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 
 上の表にない録画開始前の失敗（出力フォルダの作成、カメラのパラメータ取得、スケジュール設定など）も同じ扱いとする。失敗を `ERROR` で画面に通知し、後始末が終わったら、通知せずに IDLE へ戻す。次の Start で録画を始められること（bug-017）。
@@ -398,10 +408,11 @@ ffmpeg \
 │   └── CaptureThread-05520129                                │
 │                                                             │
 │   各スレッドの責務:                                          │
-│     1. acquisition_start()                                  │
-│     2. QueueSink.pop_output_buffer() ループ                 │
-│     3. ffmpeg stdin書き込み                                 │
-│     4. Duration経過で停止処理                               │
+│     1. QueueSink.pop_output_buffer() ループ                 │
+│        （試し撮りの残りは、撮影時刻で見分けて捨てる）       │
+│     2. ffmpeg stdin書き込み                                 │
+│     3. Duration経過で停止処理                               │
+│   （撮影の開始は prepare() の中。bug-015）                  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -410,6 +421,7 @@ ffmpeg \
 | ポイント | 同期方法 |
 |---------|---------|
 | 全カメラPTP Slave確認 | ポーリング + タイムアウト |
+| 試し撮り（bug-015） | 順次に予約と撮影の開始をし、全カメラの 3 枚を待つ（メインスレッド） |
 | Action Scheduler設定 | 順次実行（メインスレッド） |
 | 録画スレッド開始 | 順次Thread.start() |
 | 録画スレッド終了待機 | Thread.join() |
@@ -460,7 +472,7 @@ grabber.stream_setup(
 )
 recording_sink.alloc_and_queue_buffers(500)
 
-# Action Scheduler設定後、録画スレッド内で acquisition_start()
+# 試し撮りの予約の後、prepare() の中で acquisition_start()（bug-015）
 ```
 
 **次回改修で検討**: 録画中もプレビュー継続（Display併用）
@@ -527,6 +539,18 @@ self.tabs_lock_changed.emit(False)
 |--------|-----|------|
 | QUEUE_BUFFER_COUNT | 500 | QueueSinkバッファ数 |
 | FFMPEG_FLUSH_INTERVAL | 30 | フレーム単位 |
+
+### 12.4 試し撮りの設定（bug-015）
+
+| 定数名 | 値 | 備考 |
+|--------|-----|------|
+| TEST_FRAMES | 3 | 1 台あたりの枚数 |
+| TEST_ATTEMPTS | 3 | 1 台あたりの、撮影を始める回数の上限 |
+| TEST_LEAD_S | 1.0 | 予約する時刻までの秒数。命令の返事の遅れ（約 0.75 秒）より長くする |
+| TEST_MARGIN_S | 0.5 | 最後の 1 枚が届くのを待つ余裕（秒） |
+| TEST_QUIET_S | 0.3 | 取り消しの後、この秒数届かなければ止まったと見なす |
+| TEST_STOP_TIMEOUT_S | 5.0 | 試し撮りが止まるのを待つ上限（秒） |
+| TEST_GUARD_NS | 500,000,000 | 開始時刻よりこれ以上前に撮ったフレームは、試し撮りの残りとして録画スレッドが捨てる（ns） |
 
 ---
 

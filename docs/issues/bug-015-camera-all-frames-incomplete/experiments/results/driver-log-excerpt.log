@@ -1,0 +1,39 @@
+[13:10:25.219674][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19638 recv: block=     1,id= 230,fmt=3
+[13:10:25.219694][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19580 recv: block=     1,id= 230,fmt=3
+[13:10:25.219703][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19583 recv: block=     1,id= 230,fmt=3
+[13:10:25.219767][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19653 recv: block=     1,id= 231,fmt=3
+[13:10:25.219772][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19737 recv: block=     1,id= 231,fmt=3
+[13:10:25.219793][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19673 recv: block=     1,id= 231,fmt=3
+[13:10:25.219796][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19671 recv: block=     1,id= 230,fmt=3
+[13:10:25.219798][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19811 recv: block=     1,id= 230,fmt=3
+[13:10:25.219830][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19715 recv: block=     1,id= 232,fmt=3
+[13:10:25.219833][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19798 recv: block=     1,id= 233,fmt=4
+[13:10:25.219836][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19721 recv: block=     1,id= 233,fmt=4
+[13:10:25.219838][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19718 recv: block=     1,id= 233,fmt=4
+[13:10:25.219842][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19862 recv: block=     1,id= 231,fmt=3
+[13:10:25.219846][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19721 recv: block=     1,id= 231,fmt=3
+[13:10:25.219881][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19765 recv: block=     1,id= 230,fmt=3
+[13:10:25.219899][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19919 recv: block=     1,id= 232,fmt=3
+[13:10:25.219899][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19774 recv: block=     1,id= 232,fmt=3
+[13:10:25.219903][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19922 recv: block=     1,id= 233,fmt=4
+[13:10:25.219909][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19784 recv: block=     1,id= 233,fmt=4
+[13:10:25.219909][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19814 recv: block=     1,id= 230,fmt=3
+[13:10:25.219966][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19872 recv: block=     1,id= 231,fmt=3
+[13:10:25.219977][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19883 recv: block=     1,id= 232,fmt=3
+[13:10:25.219983][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19888 recv: block=     1,id= 233,fmt=4
+[13:10:25.220118][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          19999 recv: block=     1,id= 231,fmt=3
+[13:10:25.220145][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          20029 recv: block=     1,id= 232,fmt=3
+[13:10:25.220149][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          20032 recv: block=     1,id= 233,fmt=4
+[13:10:25.220841][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:850 ] now=          20805 [       1] @t+=    20805. Queue resend (req-id=    5) for range [ 232, 232] queuing resend-packet, sent-count#=0.
+[13:10:25.220853][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:850 ] now=          20733 [       1] @t+=    20733. Queue resend (req-id=    3) for range [ 232, 232] queuing resend-packet, sent-count#=0.
+[13:10:25.220957][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          20922 recv: block=     1,id= 232,fmt=3,PACKET_RESEND
+[13:10:25.220988][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          20868 recv: block=     1,id= 232,fmt=3,PACKET_RESEND
+[13:10:25.221080][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          21100 recv: block=     1,id= 230,fmt=3,PACKET_RESEND
+[13:10:25.222817][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1026] now=          22831 recv: block=     1,id= 231,fmt=3
+[13:10:25.222827][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1019] now=          22841 recv: block=     1,id= 232,fmt=1,status=8eff
+[13:10:25.222830][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:275 ] now=          22841 [       1] @t+=    22841. pckt=232,  Received status=0x8eff packet.
+[13:10:25.223253][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:820 ] now=          23266 [       1] @t+=    23266. Resend-request for range [ 140, 140] completed.
+[13:10:25.233342][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:850 ] now=          33333 [       1] @t+=    33333. Queue resend (req-id=   11) for range [ 232, 233] queuing resend-packet, sent-count#=0.
+[13:10:25.233779][ic4-gevcti      GVSP] [  trace] [        gvsp_recv_resend.cpp:1019] now=          33792 recv: block=     1,id= 232,fmt=1,status=800c
+[13:10:25.233805][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:225 ] now=          33792 [       1] @t+=    33792. pckt=232, Received 'GEV_STATUS_PACKET_UNAVAILABLE'. Resend for range [ 232, 233] killed.
+[13:10:25.233816][ic4-gevcti      GVSP] [   info] [        gvsp_recv_resend.cpp:388 ] now=          33792 [       1] @t+=    33792. Delivering __INCOMPLETE__ frame, packets-received=232/234, resend-packets-sent=11, already_present_packets_received=0. 

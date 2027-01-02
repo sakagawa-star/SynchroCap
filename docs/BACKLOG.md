@@ -10,7 +10,7 @@
 | [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open | 撮影ガイドは参考資料として整備済み（`issues/feat-021-charuco-capture-guide/capture_guide.md`）。アプリへの取り込み方は未定 |
 | [bug-010](issues/bug-010-atlantic-phc-time-jump/) | Bug | PTP グランドマスター NIC（AQC107 / atlantic）の PHC が約 4.29 秒飛んで戻る | On Hold | 対策方針: atlantic ドライバに負の mac_adj を 0 に切り詰めるパッチを当て、DKMS で入れ替える。実機確認のフェーズ2が不合格（カメラ一覧の記録誤り）。bug-011 を先に対応し、その後イテレーション3で測り直す |
 | [bug-013](issues/bug-013-clock-slew-frame-interval/) | Bug | PC の時計が急に直されると、カメラの撮影の間隔がずれる | Open | 記録だけ（2026-12-31、ユーザーの指示。調査・対策は未着手）。1 時間の録画で 2 回、最大約 0.13 ms。フレームの欠けはない。chrony の補正が元と見るが未確認 |
-| [bug-015](issues/bug-015-camera-all-frames-incomplete/) | Bug | カメラ 05520128 の全フレームが「一部が届かない」として捨てられ、映像が 1 枚も残らないことがある | Open | 2027-01-01 起票。測定用のスクリプトで 2 回発生（2026-12-25、2027-01-01）。2027-01-02、アプリの録画の処理を使った実験でも、同じカメラで 0 枚が 1 回（11 回の録画中）。原因は未特定 |
+| [bug-015](issues/bug-015-camera-all-frames-incomplete/) | Bug | カメラ 05520128 の全フレームが「一部が届かない」として捨てられ、映像が 1 枚も残らないことがある | In Progress | 2027-01-01 起票。2027-01-02 に再現し、原因を特定: 撮影の開始でカメラが異常な状態になり、全フレームの最後のパケットを送らない（290 回中 8 回）。撮影を始め直すと直る。録画の前に試し撮りして避ける修正計画の Codex レビュー収束。実装の前に、販売元アルゴを通して製造元へ問い合わせる（送信待ち） |
 
 ## Closed
 

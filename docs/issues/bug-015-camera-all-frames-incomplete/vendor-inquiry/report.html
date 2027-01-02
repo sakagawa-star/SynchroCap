@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>DFK 33GR0234 で全フレームが不完全になる現象</title><style>
+@page{size:A4;margin:15mm 17mm 13mm}
+body{font:10pt/1.5 "Noto Sans CJK JP",sans-serif;color:#111;margin:0}
+h1{font-size:16pt;line-height:1.4;margin:0 0 2mm}h2{font-size:12pt;margin:4.5mm 0 1.5mm;border-bottom:1px solid #999;break-after:avoid}
+p{margin:0 0 2.5mm}ul,ol{margin:0 0 2.5mm;padding-left:6mm}table{border-collapse:collapse;width:99.7%;margin:1mm 0 2.5mm;font-size:9pt}
+th,td{border:1px solid #aaa;padding:0.8mm 2mm;text-align:left;vertical-align:top}th{background:#eee}tr{break-inside:avoid}
+pre{font:7.6pt/1.5 "Noto Sans Mono CJK JP",monospace;background:#f5f5f5;padding:2mm;white-space:pre-wrap;break-inside:avoid}.s{color:#444;font-size:9.5pt}
+</style></head><body>
+<h1>DFK 33GR0234 で全フレームが不完全になる現象</h1>
+<p class="s">対象: DFK 33GR0234、シリアル番号 05520128 ／ 測定日: 2027年1月2日</p>
+
+<h2>1. 現象</h2>
+<p>カメラ 8 台を同時に使っています。まれに、05520128 だけ、撮影の開始から停止まで 1 枚も画像を取得できません。全フレームが「不完全」として、ドライバに捨てられます。ほかの 7 台は、同じ回でも正常です。</p>
+<table><tr><th>カメラ</th><th>撮影を開始した回数</th><th>1 枚も取得できなかった回数</th></tr>
+<tr><td>05520128</td><td>290</td><td>8（2.8%）</td></tr>
+<tr><td>ほかの 7 台の合計</td><td>2,030（290 × 7）</td><td>0</td></tr></table>
+
+<h2>2. 通信ログで分かったこと</h2>
+<p>発生した 8 回のうち 4 回で、ドライバのパケット単位のログを取りました。4 回とも同じ内容でした。1 フレームは 234 パケット（0 番が先頭、1〜232 番が画像、233 番が末尾）です。</p>
+<ol><li>カメラは、231 番までのパケットを送ります。</li>
+<li>232 番（最後の画像パケット）の代わりに、<b>状態コード 0x8eff</b> のパケットを送ります。</li>
+<li>233 番（末尾）は送りません。</li>
+<li>232〜233 番の再送を要求すると、<b>0x800c（GEV_STATUS_PACKET_UNAVAILABLE）</b>を返します。</li>
+<li>停止するまで、全フレームで同じことが続きます。</li></ol>
+<p>発生した回の最初のフレームのログ（抜粋。全体は添付の driver-log-excerpt.txt）:</p>
+<pre>recv: block=     1,id= 231,fmt=3
+recv: block=     1,id= 232,fmt=1,status=8eff
+pckt=232,  Received status=0x8eff packet.
+Queue resend (req-id=   11) for range [ 232, 233] queuing resend-packet, sent-count#=0.
+recv: block=     1,id= 232,fmt=1,status=800c
+pckt=232, Received 'GEV_STATUS_PACKET_UNAVAILABLE'. Resend for range [ 232, 233] killed.
+Delivering __INCOMPLETE__ frame, packets-received=232/234, resend-packets-sent=11</pre>
+<p>0x8eff は、届いたパケットに入っていた値です。このため、通信の途中でパケットが失われたのではなく、カメラが画像の最後を送れない状態になっていると考えています。</p>
+
+<h2>3. 正常に戻る操作</h2>
+<table><tr><th>発生中に行った操作（05520128 だけ）</th><th>正常に戻った回数</th></tr>
+<tr><td>撮影を続けたまま、Action Scheduler の予約だけを取り消して、やり直す</td><td>4 回中 0 回</td></tr>
+<tr><td>撮影を停止して、開始し直す（IC4 の acquisition_stop → acquisition_start）</td><td>8 回中 8 回</td></tr></table>
+<p>正常に始まった撮影が、途中でこの状態になったことはありません。</p>
+
+<h2>4. 環境と設定</h2>
+<table>
+<tr><th style="width:30%">カメラ</th><td>DFK 33GR0234 × 7（05520125、05520126、05520128、05520129、41520554、41520556、41520557）、DBK 33GR0234 × 1（09620700）</td></tr>
+<tr><th>カメラの版（DeviceVersion）</th><td>8 台とも Rev 3186, FPGA GigE3LM-EFX:6</td></tr>
+<tr><th>カメラの温度</th><td>05520128 は 48.75 ℃、ほかの 7 台は 46.5〜52.25 ℃（DeviceTemperature。発生時ではなく、測定の後に読んだ値）</td></tr>
+<tr><th>撮影の設定</th><td>1920 × 1080、BayerGR8、露光 10 ms、AcquisitionFrameRate 50、TriggerOverlap Off、パケットサイズ 9000</td></tr>
+<tr><th>トリガー</th><td>TriggerSelector = FrameStart、TriggerSource = Action0、Action Scheduler で 30 fps。8 台とも PTP で同期（PtpStatus = Slave）</td></tr>
+<tr><th>ドライバ</th><td>ic4-gentl-driver-gigevision 1.5.2.1108</td></tr>
+<tr><th>SDK</th><td>IC Imaging Control 4（Python、imagingcontrol4 1.4.0.3240）</td></tr>
+<tr><th>PC</th><td>Ubuntu 24.04.4 LTS、カーネル 7.0.0-44-generic、Intel Core Ultra 9 275HX</td></tr>
+<tr><th>ネットワーク</th><td>カメラ（各 1 Gb/s）→ スイッチ NETGEAR M4250-8G2XF-PoE+ → PC（10 Gb/s、Marvell/Aquantia AQC107）。スイッチの MTU は 9412</td></tr></table>
+
+<h2>5. 再現手順</h2>
+<ol><li>カメラ 8 台を開き、上の表のとおりトリガーを設定する。</li>
+<li>8 台で stream_setup を呼ぶ（DEFER_ACQUISITION_START を指定）。</li>
+<li>8 台の Action Scheduler に、同じ開始時刻（0.3 秒後）と 30 fps の間隔を設定する。</li>
+<li>8 台で acquisition_start を呼び、0.3〜1 秒間、画像を受け取る。</li>
+<li>8 台で acquisition_stop と stream_stop を呼ぶ。</li>
+<li>2〜5 を繰り返す。290 回で 8 回発生した。</li></ol>
+<p>この手順を自動で行う Python のプログラムがあります。必要であればお送りします。</p>
+
+<h2>6. 補足と、まだ確認していないこと</h2>
+<ul><li><b>通信の取りこぼし:</b> 8 台とも、正常な回でもパケットの再送要求が出ています。正常な回では再送で補われ、不完全なフレームは出ていません。</li>
+<li><b>過去の発生:</b> 2026年12月25日と2027年1月1日にも、別のプログラムで、05520128 だけ全フレームが取得できないことがありました。12月25日は Action Scheduler を使わない 30 fps の連続撮影でした。この 2 回はパケット単位のログがなく、同じ現象かは確定していません。</li>
+<li><b>まだ確認していないこと:</b> ケーブルやスイッチのポートの入れ替え、05520128 だけでの撮影、別の PC での撮影、ドライバ 1.6.0.1250 での撮影。</li></ul>
+
+<h2>7. 確認をお願いしたいこと</h2>
+<ol><li>Rev 3186 は最新のファームウェアか。新しい版がある場合は、変更内容、入手方法、Linux での更新手順。</li>
+<li>同じ現象は、既知の不具合として報告されているか。</li>
+<li>状態コード 0x8eff の意味と、カメラがこれを送る条件。</li>
+<li>05520128 の故障の可能性。点検や修理の要否と、判断に必要な確認。</li>
+<li>修正されるまでの間、撮影を停止して開始し直す方法で回避して問題ないか。</li></ol>
+</body></html>

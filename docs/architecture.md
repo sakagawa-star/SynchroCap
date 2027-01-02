@@ -107,11 +107,12 @@ RecordingController
 
 **録画フロー**:
 1. PTP Slave状態の待機
-2. カメラと PC の時計の一致の確認（bug-018）
-3. Action Scheduler設定
-4. ffmpeg起動
-5. DEFER_ACQUISITION_STARTでストリーム準備
-6. 録画スレッドでフレーム取得→ffmpegへパイプ
+2. ffmpeg起動
+3. DEFER_ACQUISITION_STARTでストリーム準備
+4. 撮影を始めて試し撮り。届かないカメラは撮影を始め直す（bug-015）
+5. カメラと PC の時計の一致の確認（bug-018）
+6. Action Scheduler設定
+7. 録画スレッドでフレーム取得→ffmpegへパイプ
 
 ## データフロー
 
