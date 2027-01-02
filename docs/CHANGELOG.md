@@ -97,6 +97,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-027](issues/feat-027-recording-result-check/) 録画に問題があれば、録画の後にカメラの番号と理由をダイアログで知らせる。CSV の N 行目が必ず映像の N 枚目になるようにする
+  - 調べること: 撮影の開始、ffmpeg の異常終了、映像と CSV の書き込み、フレームの欠けと不足（0.1 秒分を超えるとき）、MP4 の枚数。以前は失敗しても `Recording complete` と出ていた
+  - `recording_controller.py`: 映像を書き出せた後に CSV に記録する。CSV が途中で失敗したら CSV だけをやめ、映像は続ける。CSV を作れなければ録画を始めない（feat-001 の要求を変更）
+  - `tests/test_recording_result.py` を追加（35 件）。カメラの確認 12 回（1 台分の ffmpeg をわざと止めた 1 回を含む）と、ユーザーの画面での確認に合格
+  - 知らせるのは録画が終わった後だけ。ffmpeg が固まって終わらない場合は対象外
 - [feat-026](issues/feat-026-recording-time-display/) 録画が始まるまでの秒数（`Starts in 5 sec`）と、録画中の秒数（`Recording 3 / 10 sec`）を Tab3 の Status 欄に表示する
   - `recording_controller.py` に `get_elapsed_s()` を追加し、`ui_multi_view.py` で表示を更新する
   - `tests/test_recording_time_display.py` を追加（17 件）。カメラ 8 台の確認 6 回と、ユーザーの画面での確認に合格

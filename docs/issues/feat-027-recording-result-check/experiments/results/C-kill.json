@@ -1,0 +1,58 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [
+   "05520126: failed to write video: [Errno 32] Broken pipe; ffmpeg exited with code -9; only 89 of 300 frames were recorded; the MP4 file could not be read"
+  ],
+  "dialogs": [
+   [
+    "Recording Problems",
+    "The recording finished, but there were problems.\n\n05520126: failed to write video: [Errno 32] Broken pipe; ffmpeg exited with code -9; only 89 of 300 frames were recorded; the MP4 file could not be read\n\nFolder: captures/20270102-190554"
+   ]
+  ],
+  "check_mp4_s": 0.02,
+  "cameras": {
+   "05520125": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "05520126": {
+    "rows": 89,
+    "frames": 89,
+    "video": null
+   },
+   "05520128": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "05520129": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520554": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520556": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520557": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "09620700": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   }
+  }
+ }
+]

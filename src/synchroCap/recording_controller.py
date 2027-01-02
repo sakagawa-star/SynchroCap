@@ -8,6 +8,7 @@ PTP同期された複数カメラの同時録画を管理する。
 from __future__ import annotations
 
 import csv
+import math
 import os
 import struct
 import subprocess
@@ -77,6 +78,10 @@ class RecordingSlot:
     raw_file: Optional[BinaryIO] = None
     raw_file_start_frame: int = 0
     raw_files_created: List[str] = field(default_factory=list)
+    # 録画の結果の確認（feat-027）
+    problems: List[str] = field(default_factory=list)
+    last_frame_number: int = 0  # 最後に受け取ったフレームの番号
+    missing_count: int = 0      # 番号の抜けの合計
 
 
 class _RecordingQueueSinkListener(ic4.QueueSinkListener):
@@ -160,12 +165,13 @@ class RecordingController:
     PTP_SLAVE_TIMEOUT_S = 30.0
     PTP_POLL_INTERVAL_S = 1.0
     QUEUE_BUFFER_COUNT = 500
-    FFMPEG_FLUSH_INTERVAL = 30
-    RAW_FLUSH_INTERVAL = 30
     CSV_FLUSH_INTERVAL = 10
     FFMPEG_WAIT_TIMEOUT_S = 10
     CLOCK_LIMIT_MS = 1.0  # カメラと PC の時計の差の上限（bug-018）
     CLOCK_REPEAT = 5      # 1 台あたりの、時計を測る回数
+    SHORTAGE_TOLERANCE_S = 0.1
+    STOP_MARGIN_S = 1.0
+    CHECK_TIMEOUT_S = 5.0
 
     def __init__(self, on_state_changed: Optional[Callable[[RecordingState, str], None]] = None):
         """
@@ -185,6 +191,8 @@ class RecordingController:
         self._output_format: OutputFormat = OutputFormat.MP4
         self._frames_per_file: int = DEFAULT_FRAMES_PER_FILE
         self._stop_event = threading.Event()
+        self._problems: List[str] = []
+        self._stop_elapsed_s: Optional[float] = None
 
     # -------------------------------------------------------------------------
     # 公開メソッド
@@ -205,6 +213,14 @@ class RecordingController:
     def get_elapsed_s(self) -> float:
         """開始予定時刻からの経過秒数を返す。開始前は負（feat-026）。録画中（RECORDING）にだけ意味がある"""
         return time.monotonic() - self._start_monotonic
+
+    def get_problems(self) -> List[str]:
+        """直前の録画の問題。1 台 1 行。なければ空のリスト（feat-027）"""
+        return list(self._problems)
+
+    def get_output_dir(self) -> Optional[Path]:
+        """録画の保存先を返す（feat-027）"""
+        return self._output_dir
 
     def prepare(
         self,
@@ -231,6 +247,8 @@ class RecordingController:
             self._set_error("Recording is already in progress")
             return False
         self._stop_event.clear()
+        self._problems = []
+        self._stop_elapsed_s = None
 
         self._start_delay_s = start_delay_s
         self._duration_s = duration_s
@@ -338,6 +356,8 @@ class RecordingController:
     def request_stop(self) -> None:
         """録画の打ち切りを要求する。すぐに戻り、終わりは状態 IDLE の通知で分かる（feat-025）"""
         self._log("Stop requested")
+        if self._stop_elapsed_s is None:
+            self._stop_elapsed_s = self.get_elapsed_s()
         self._stop_event.set()
 
     # -------------------------------------------------------------------------
@@ -526,11 +546,11 @@ class RecordingController:
                 slot.csv_file = open(slot.csv_path, "w", newline="", encoding="utf-8")
                 slot.csv_writer = csv.writer(slot.csv_file)
                 slot.csv_writer.writerow(["frame_number", "device_timestamp_ns"])
+                slot.csv_file.flush()
                 slot.csv_buffer = []
             except Exception as e:
-                self._log(f"[{slot.serial}] Warning: failed to open CSV: {e}")
-                slot.csv_file = None
-                slot.csv_writer = None
+                self._set_error(f"Failed to create CSV for {slot.serial}: {e}")
+                return False
 
             if self._output_format == OutputFormat.MP4:
                 # MP4: 出力パス設定 + ffmpeg起動
@@ -626,12 +646,60 @@ class RecordingController:
     # Phase 6: 録画スレッドと停止処理
     # -------------------------------------------------------------------------
 
+    def _add_problem(self, slot: RecordingSlot, problem: str) -> None:
+        """録画の問題を記録する（feat-027）"""
+        slot.problems.append(problem)
+        self._log(f"[{slot.serial}] Warning: {problem}")
+
+    def _record_csv(self, slot: RecordingSlot, buf: ic4.ImageBuffer) -> None:
+        """書き込みの済んだフレームを CSV に記録し、番号の抜けを数える（feat-027）
+
+        失敗したら、そのカメラの CSV への記録をやめる。続けると、後の行が映像とずれるため。
+        """
+        if slot.csv_writer is None:
+            return
+        try:
+            md = buf.meta_data
+            number = md.device_frame_number
+            slot.csv_buffer.append([f"{number:05}", md.device_timestamp_ns])
+            if number > slot.last_frame_number + 1:
+                slot.missing_count += number - slot.last_frame_number - 1
+            slot.last_frame_number = number
+            if len(slot.csv_buffer) >= self.CSV_FLUSH_INTERVAL:
+                slot.csv_writer.writerows(slot.csv_buffer)
+                slot.csv_buffer.clear()
+                slot.csv_file.flush()
+        except Exception as e:
+            self._add_problem(slot, f"failed to write CSV: {e}")
+            slot.csv_writer = None
+            slot.csv_buffer.clear()
+
     def _worker(self, slot: RecordingSlot) -> None:
         """録画ワーカースレッド（フォーマットに応じて分岐）"""
-        if self._output_format == OutputFormat.RAW:
-            self._worker_raw(slot)
-        else:
-            self._worker_mp4(slot)
+        try:
+            if self._output_format == OutputFormat.RAW:
+                self._worker_raw(slot)
+            else:
+                self._worker_mp4(slot)
+        except Exception as e:
+            self._add_problem(slot, f"recording stopped by an error: {e}")
+        finally:
+            self._stop_camera(slot)
+
+    def _stop_camera(self, slot: RecordingSlot) -> None:
+        """撮影とストリームを止める"""
+        serial = slot.serial
+        grabber = slot.grabber
+
+        try:
+            grabber.acquisition_stop()
+        except ic4.IC4Exception as e:
+            self._log(f"[{serial}] Warning: acquisition_stop failed: {e}")
+
+        try:
+            grabber.stream_stop()
+        except ic4.IC4Exception as e:
+            self._log(f"[{serial}] Warning: stream_stop failed: {e}")
 
     def _worker_mp4(self, slot: RecordingSlot) -> None:
         """MP4録画ワーカースレッド"""
@@ -645,7 +713,7 @@ class RecordingController:
         try:
             grabber.acquisition_start()
         except ic4.IC4Exception as e:
-            self._log(f"[{serial}] Failed to start acquisition: {e}")
+            self._add_problem(slot, f"failed to start acquisition: {e}")
             return
 
         end_time = time.monotonic() + self._start_delay_s + self._duration_s
@@ -655,7 +723,7 @@ class RecordingController:
         while time.monotonic() < end_time and not self._stop_event.is_set():
             # ffmpeg異常終了チェック
             if ffmpeg_proc.poll() is not None:
-                self._log(f"[{serial}] ffmpeg terminated unexpectedly")
+                self._add_problem(slot, "ffmpeg stopped during recording")
                 break
 
             buf = sink.try_pop_output_buffer()
@@ -663,50 +731,22 @@ class RecordingController:
                 time.sleep(0.001)
                 continue
 
-            # CSV記録
-            if slot.csv_writer is not None:
-                try:
-                    md = buf.meta_data
-                    frame_no = f"{md.device_frame_number:05}"
-                    timestamp = md.device_timestamp_ns
-                    slot.csv_buffer.append([frame_no, timestamp])
-
-                    if len(slot.csv_buffer) >= self.CSV_FLUSH_INTERVAL:
-                        slot.csv_writer.writerows(slot.csv_buffer)
-                        slot.csv_buffer.clear()
-                        slot.csv_file.flush()
-                except Exception as e:
-                    self._log(f"[{serial}] Warning: CSV write error: {e}")
-
             try:
-                arr = buf.numpy_wrap()
-                output_stream.write(arr.tobytes())
+                output_stream.write(buf.numpy_wrap().tobytes())
+                output_stream.flush()
                 slot.frame_count += 1
-
-                if slot.frame_count % self.FFMPEG_FLUSH_INTERVAL == 0:
-                    output_stream.flush()
-            except (BrokenPipeError, ValueError) as e:
-                self._log(f"[{serial}] Write error: {e}")
-                buf.release()
+                self._record_csv(slot, buf)
+            except (OSError, ValueError) as e:
+                self._add_problem(slot, f"failed to write video: {e}")
                 break
-
-            buf.release()
+            finally:
+                buf.release()
 
         # 停止処理
         try:
             output_stream.flush()
         except Exception:
             pass
-
-        try:
-            grabber.acquisition_stop()
-        except ic4.IC4Exception as e:
-            self._log(f"[{serial}] Warning: acquisition_stop failed: {e}")
-
-        try:
-            grabber.stream_stop()
-        except ic4.IC4Exception as e:
-            self._log(f"[{serial}] Warning: stream_stop failed: {e}")
 
         self._log(f"[{serial}] Recording finished: {slot.frame_count} frames")
 
@@ -720,7 +760,7 @@ class RecordingController:
         try:
             grabber.acquisition_start()
         except ic4.IC4Exception as e:
-            self._log(f"[{serial}] Failed to start acquisition: {e}")
+            self._add_problem(slot, f"failed to start acquisition: {e}")
             return
 
         end_time = time.monotonic() + self._start_delay_s + self._duration_s
@@ -734,73 +774,58 @@ class RecordingController:
                 time.sleep(0.001)
                 continue
 
-            # CSV記録
-            if slot.csv_writer is not None:
-                try:
-                    md = buf.meta_data
-                    frame_no = f"{md.device_frame_number:05}"
-                    timestamp = md.device_timestamp_ns
-                    slot.csv_buffer.append([frame_no, timestamp])
-
-                    if len(slot.csv_buffer) >= self.CSV_FLUSH_INTERVAL:
-                        slot.csv_writer.writerows(slot.csv_buffer)
-                        slot.csv_buffer.clear()
-                        slot.csv_file.flush()
-                except Exception as e:
-                    self._log(f"[{serial}] Warning: CSV write error: {e}")
-
-            arr = buf.numpy_wrap()
-            payload = arr.tobytes()
-            payload_size = len(payload)
-            timestamp = buf.meta_data.device_timestamp_ns
-
-            # ファイル分割チェック
-            if slot.raw_file is None or (
-                self._frames_per_file > 0
-                and slot.frame_count > 0
-                and slot.frame_count % self._frames_per_file == 0
-            ):
-                # 現在のファイルをクローズ
-                if slot.raw_file is not None:
-                    try:
-                        slot.raw_file.flush()
-                        slot.raw_file.close()
-                    except Exception as e:
-                        self._log(f"[{serial}] Warning: failed to close raw file: {e}")
-
-                # 新しいファイルを開く
-                slot.raw_file_start_frame = slot.frame_count
-                raw_filename = f"cam{serial}_{slot.frame_count:06d}.raw"
-                raw_path = self._output_dir / raw_filename
-                try:
-                    slot.raw_file = open(raw_path, "wb")
-                    slot.raw_files_created.append(str(raw_path))
-                    self._log(f"[{serial}] New raw file: {raw_filename}")
-
-                    # FileHeader書き込み
-                    _write_file_header(
-                        slot.raw_file, serial, timestamp,
-                        slot.width, slot.height, PIXEL_FORMAT_BAYER_GR8,
-                    )
-                except OSError as e:
-                    self._log(f"[{serial}] Failed to open raw file {raw_filename}: {e}")
-                    buf.release()
-                    break
-
-            # FrameHeader + Payload書き込み
             try:
-                _write_frame_header(slot.raw_file, payload_size, slot.frame_count, timestamp)
-                slot.raw_file.write(payload)
-                slot.frame_count += 1
+                arr = buf.numpy_wrap()
+                payload = arr.tobytes()
+                payload_size = len(payload)
+                timestamp = buf.meta_data.device_timestamp_ns
 
-                if slot.frame_count % self.RAW_FLUSH_INTERVAL == 0:
+                # ファイル分割チェック
+                if slot.raw_file is None or (
+                    self._frames_per_file > 0
+                    and slot.frame_count > 0
+                    and slot.frame_count % self._frames_per_file == 0
+                ):
+                    # 現在のファイルをクローズ
+                    if slot.raw_file is not None:
+                        try:
+                            slot.raw_file.flush()
+                            slot.raw_file.close()
+                        except Exception as e:
+                            self._add_problem(slot, f"failed to close raw file: {e}")
+                            slot.raw_file = None
+                            break
+
+                    # 新しいファイルを開く
+                    slot.raw_file_start_frame = slot.frame_count
+                    raw_filename = f"cam{serial}_{slot.frame_count:06d}.raw"
+                    raw_path = self._output_dir / raw_filename
+                    try:
+                        slot.raw_file = open(raw_path, "wb")
+                        slot.raw_files_created.append(str(raw_path))
+                        self._log(f"[{serial}] New raw file: {raw_filename}")
+
+                        # FileHeader書き込み
+                        _write_file_header(
+                            slot.raw_file, serial, timestamp,
+                            slot.width, slot.height, PIXEL_FORMAT_BAYER_GR8,
+                        )
+                    except OSError as e:
+                        self._add_problem(slot, f"failed to open raw file {raw_filename}: {e}")
+                        break
+
+                # FrameHeader + Payload書き込み
+                try:
+                    _write_frame_header(slot.raw_file, payload_size, slot.frame_count, timestamp)
+                    slot.raw_file.write(payload)
                     slot.raw_file.flush()
-            except OSError as e:
-                self._log(f"[{serial}] Write error: {e}")
+                    slot.frame_count += 1
+                    self._record_csv(slot, buf)
+                except OSError as e:
+                    self._add_problem(slot, f"failed to write video: {e}")
+                    break
+            finally:
                 buf.release()
-                break
-
-            buf.release()
 
         # 停止処理: Rawファイルクローズ
         if slot.raw_file is not None:
@@ -808,18 +833,8 @@ class RecordingController:
                 slot.raw_file.flush()
                 slot.raw_file.close()
             except Exception as e:
-                self._log(f"[{serial}] Warning: failed to close raw file: {e}")
+                self._add_problem(slot, f"failed to close raw file: {e}")
             slot.raw_file = None
-
-        try:
-            grabber.acquisition_stop()
-        except ic4.IC4Exception as e:
-            self._log(f"[{serial}] Warning: acquisition_stop failed: {e}")
-
-        try:
-            grabber.stream_stop()
-        except ic4.IC4Exception as e:
-            self._log(f"[{serial}] Warning: stream_stop failed: {e}")
 
         self._log(
             f"[{serial}] Recording finished: {slot.frame_count} frames, "
@@ -835,7 +850,8 @@ class RecordingController:
         # クリーンアップ
         self._set_state(RecordingState.STOPPING, "Finalizing...")
         self._cleanup()
-        self._set_state(RecordingState.IDLE, "Recording complete")
+        message = "Recording finished with problems" if self._problems else "Recording complete"
+        self._set_state(RecordingState.IDLE, message)
 
     def _cleanup(self, wait_until_saved: bool = True) -> None:
         """リソースのクリーンアップ"""
@@ -849,7 +865,7 @@ class RecordingController:
                     slot.csv_file.flush()
                     slot.csv_file.close()
                 except Exception as e:
-                    self._log(f"[{slot.serial}] Warning: CSV close error: {e}")
+                    self._add_problem(slot, f"CSV close error: {e}")
 
             if self._output_format == OutputFormat.MP4:
                 # ffmpeg終了
@@ -867,7 +883,7 @@ class RecordingController:
                         slot.raw_file.flush()
                         slot.raw_file.close()
                     except Exception as e:
-                        self._log(f"[{slot.serial}] Warning: failed to close raw file: {e}")
+                        self._add_problem(slot, f"failed to close raw file: {e}")
                     slot.raw_file = None
 
             # 保険的な停止処理（MP4/Raw共通）
@@ -878,6 +894,13 @@ class RecordingController:
             except ic4.IC4Exception:
                 pass
 
+        if wait_until_saved:
+            deadline = time.monotonic() + self.CHECK_TIMEOUT_S
+            for slot in self._slots:
+                self._check_frame_count(slot)
+                if self._output_format == OutputFormat.MP4:
+                    self._check_mp4(slot, deadline)
+
         # レポート出力（MP4/Raw共通）
         if self._slots:
             self._log("=== Recording Report ===")
@@ -886,6 +909,7 @@ class RecordingController:
                 delta = slot.frame_count - expected
                 self._log(f"  [{slot.serial}] frames={slot.frame_count}, expected={expected}, delta={delta:+d}")
 
+        self._problems = [f"{slot.serial}: {'; '.join(slot.problems)}" for slot in self._slots if slot.problems]
         self._slots = []
         self._threads = {}
 
@@ -900,8 +924,50 @@ class RecordingController:
                     continue
                 return
             if code != 0:
-                self._log(f"[{slot.serial}] Warning: ffmpeg exited with code {code}")
+                if slot.frame_count > 0:
+                    self._add_problem(slot, f"ffmpeg exited with code {code}")
+                else:
+                    self._log(f"[{slot.serial}] Warning: ffmpeg exited with code {code}")
             return
+
+    def _check_frame_count(self, slot: RecordingSlot) -> None:
+        """フレームの欠けと、枚数の不足を調べる（feat-027）"""
+        if slot.missing_count > 0:
+            self._add_problem(slot, f"{slot.missing_count} frames are missing")
+        recorded_s = self._duration_s
+        if self._stop_elapsed_s is not None:
+            recorded_s = min(recorded_s, self._stop_elapsed_s - self.STOP_MARGIN_S)
+        # 1e-6 は、小数の計算の誤差で 1 枚ずれるのを防ぐ
+        needed = (recorded_s - self.SHORTAGE_TOLERANCE_S) * slot.trigger_interval_fps - 1e-6
+        if slot.frame_count + slot.missing_count < needed:
+            expected = math.ceil(recorded_s * slot.trigger_interval_fps - 1e-6)
+            self._add_problem(slot, f"only {slot.frame_count} of {expected} frames were recorded")
+
+    def _check_mp4(self, slot: RecordingSlot, deadline: float) -> None:
+        """MP4 の枚数が、録画した枚数と同じかを調べる（feat-027）"""
+        if slot.frame_count == 0:
+            return
+        count = self._count_mp4_frames(slot.output_path, deadline - time.monotonic())
+        if count is None:
+            self._add_problem(slot, "the MP4 file could not be read")
+        elif count != slot.frame_count:
+            self._add_problem(slot, f"the MP4 file has {count} frames, but {slot.frame_count} were recorded")
+
+    def _count_mp4_frames(self, path: Path, timeout_s: float) -> Optional[int]:
+        """MP4 の枚数を ffprobe で読む。timeout_s 秒以内に読めなければ None（feat-027）"""
+        if timeout_s <= 0:
+            self._log(f"Warning: no time left to check {path}")
+            return None
+        try:
+            result = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "v:0",
+                 "-show_entries", "stream=nb_frames", "-of", "csv=p=0", str(path)],
+                capture_output=True, text=True, timeout=timeout_s,
+            )
+            return int(result.stdout)
+        except Exception as e:
+            self._log(f"Warning: could not count the frames of {path}: {e}")
+            return None
 
     # -------------------------------------------------------------------------
     # ユーティリティ

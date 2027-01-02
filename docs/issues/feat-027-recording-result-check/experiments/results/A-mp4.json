@@ -1,0 +1,247 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.024,
+  "cameras": {
+   "05520125": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "05520126": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "05520128": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "05520129": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520554": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520556": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520557": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "09620700": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.021,
+  "cameras": {
+   "05520125": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520126": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "05520128": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520129": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520554": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520556": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520557": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "09620700": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.021,
+  "cameras": {
+   "05520125": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520126": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520128": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520129": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "41520554": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520556": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520557": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "09620700": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.02,
+  "cameras": {
+   "05520125": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520126": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520128": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "05520129": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   },
+   "41520554": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520556": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "41520557": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "09620700": {
+    "rows": 306,
+    "frames": 306,
+    "video": 306
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.022,
+  "cameras": {
+   "05520125": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "05520126": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "05520128": {
+    "rows": 307,
+    "frames": 307,
+    "video": 307
+   },
+   "05520129": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520554": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520556": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "41520557": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   },
+   "09620700": {
+    "rows": 308,
+    "frames": 308,
+    "video": 308
+   }
+  }
+ }
+]

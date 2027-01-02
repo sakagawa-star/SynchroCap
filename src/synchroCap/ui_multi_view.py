@@ -611,9 +611,23 @@ class MultiViewWidget(QWidget):
             self.rec_status_label.setText(message)
 
         if state == RecordingState.IDLE:
+            self._show_recording_problems()
             self._on_recording_finished()
         elif state == RecordingState.ERROR:
             self._on_recording_finished()
+
+    def _show_recording_problems(self) -> None:
+        """直前の録画に問題があれば、ダイアログで知らせる（feat-027）"""
+        problems = self._recording_controller.get_problems()
+        if not problems:
+            return
+        QMessageBox.warning(
+            self,
+            "Recording Problems",
+            "The recording finished, but there were problems.\n\n"
+            + "\n".join(problems)
+            + f"\n\nFolder: {self._recording_controller.get_output_dir()}",
+        )
 
     def _update_recording_time(self) -> None:
         """Status 欄の秒数を更新する（feat-026）"""

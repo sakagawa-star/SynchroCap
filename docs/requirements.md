@@ -30,11 +30,11 @@ Action Scheduler（Action0）を用いて FrameStart を同時に発火させ、
 - 録画開始（Action による FrameStart）
 - 録画継続
 - Duration に基づく自動停止
+- 録画の結果の確認（feat-027）
 
 以下は本フェーズでは対象外とする。
 - UI による明示的な停止操作
 - 全停止ポリシーの高度化
-- 録画成否判定
 - 例外時リカバリ
 
 ---
@@ -129,6 +129,9 @@ GUI 入力は相対秒のみとする。
 ### 4.3 録画の秒数の表示（feat-026）
 - 録画が始まるまでの残り秒数と、録画が始まってからの秒数を Status 欄に出す。詳細は `docs/issues/feat-026-recording-time-display/requirements.md`
 
+### 4.4 録画の結果の確認（feat-027）
+- 録画に問題（撮影の開始や書き込みの失敗、ffmpeg の異常終了、フレームの欠けと不足、読めない MP4）があれば、録画の後に、カメラの番号と理由をダイアログで出す。詳細は `docs/issues/feat-027-recording-result-check/requirements.md`
+
 ---
 
 ## 5. 実装構成要件
@@ -141,6 +144,7 @@ GUI 入力は相対秒のみとする。
 - raw bytes 化
 - ffmpeg stdin に write
 - ffmpeg 異常終了検知時は早期停止
+- 映像の書き込みが済んだフレームだけを CSV に記録する（feat-027）
 
 ### 5.3 Stream setup と DEFER
 - Display + QueueSink を同一 Grabber で併用する
@@ -171,7 +175,7 @@ Duration 経過による自動停止は、以下の順序で行う（`s10_rec4ca
 
 ### 5.6 アプリの終了（bug-016）
 - 録画していないときにウィンドウを閉じると、カメラの映像が出ているかどうかとどのタブを開いているかによらず、エラーを表示せず終了コード 0 で終わること。
-- 録画中（開始待ちと後始末を含む）に閉じようとしたときは確認を出し、承諾されたら録画を打ち切り、そこまでの映像を保存してから自動で終わること。取り消されたら録画を続けること（feat-025。詳細は `docs/issues/feat-025-abort-recording-on-close/requirements.md`）。
+- 録画中（開始待ちと後始末を含む）に閉じようとしたときは確認を出し、承諾されたら録画を打ち切り、そこまでの映像を保存してから自動で終わること。録画に問題があれば、4.4 のダイアログで OK を押した後に終わること（feat-027）。取り消されたら録画を続けること（feat-025。詳細は `docs/issues/feat-025-abort-recording-on-close/requirements.md`）。
 
 
 ---
@@ -181,7 +185,6 @@ Duration 経過による自動停止は、以下の順序で行う（`s10_rec4ca
 - mp4 以外の形式
 - 出力パス指定 UI
 - 録画品質切替
-- 録画成否判定
 - 高度なエラーハンドリング
 
 ---

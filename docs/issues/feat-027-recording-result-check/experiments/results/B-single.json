@@ -1,0 +1,72 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.004,
+  "cameras": {
+   "05520125": {
+    "rows": 151,
+    "frames": 151,
+    "video": 151
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.003,
+  "cameras": {
+   "05520125": {
+    "rows": 151,
+    "frames": 151,
+    "video": 151
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.003,
+  "cameras": {
+   "05520125": {
+    "rows": 151,
+    "frames": 151,
+    "video": 151
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.003,
+  "cameras": {
+   "05520125": {
+    "rows": 151,
+    "frames": 151,
+    "video": 151
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.003,
+  "cameras": {
+   "05520125": {
+    "rows": 151,
+    "frames": 151,
+    "video": 151
+   }
+  }
+ }
+]

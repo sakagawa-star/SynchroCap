@@ -113,6 +113,7 @@ RecordingController
 5. カメラと PC の時計の一致の確認（bug-018）
 6. Action Scheduler設定
 7. 録画スレッドでフレーム取得→ffmpegへパイプ
+8. 録画の結果の確認。問題があれば画面に出す（feat-027）
 
 ## データフロー
 

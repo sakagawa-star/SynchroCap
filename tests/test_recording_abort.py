@@ -199,12 +199,20 @@ class Recording:
         self.grabbers = [_make_grabber(f"{i:08}") for i in range(cameras)]
         sinks = iter(self.sinks)
         ffmpegs = iter(self.ffmpegs)
+        # The fake Popen below would also be used to start ffprobe
+        self.controller._count_mp4_frames = self._recorded_count
         monkeypatch.setattr(
             recording_controller.ic4, "QueueSink",
             lambda *args, **kwargs: next(sinks))
         monkeypatch.setattr(
             recording_controller.subprocess, "Popen",
             lambda *args, **kwargs: next(ffmpegs))
+
+    def _recorded_count(self, path: Path, timeout_s: float) -> int:
+        for slot in self.controller._slots:
+            if slot.output_path == path:
+                return slot.frame_count
+        raise AssertionError(f"unknown file: {path}")
 
     def _on_state(self, state: RecordingState, message: str) -> None:
         if state == RecordingState.IDLE:
@@ -444,8 +452,6 @@ def test_raw_close_failure(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
 ) -> None:
     """#9"""
-    # Only the closing flush() must fail, not the periodic one
-    monkeypatch.setattr(RecordingController, "RAW_FLUSH_INTERVAL", 10**9)
     rec = Recording(monkeypatch, cameras=2)
     slots = rec.start(OutputFormat.RAW)
     _wait_frames(slots, 5)

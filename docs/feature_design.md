@@ -63,13 +63,17 @@ RecordingController
 │   ├── _output_dir: Path                  # 出力ディレクトリ
 │   ├── _threads: Dict[str, Thread]        # 録画スレッド
 │   ├── _host_target_ns: int               # スケジュール開始時刻（ns）
-│   └── _start_monotonic: float            # スケジュール開始時刻（単調時計の秒。画面の秒数の表示用。feat-026）
+│   ├── _start_monotonic: float            # スケジュール開始時刻（単調時計の秒。画面の秒数の表示用。feat-026）
+│   ├── _problems: List[str]               # 直前の録画の問題。1 台 1 行（feat-027）
+│   └── _stop_elapsed_s: float | None      # 打ち切った時点の録画の秒数（feat-027）
 │
 ├── 公開メソッド
 │   ├── prepare(slots, start_delay_s, duration_s) -> bool
 │   ├── start() -> bool
 │   ├── is_recording() -> bool
 │   ├── get_elapsed_s() -> float           # 開始予定時刻からの秒数。開始前は負（feat-026）
+│   ├── get_problems() -> List[str]        # 直前の録画の問題（feat-027）
+│   ├── get_output_dir() -> Path | None    # 録画の保存先（feat-027）
 │   └── get_state() -> RecordingState
 │
 └── 内部メソッド
@@ -84,7 +88,13 @@ RecordingController
     ├── _configure_trigger(slot) -> None
     ├── _schedule_action(slot, target_ns) -> bool
     ├── _discard_test_frame(slot, buf) -> bool  # 遅れて届いた試し撮りを捨てる（bug-015）
-    ├── _worker(slot) -> int
+    ├── _worker(slot) -> None                   # 例外を問題として記録し、必ずカメラを止める（feat-027）
+    ├── _stop_camera(slot) -> None              # 撮影とストリームを止める（feat-027）
+    ├── _add_problem(slot, problem) -> None     # 問題を記録する（feat-027）
+    ├── _record_csv(slot, buf) -> None          # CSV の記録と、番号の抜けの計数（feat-027）
+    ├── _check_frame_count(slot) -> None        # 欠けと不足の確認（feat-027）
+    ├── _check_mp4(slot, deadline) -> None      # MP4 の枚数の確認（feat-027）
+    ├── _count_mp4_frames(path, timeout_s) -> Optional[int]  # ffprobe で読む（feat-027）
     └── _cleanup()
 ```
 
@@ -105,7 +115,10 @@ RecordingSlot
 ├── width: int                              # カメラから動的取得
 ├── height: int                             # カメラから動的取得
 ├── fps: float                              # カメラから動的取得
-└── frame_number_base: int                  # 試し撮りの最後のフレーム番号（bug-015）
+├── frame_number_base: int                  # 試し撮りの最後のフレーム番号（bug-015）
+├── problems: List[str]                     # 録画の問題（feat-027）
+├── last_frame_number: int                  # 最後に受け取ったフレームの番号（feat-027）
+└── missing_count: int                      # 番号の抜けの合計（feat-027）
 ```
 
 **注**: 録画用sinkはプレビュー用sinkとは別に新規作成する（INV-002）。
@@ -202,7 +215,10 @@ RecordingThread    Grabber    ffmpeg    RecordingController
       │               │          │              │──acquisition_stop(保険)
       │               │          │              │──stream_stop(保険)
       │               │          │              │──device_close()
+      │               │          │              │──録画の結果の確認（feat-027）
 ```
+
+録画の結果の確認では、フレームの欠けと不足、MP4 の枚数（ffprobe）を、8 台合計で 5 秒までの時間で調べる。問題は画面がダイアログで出す。詳細は `docs/issues/feat-027-recording-result-check/design.md`。
 
 ---
 
@@ -293,6 +309,7 @@ captures/
 | RECORDING（開始予定時刻の前） | 無効 | 無効 | 無効 | 無効 | "Starts in N sec" |
 | RECORDING（開始予定時刻の後） | 無効 | 無効 | 無効 | 無効 | "Recording N / D sec"（D は Duration） |
 | STOPPING | 無効 | 無効 | 無効 | 無効 | "Finalizing..." |
+| IDLE（録画の問題のダイアログが出ている間。feat-027） | 無効 | 無効 | 無効 | 無効 | "Recording finished with problems" |
 
 秒数の表示は feat-026（`docs/issues/feat-026-recording-time-display/design.md`）。ウィンドウを閉じて録画を打ち切るときは、RECORDING の間に "Stopping..." に変わる（feat-025）。
 
@@ -365,6 +382,7 @@ ffmpeg \
 |------|------|
 | PTP Slave待機タイムアウト（30秒） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | ffmpeg起動失敗 | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
+| CSV ファイルを作れない（feat-027） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | 試し撮りで 3 回とも 3 枚届かないカメラがある、または試し撮りの開始・停止に失敗した（bug-015） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | カメラと PC の時計の差が 1.0 ミリ秒以内と確かめられない、または時計を読めない（bug-018） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 
@@ -381,8 +399,11 @@ ffmpeg \
 | 状況 | 対応 |
 |------|------|
 | ffmpeg異常終了（録画中） | 該当カメラのみ早期停止 |
-| フレーム書き込み失敗 | Warning出力、継続 |
+| フレーム書き込み失敗 | 該当カメラのみ早期停止 |
+| CSV への記録の失敗（feat-027） | 該当カメラの CSV への記録だけをやめ、映像は継続 |
 | デバイスロスト | 該当スロットのみ停止（既存動作） |
+
+上の問題とフレームの不足は、録画の後に、カメラの番号と理由をダイアログで知らせる（feat-027）。
 
 ---
 
@@ -538,7 +559,6 @@ self.tabs_lock_changed.emit(False)
 | 定数名 | 値 | 備考 |
 |--------|-----|------|
 | QUEUE_BUFFER_COUNT | 500 | QueueSinkバッファ数 |
-| FFMPEG_FLUSH_INTERVAL | 30 | フレーム単位 |
 
 ### 12.4 試し撮りの設定（bug-015）
 
