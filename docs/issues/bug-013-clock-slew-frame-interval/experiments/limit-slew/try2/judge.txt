@@ -1,0 +1,17 @@
+映像のあるカメラ 8 番号の差が 1 でない所 0
+全カメラが録画の終わりまで撮れている: True
+before offset=0.0006 動いた量=1.070ms 速さ=384.4ppm ずれの最大=537.1us 記録のすき間=0.10s 記録がそろう=True
+before offset=0 動いた量=1.262ms 速さ=365.4ppm ずれの最大=385.1us 記録のすき間=0.11s 記録がそろう=True
+before offset=0.0006 動いた量=0.580ms 速さ=636.0ppm ずれの最大=238.2us 記録のすき間=0.11s 記録がそろう=True
+before offset=0 動いた量=0.533ms 速さ=321.4ppm ずれの最大=13.2us 記録のすき間=0.11s 記録がそろう=True
+after offset=0.0006 動いた量=0.867ms 速さ=6.7ppm ずれの最大=1.3us 記録のすき間=0.11s 記録がそろう=True
+after offset=0 動いた量=0.466ms 速さ=6.7ppm ずれの最大=16.3us 記録のすき間=0.11s 記録がそろう=True
+after offset=0.0006 動いた量=0.674ms 速さ=6.3ppm ずれの最大=5.9us 記録のすき間=0.11s 記録がそろう=True
+after offset=0 動いた量=0.477ms 速さ=3.8ppm ずれの最大=1.1us 記録のすき間=0.11s 記録がそろう=True
+after offset=0.0006 動いた量=0.770ms 速さ=6.2ppm ずれの最大=15.1us 記録のすき間=0.11s 記録がそろう=True
+after offset=0 動いた量=0.498ms 速さ=3.8ppm ずれの最大=24.7us 記録のすき間=0.10s 記録がそろう=True
+after offset=0.0006 動いた量=0.885ms 速さ=7.3ppm ずれの最大=7.7us 記録のすき間=0.11s 記録がそろう=True
+after offset=0 動いた量=0.401ms 速さ=3.1ppm ずれの最大=0.5us 記録のすき間=0.11s 記録がそろう=True
+上限を付けた後の全体のずれの最大=24.7us
+J0 記録: True J1 修正前に再現: True J2 修正後も乱れを起こせた: True J3 速さの上限: True J4 ずれ 0.1 ms 以内: True J5 欠けなし: True
+判定: 合格

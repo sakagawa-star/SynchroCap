@@ -45,6 +45,7 @@ Action Scheduler（Action0）を用いて FrameStart を同時に発火させ、
 - PC が PTP グランドマスター
 - カメラが PTP Slave
 - 録画開始は Action Scheduler（Action0）で制御する
+- 録画中の撮影の間隔と、設定した間隔（30 fps なら 33.333 ミリ秒）との差は 0.1 ミリ秒以内とする（bug-013）。そのため、chrony が NTP とのずれを直す速さ（`maxslewrate`）を 5 ppm（1 秒に 5 マイクロ秒）以下に抑える。PC の発振器の速さを補う平常の補正（記録にある最大 2.734 ppm）は、この 5 ppm に含めない。chronyd の起動後、時計の更新が 3 回済むまでは対象外とする
 
 ### 2.2 PTP Slave 待機
 録画スケジュール設定前に、全カメラが PTP Slave 状態であることを確認する。  

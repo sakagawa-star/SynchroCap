@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- [bug-013](issues/bug-013-clock-slew-frame-interval/) PC の時計が急に直されると、カメラの撮影の間隔がずれる（コード変更なし。開発機の chrony の設定とドキュメントの修正）
+  - 原因: chrony が NTP とのずれを事実上の上限なしの速さで直し、phc2sys を通じてカメラの時計も動いていた
+  - 開発機: `maxslewrate 5` を追加し、`makestep` を `1 3` から `0.001 3` に変更。時計を故意にずらす試験（8 台、30 fps）で、ずれの最大は 537.1 µs から 24.7 µs になった（目標 0.1 ms 以内）。PC の再起動の後の確認にも合格
+  - 時計がずれる大元の原因は未特定。1 ms のずれを直すのに約 3 分 20 秒かかる
+  - `docs/requirements.md` 2.1 に撮影の間隔の要求を、`README.md`・`docs/TECH_STACK.md` に chrony の設定を追加
 - [bug-018](issues/bug-018-unsynchronized-recording-start/) 録画の開始がカメラ間でそろわない（毎回 1.8〜5.4 ミリ秒、まれに約 750 ミリ秒）
   - 原因: PC とカメラの時計の差の測定に、命令を送る順番と返事の遅れが混ざり、その値をカメラごとの開始時刻に足していた
   - `recording_controller.py`: 録画の前に 1 台ずつ時計を確かめ、PC との差が 1.0 ミリ秒以内と言えなければ、カメラの番号を示して録画を始めない。全カメラに同じ開始時刻を設定する

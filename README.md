@@ -90,6 +90,8 @@ sudo phc2sys -f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c enp3s0 -O 0 -w
 > この向きは、本手順のとおり PC が PTP Grandmaster になり、PC のシステムクロックが NTP で時刻同期していることを前提とします（Ubuntu 標準の `systemd-timesyncd` で可。`timedatectl` で `NTP service: active`、`System clock synchronized: yes` を確認）。時刻は NTP → システムクロック → PHC → カメラの順に伝わり、カメラの時刻も正しい時刻に揃います。逆向き（`-s enp3s0 -c CLOCK_REALTIME`）にすると、システムクロックを NTP と phc2sys が同時に制御して競合するため使いません。
 >
 > NTP は、ずれが大きいときにシステムクロックを一気に飛ばして合わせることがあり、その変化はカメラの時刻にも伝わります。録画は、PC 起動直後を避け、NTP 同期が安定してから行ってください。
+>
+> NTP の同期に chrony を使う場合は、時計を直す速さに上限を付けてください。既定では、NTP とのずれ（0.3〜0.9 ミリ秒）を数秒〜30 秒で直すことがあり、その間、撮影の間隔が最大 0.5 ミリ秒ほどずれます（[bug-013](docs/issues/bug-013-clock-slew-frame-interval/)）。`/etc/chrony/conf.d/` の `.conf` ファイルに `maxslewrate 5`（1 秒に 5 マイクロ秒まで）を書き、`/etc/chrony/chrony.conf` の `makestep 1 3` を `makestep 0.001 3` に変えて、`sudo systemctl restart chrony` を実行します。`makestep` は、chrony の起動から 3 回目の更新までに限り、1 ミリ秒を超えるずれを一度に直す設定です。変えないと、起動のときの大きなずれを直すのに長い時間がかかります。
 
 > 本番運用では systemd サービスとして登録することを推奨します。詳細は [dev/tutorials/08_multi_cam_parallel/Readme.md](dev/tutorials/08_multi_cam_parallel/Readme.md) の「systemd」セクションを参照してください。
 

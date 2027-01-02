@@ -47,6 +47,7 @@
 | ffmpeg（hevc_nvenc） | 動画エンコード（rawvideo → MP4） | recording_controller, tools/raw_tool.py | NVIDIA GPU 必須、フォールバックなし |
 | ptp4l | PTP Grandmaster 実装 | システムサービス（アプリ外） | linuxptp パッケージ |
 | phc2sys | SystemClock → PHC 同期（`-f /etc/phc2sys-gm.conf -s CLOCK_REALTIME -c <NIC>`） | システムサービス（アプリ外） | linuxptp パッケージ。システムクロックが NTP で同期していることが前提。設定ファイルで `max_frequency 1000000` を指定する（リンク断の後に止まったままになるのを防ぐ。bug-011） |
+| chronyd | NTP → SystemClock 同期 | システムサービス（アプリ外） | chrony パッケージ（開発機は 4.5）。`maxslewrate 5`、`makestep 0.001 3` を指定する（時計を急に直して撮影の間隔がずれるのを防ぐ。bug-013） |
 | pmc | PTP Management Client | ptp_sync_check, chktimestat | linuxptp パッケージ |
 | ethtool | NIC ハードウェアタイムスタンプ確認 | 環境構築時のみ | — |
 | blender | 3D シーンエクスポート | tools/calib_geom_viewer/blender_export | オプション |

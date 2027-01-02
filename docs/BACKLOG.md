@@ -9,13 +9,13 @@
 | [feat-019](issues/feat-019-lens-model-selection/) | Feature | Offline Calibration - Lens Model Selection (Normal / Wide-Angle) | Open | |
 | [feat-021](issues/feat-021-charuco-capture-guide/) | Feature | ChArUco Board Capture Guide（撮影ガイドのアプリ取り込み） | Open | 撮影ガイドは参考資料として整備済み（`issues/feat-021-charuco-capture-guide/capture_guide.md`）。アプリへの取り込み方は未定 |
 | [bug-010](issues/bug-010-atlantic-phc-time-jump/) | Bug | PTP グランドマスター NIC（AQC107 / atlantic）の PHC が約 4.29 秒飛んで戻る | On Hold | 対策方針: atlantic ドライバに負の mac_adj を 0 に切り詰めるパッチを当て、DKMS で入れ替える。実機確認のフェーズ2が不合格（カメラ一覧の記録誤り）。bug-011 を先に対応し、その後イテレーション3で測り直す |
-| [bug-013](issues/bug-013-clock-slew-frame-interval/) | Bug | PC の時計が急に直されると、カメラの撮影の間隔がずれる | Open | 記録だけ（2026-12-31、ユーザーの指示。調査・対策は未着手）。1 時間の録画で 2 回、最大約 0.13 ms。フレームの欠けはない。chrony の補正が元と見るが未確認 |
-| [bug-015](issues/bug-015-camera-all-frames-incomplete/) | Bug | カメラ 05520128 の全フレームが「一部が届かない」として捨てられ、映像が 1 枚も残らないことがある | In Progress | 2027-01-01 起票。2027-01-02 に再現し、原因を特定: 撮影の開始でカメラが異常な状態になり、全フレームの最後のパケットを送らない（290 回中 8 回）。撮影を始め直すと直る。録画の前に試し撮りして避ける修正計画の Codex レビュー収束。実装の前に、販売元アルゴを通して製造元へ問い合わせる（送信待ち） |
+| [bug-015](issues/bug-015-camera-all-frames-incomplete/) | Bug | カメラ 05520128 の全フレームが「一部が届かない」として捨てられ、映像が 1 枚も残らないことがある | In Progress | 2027-01-01 起票。2027-01-02 に再現し、原因を特定: 撮影の開始でカメラが異常な状態になり、全フレームの最後のパケットを送らない（290 回中 8 回）。撮影を始め直すと直る。録画の前に試し撮りして避ける修正計画の Codex レビュー収束。実装の前に、販売元アルゴを通して製造元へ問い合わせる（2027-01-02 に送信済み、回答待ち） |
 
 ## Closed
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [bug-013](issues/bug-013-clock-slew-frame-interval/) | Bug | PC の時計が急に直されると、カメラの撮影の間隔がずれる（chrony の直す速さを 5 ppm に制限して対策） | 2027-01-02 |
 | [feat-026](issues/feat-026-recording-time-display/) | Feature | 録画が始まるまでの秒数と、録画中の秒数を画面に出す | 2027-01-02 |
 | [bug-018](issues/bug-018-unsynchronized-recording-start/) | Bug | 録画の開始がカメラ間でそろわない（毎回 2〜5 ミリ秒、まれに 0.75 秒） | 2027-01-02 |
 | [feat-025](issues/feat-025-abort-recording-on-close/) | Feature | 録画中にウィンドウを閉じたら、確認のうえ録画を打ち切って保存してから終わる | 2027-01-02 |
