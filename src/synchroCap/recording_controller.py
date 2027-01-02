@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import math
 import os
+import queue
 import struct
 import subprocess
 import threading
@@ -21,6 +22,8 @@ from pathlib import Path
 from typing import Any, BinaryIO, Callable, Dict, List, Optional, TextIO, Tuple
 
 import imagingcontrol4 as ic4
+
+from frame_matcher import FrameMatcher
 
 
 # =============================================================================
@@ -82,6 +85,11 @@ class RecordingSlot:
     problems: List[str] = field(default_factory=list)
     last_frame_number: int = 0  # 最後に受け取ったフレームの番号
     missing_count: int = 0      # 番号の抜けの合計
+    # 同じ瞬間の画像の突き合わせ（feat-028）
+    timestamp_delay_ns: int = 0  # 瞬間から撮影時刻までの遅れ（露光時間 + 一定の遅れ）
+    write_queue: queue.SimpleQueue = field(default_factory=queue.SimpleQueue)
+    writer_done: threading.Event = field(default_factory=threading.Event)
+    filled_count: int = 0   # 埋めた枚数
 
 
 class _RecordingQueueSinkListener(ic4.QueueSinkListener):
@@ -172,6 +180,10 @@ class RecordingController:
     SHORTAGE_TOLERANCE_S = 0.1
     STOP_MARGIN_S = 1.0
     CHECK_TIMEOUT_S = 5.0
+    MATCH_WAIT_S = 1.0
+    MATCH_MAX_FPS = 200.0
+    MATCH_POP_LIMIT = 10
+    TIMESTAMP_DELAY_NS = 2_170_000  # 露光時間を除いた、瞬間から撮影時刻までの遅れ（feat-028 の測定）
 
     def __init__(self, on_state_changed: Optional[Callable[[RecordingState, str], None]] = None):
         """
@@ -193,6 +205,8 @@ class RecordingController:
         self._stop_event = threading.Event()
         self._problems: List[str] = []
         self._stop_elapsed_s: Optional[float] = None
+        self._total_frames: int = 0    # 予定枚数（feat-028）
+        self._matched_count: int = 0   # 突き合わせた瞬間の数（feat-028）
 
     # -------------------------------------------------------------------------
     # 公開メソッド
@@ -248,6 +262,8 @@ class RecordingController:
             return False
         self._stop_event.clear()
         self._problems = []
+        self._total_frames = 0
+        self._matched_count = 0
         self._stop_elapsed_s = None
 
         self._start_delay_s = start_delay_s
@@ -300,6 +316,10 @@ class RecordingController:
         if not self._wait_all_slaves():
             return self._abort_prepare()
 
+        # 同じ瞬間の画像を突き合わせられる設定か確かめる（feat-028）
+        if self._output_format == OutputFormat.MP4 and not self._check_matching_conditions():
+            return self._abort_prepare()
+
         # Phase 4: 時計の確認とスケジュール設定
         if not self._calculate_and_schedule():
             return self._abort_prepare()
@@ -340,6 +360,16 @@ class RecordingController:
             )
             self._threads[slot.serial] = thread
             thread.start()
+
+        # MP4 は、全カメラの画像を突き合わせてから書く（feat-028）
+        if self._output_format == OutputFormat.MP4:
+            matcher_thread = threading.Thread(
+                target=self._match_frames,
+                name="FrameMatcher",
+                daemon=True,
+            )
+            self._threads["matcher"] = matcher_thread
+            matcher_thread.start()
 
         self._set_state(RecordingState.RECORDING, "Recording...")
 
@@ -406,6 +436,44 @@ class RecordingController:
             except ic4.IC4Exception:
                 continue
         return None
+
+    def _check_matching_conditions(self) -> bool:
+        """同じ瞬間の画像を突き合わせられる設定か確かめ、予定枚数と撮影時刻の遅れを決める（feat-028）"""
+        fps = self._slots[0].trigger_interval_fps
+        if any(slot.trigger_interval_fps != fps for slot in self._slots):
+            self._set_error(
+                "Trigger intervals differ between cameras: "
+                + ", ".join(f"{slot.serial} {slot.trigger_interval_fps} fps" for slot in self._slots)
+            )
+            return False
+        if fps > self.MATCH_MAX_FPS:
+            self._set_error(
+                "MP4 recording supports up to 200 fps: " + ", ".join(slot.serial for slot in self._slots)
+            )
+            return False
+
+        auto = []
+        for slot in self._slots:
+            try:
+                if slot.grabber.device_property_map.get_value_str(ic4.PropId.EXPOSURE_AUTO) != "Off":
+                    auto.append(slot.serial)
+            except ic4.IC4Exception as e:
+                self._set_error(f"Failed to read the exposure of {slot.serial}: {e}")
+                return False
+        if auto:
+            self._set_error("Auto exposure must be off for MP4 recording: " + ", ".join(auto))
+            return False
+
+        for slot in self._slots:
+            try:
+                exposure_us = slot.grabber.device_property_map.get_value_float(ic4.PropId.EXPOSURE_TIME)
+            except ic4.IC4Exception as e:
+                self._set_error(f"Failed to read the exposure of {slot.serial}: {e}")
+                return False
+            slot.timestamp_delay_ns = round(exposure_us * 1000) + self.TIMESTAMP_DELAY_NS
+
+        self._total_frames = round(self._duration_s * fps)
+        return True
 
     # -------------------------------------------------------------------------
     # Phase 4: 時計の確認とスケジュール設定
@@ -545,7 +613,10 @@ class RecordingController:
             try:
                 slot.csv_file = open(slot.csv_path, "w", newline="", encoding="utf-8")
                 slot.csv_writer = csv.writer(slot.csv_file)
-                slot.csv_writer.writerow(["frame_number", "device_timestamp_ns"])
+                header = ["frame_number", "device_timestamp_ns"]
+                if self._output_format == OutputFormat.MP4:
+                    header.append("filled")
+                slot.csv_writer.writerow(header)
                 slot.csv_file.flush()
                 slot.csv_buffer = []
             except Exception as e:
@@ -652,19 +723,32 @@ class RecordingController:
         self._log(f"[{slot.serial}] Warning: {problem}")
 
     def _record_csv(self, slot: RecordingSlot, buf: ic4.ImageBuffer) -> None:
-        """書き込みの済んだフレームを CSV に記録し、番号の抜けを数える（feat-027）
+        """書き込みの済んだ Raw のフレームを CSV に記録し、番号の抜けを数える（feat-027）"""
+        if slot.csv_writer is None:
+            return
+        try:
+            md = buf.meta_data
+            number = md.device_frame_number
+            row = [f"{number:05}", md.device_timestamp_ns]
+            if number > slot.last_frame_number + 1:
+                slot.missing_count += number - slot.last_frame_number - 1
+            slot.last_frame_number = number
+        except Exception as e:
+            self._add_problem(slot, f"failed to write CSV: {e}")
+            slot.csv_writer = None
+            slot.csv_buffer.clear()
+            return
+        self._append_csv(slot, row)
+
+    def _append_csv(self, slot: RecordingSlot, row: List) -> None:
+        """CSV に 1 行を加える
 
         失敗したら、そのカメラの CSV への記録をやめる。続けると、後の行が映像とずれるため。
         """
         if slot.csv_writer is None:
             return
         try:
-            md = buf.meta_data
-            number = md.device_frame_number
-            slot.csv_buffer.append([f"{number:05}", md.device_timestamp_ns])
-            if number > slot.last_frame_number + 1:
-                slot.missing_count += number - slot.last_frame_number - 1
-            slot.last_frame_number = number
+            slot.csv_buffer.append(row)
             if len(slot.csv_buffer) >= self.CSV_FLUSH_INTERVAL:
                 slot.csv_writer.writerows(slot.csv_buffer)
                 slot.csv_buffer.clear()
@@ -673,6 +757,49 @@ class RecordingController:
             self._add_problem(slot, f"failed to write CSV: {e}")
             slot.csv_writer = None
             slot.csv_buffer.clear()
+
+    def _match_frames(self) -> None:
+        """全カメラの同じ瞬間の画像を組にして、書き込みスレッドに渡す（feat-028）"""
+        slots = self._slots
+        interval_ns = round(1_000_000 / slots[0].trigger_interval_fps) * 1000
+        matcher = FrameMatcher(len(slots), self._host_target_ns, interval_ns, self._total_frames,
+                               int(self.MATCH_WAIT_S * 1e9), lambda buf: buf.release())
+        try:
+            while not matcher.finished and not self._stop_event.is_set():
+                now_ns, wall_ns = time.monotonic_ns(), time.time_ns()
+                drained = [True] * len(slots)
+                for camera, slot in enumerate(slots):
+                    if slot.writer_done.is_set():
+                        matcher.retire(camera)
+                        continue
+                    for _ in range(self.MATCH_POP_LIMIT):
+                        buf = slot.recording_sink.try_pop_output_buffer()
+                        if buf is None:
+                            break
+                        matcher.push(camera, buf.meta_data.device_timestamp_ns - slot.timestamp_delay_ns, buf,
+                                     time.monotonic_ns())
+                    else:
+                        drained[camera] = False  # 上限まで取り出した。まだ残っているかもしれない
+                if all(slot.writer_done.is_set() for slot in slots):
+                    break
+                while not self._stop_event.is_set():
+                    group = matcher.next_group(now_ns, wall_ns, drained)
+                    if group is None:
+                        break
+                    self._matched_count += 1
+                    for slot, buf in zip(slots, group.items):
+                        slot.write_queue.put((group.index, group.instant_ns, buf))
+                time.sleep(0.001)
+        except Exception as e:
+            for slot in slots:
+                self._add_problem(slot, f"frame matching stopped by an error: {e}")
+        finally:
+            matcher.close()
+            self._log(f"Matched {self._matched_count} of {self._total_frames} instants")
+            for slot, late in zip(slots, matcher.late_counts):
+                if late:
+                    self._add_problem(slot, f"{late} late or duplicate frames were discarded")
+                slot.write_queue.put(None)
 
     def _worker(self, slot: RecordingSlot) -> None:
         """録画ワーカースレッド（フォーマットに応じて分岐）"""
@@ -684,6 +811,7 @@ class RecordingController:
         except Exception as e:
             self._add_problem(slot, f"recording stopped by an error: {e}")
         finally:
+            slot.writer_done.set()
             self._stop_camera(slot)
 
     def _stop_camera(self, slot: RecordingSlot) -> None:
@@ -705,7 +833,6 @@ class RecordingController:
         """MP4録画ワーカースレッド"""
         serial = slot.serial
         grabber = slot.grabber
-        sink = slot.recording_sink
         output_stream: BinaryIO = slot.ffmpeg_proc.stdin
         ffmpeg_proc = slot.ffmpeg_proc
 
@@ -716,31 +843,38 @@ class RecordingController:
             self._add_problem(slot, f"failed to start acquisition: {e}")
             return
 
-        end_time = time.monotonic() + self._start_delay_s + self._duration_s
         slot.frame_count = 0
+        payload = bytes(slot.width * slot.height)  # 直前の画像。最初は黒
 
-        # フレーム取得ループ
-        while time.monotonic() < end_time and not self._stop_event.is_set():
-            # ffmpeg異常終了チェック
+        # 突き合わせスレッドから受け取った画像を書くループ（feat-028）
+        while True:
             if ffmpeg_proc.poll() is not None:
                 self._add_problem(slot, "ffmpeg stopped during recording")
                 break
-
-            buf = sink.try_pop_output_buffer()
-            if buf is None:
-                time.sleep(0.001)
-                continue
-
             try:
-                output_stream.write(buf.numpy_wrap().tobytes())
+                item = slot.write_queue.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            if item is None:
+                break
+            index, instant_ns, buf = item
+            timestamp_ns = instant_ns + slot.timestamp_delay_ns
+            if buf is not None:
+                try:
+                    timestamp_ns = buf.meta_data.device_timestamp_ns
+                    payload = buf.numpy_wrap().tobytes()
+                finally:
+                    buf.release()
+            try:
+                output_stream.write(payload)
                 output_stream.flush()
-                slot.frame_count += 1
-                self._record_csv(slot, buf)
             except (OSError, ValueError) as e:
                 self._add_problem(slot, f"failed to write video: {e}")
                 break
-            finally:
-                buf.release()
+            slot.frame_count += 1
+            if buf is None:
+                slot.filled_count += 1
+            self._append_csv(slot, [f"{index + 1:05}", timestamp_ns, int(buf is None)])
 
         # 停止処理
         try:
@@ -847,6 +981,16 @@ class RecordingController:
         for serial, thread in self._threads.items():
             thread.join()
 
+        # 書かれずに残った画像を返す（feat-028）
+        for slot in self._slots:
+            while True:
+                try:
+                    item = slot.write_queue.get_nowait()
+                except queue.Empty:
+                    break
+                if item is not None and item[2] is not None:
+                    item[2].release()
+
         # クリーンアップ
         self._set_state(RecordingState.STOPPING, "Finalizing...")
         self._cleanup()
@@ -905,7 +1049,10 @@ class RecordingController:
         if self._slots:
             self._log("=== Recording Report ===")
             for slot in self._slots:
-                expected = int(self._duration_s * slot.trigger_interval_fps)
+                if self._output_format == OutputFormat.MP4:
+                    expected = self._total_frames
+                else:
+                    expected = int(self._duration_s * slot.trigger_interval_fps)
                 delta = slot.frame_count - expected
                 self._log(f"  [{slot.serial}] frames={slot.frame_count}, expected={expected}, delta={delta:+d}")
 
@@ -932,6 +1079,13 @@ class RecordingController:
 
     def _check_frame_count(self, slot: RecordingSlot) -> None:
         """フレームの欠けと、枚数の不足を調べる（feat-027）"""
+        if self._output_format == OutputFormat.MP4:
+            if slot.filled_count > 0:
+                self._add_problem(slot, f"{slot.filled_count} of {slot.frame_count} frames did not arrive and were filled")
+            expected = self._matched_count if self._stop_event.is_set() else self._total_frames
+            if slot.frame_count < expected:
+                self._add_problem(slot, f"only {slot.frame_count} of {expected} frames were recorded")
+            return
         if slot.missing_count > 0:
             self._add_problem(slot, f"{slot.missing_count} frames are missing")
         recorded_s = self._duration_s

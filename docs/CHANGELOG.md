@@ -97,6 +97,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - Pose2Sim は配列長を検証せず OpenCV にそのまま渡すため、8係数が有効に活用される
 
 ### Added
+- [feat-028](issues/feat-028-frame-matching/) MP4 に書く前に、全カメラの同じ瞬間の画像を突き合わせる
+  - 何日録画しても、全カメラの MP4 の N 枚目が同じ瞬間の画像になる。枚数は Duration × fps ちょうど（今までは 30 秒で 905〜907 枚）
+  - 届かない画像は 1 秒待ち、直前の画像で埋める。MP4 の CSV に `filled` の列を追加し、`frame_number` は何番目の瞬間かに変更。埋めた枚数は録画の後の画面に出す
+  - `frame_matcher.py` を追加。`recording_controller.py` に突き合わせのスレッドを追加。Raw は変更なし
+  - 自動露光、カメラの間で違う fps、200 fps 超では、MP4 の録画を始めない
+  - 打ち切ったときは、最後の 1 コマほど（届かないカメラがあれば約 1 秒分まで）を保存しない
+  - 1 日分の計算、カメラ 8 台の確認 12 回、ユーザーの画面での録画に合格。本物の 1 日の録画では未確認
 - [feat-027](issues/feat-027-recording-result-check/) 録画に問題があれば、録画の後にカメラの番号と理由をダイアログで知らせる。CSV の N 行目が必ず映像の N 枚目になるようにする
   - 調べること: 撮影の開始、ffmpeg の異常終了、映像と CSV の書き込み、フレームの欠けと不足（0.1 秒分を超えるとき）、MP4 の枚数。以前は失敗しても `Recording complete` と出ていた
   - `recording_controller.py`: 映像を書き出せた後に CSV に記録する。CSV が途中で失敗したら CSV だけをやめ、映像は続ける。CSV を作れなければ録画を始めない（feat-001 の要求を変更）

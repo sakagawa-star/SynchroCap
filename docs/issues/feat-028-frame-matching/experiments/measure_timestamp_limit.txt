@@ -1,0 +1,28 @@
+## 間隔 33333 us、露光 11 ms
+05520125 exposure_us=11000 n=30 phase_ms=13.1731..13.1734 arrival_ms median=20.26 min=19.90 max=20.50
+41520554 exposure_us=11000 n=30 phase_ms=13.1731..13.1734 arrival_ms median=20.26 min=19.89 max=20.45
+## 間隔 33333 us、露光 12 ms
+05520125 exposure_us=12000 n=15 phase_ms=14.1669..480.8288 arrival_ms median=20.31 min=19.94 max=20.69
+41520554 exposure_us=12000 n=15 phase_ms=14.1669..480.8289 arrival_ms median=20.43 min=19.96 max=20.94
+## 間隔 33333 us、露光 13 ms
+05520125 exposure_us=13000 n=15 phase_ms=15.1604..481.8225 arrival_ms median=20.15 min=20.01 max=20.88
+41520554 exposure_us=13000 n=15 phase_ms=15.1605..481.8226 arrival_ms median=20.22 min=20.06 max=20.95
+## 間隔 33333 us、露光 14 ms
+05520125 exposure_us=14000 n=15 phase_ms=16.1723..482.8343 arrival_ms median=20.21 min=19.89 max=20.67
+41520554 exposure_us=14000 n=15 phase_ms=16.1724..482.8344 arrival_ms median=20.48 min=20.02 max=20.72
+restored 05520125 10000.0 -> 10000.0
+restored 41520554 10000.0 -> 10000.0
+## 間隔 25000 us、露光 2 ms
+05520125 exposure_us=2000 n=41 phase_ms=4.1759..4.1762 arrival_ms median=20.19 min=19.86 max=20.73
+41520554 exposure_us=2000 n=41 phase_ms=4.1759..4.1762 arrival_ms median=20.41 min=19.99 max=20.77
+## 間隔 25000 us、露光 4 ms
+05520125 exposure_us=4000 n=21 phase_ms=6.1813..506.1815 arrival_ms median=20.11 min=19.93 max=20.44
+41520554 exposure_us=4000 n=21 phase_ms=6.1815..506.1815 arrival_ms median=20.37 min=19.94 max=20.58
+## 間隔 25000 us、露光 5 ms
+05520125 exposure_us=5000 n=20 phase_ms=7.1751..482.1749 arrival_ms median=20.40 min=19.96 max=20.56
+41520554 exposure_us=5000 n=20 phase_ms=7.1750..482.1749 arrival_ms median=20.45 min=19.98 max=20.62
+## 間隔 25000 us、露光 6 ms
+05520125 exposure_us=6000 n=20 phase_ms=8.1687..483.1688 arrival_ms median=20.33 min=19.97 max=20.52
+41520554 exposure_us=6000 n=20 phase_ms=8.1687..483.1688 arrival_ms median=20.38 min=19.98 max=20.77
+restored 05520125 10000.0 -> 10000.0
+restored 41520554 10000.0 -> 10000.0

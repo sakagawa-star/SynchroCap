@@ -44,6 +44,7 @@ Multi Viewタブにおいて、PTP同期された複数カメラ（最大4台）
 | `ui_multi_view.py` | 録画UIと録画制御ロジック | 主要変更 |
 | `mainwindow.py` | タブロック連携（既存機能を活用） | 軽微変更 |
 | `recording_controller.py` | 録画制御クラス（新規） | 新規作成 |
+| `frame_matcher.py` | 同じ瞬間の画像の突き合わせ（feat-028） | 新規作成 |
 
 ---
 
@@ -65,7 +66,9 @@ RecordingController
 │   ├── _host_target_ns: int               # スケジュール開始時刻（ns）
 │   ├── _start_monotonic: float            # スケジュール開始時刻（単調時計の秒。画面の秒数の表示用。feat-026）
 │   ├── _problems: List[str]               # 直前の録画の問題。1 台 1 行（feat-027）
-│   └── _stop_elapsed_s: float | None      # 打ち切った時点の録画の秒数（feat-027）
+│   ├── _stop_elapsed_s: float | None      # 打ち切った時点の録画の秒数（feat-027）
+│   ├── _total_frames: int                 # 予定枚数。MP4 だけ（feat-028）
+│   └── _matched_count: int                # 突き合わせた瞬間の数（feat-028）
 │
 ├── 公開メソッド
 │   ├── prepare(slots, start_delay_s, duration_s) -> bool
@@ -82,16 +85,19 @@ RecordingController
     ├── _setup_recording() -> bool              # ffmpeg の起動と録画用ストリームの準備
     ├── _check_frame_delivery() -> bool         # 試し撮りと撮影の始め直し（bug-015）
     ├── _take_test_frames(slots) -> Optional[Dict[str, int]]  # カメラごとの枚数
+    ├── _check_matching_conditions() -> bool    # fps と露光の確認。MP4 だけ（feat-028）
     ├── _calculate_and_schedule() -> bool       # 時計の確認と開始時刻の設定（bug-018）
     ├── _check_camera_clocks() -> bool
     ├── _measure_clock(slot) -> Optional[Tuple[float, float]]  # (ずれ, 誤差の最大) ms
     ├── _configure_trigger(slot) -> None
     ├── _schedule_action(slot, target_ns) -> bool
     ├── _discard_test_frame(slot, buf) -> bool  # 遅れて届いた試し撮りを捨てる（bug-015）
+    ├── _match_frames() -> None                 # 突き合わせスレッド。MP4 だけ（feat-028）
     ├── _worker(slot) -> None                   # 例外を問題として記録し、必ずカメラを止める（feat-027）
     ├── _stop_camera(slot) -> None              # 撮影とストリームを止める（feat-027）
     ├── _add_problem(slot, problem) -> None     # 問題を記録する（feat-027）
-    ├── _record_csv(slot, buf) -> None          # CSV の記録と、番号の抜けの計数（feat-027）
+    ├── _record_csv(slot, buf) -> None          # Raw の CSV の記録と、番号の抜けの計数（feat-027）
+    ├── _append_csv(slot, row) -> None          # CSV に 1 行を加える（feat-028）
     ├── _check_frame_count(slot) -> None        # 欠けと不足の確認（feat-027）
     ├── _check_mp4(slot, deadline) -> None      # MP4 の枚数の確認（feat-027）
     ├── _count_mp4_frames(path, timeout_s) -> Optional[int]  # ffprobe で読む（feat-027）
@@ -118,7 +124,11 @@ RecordingSlot
 ├── frame_number_base: int                  # 試し撮りの最後のフレーム番号（bug-015）
 ├── problems: List[str]                     # 録画の問題（feat-027）
 ├── last_frame_number: int                  # 最後に受け取ったフレームの番号（feat-027）
-└── missing_count: int                      # 番号の抜けの合計（feat-027）
+├── missing_count: int                      # 番号の抜けの合計。Raw だけ（feat-027）
+├── timestamp_delay_ns: int                 # 瞬間から撮影時刻までの遅れ（feat-028）
+├── write_queue: SimpleQueue                # 突き合わせた画像（feat-028）
+├── writer_done: Event                      # 書き込みが終わったか（feat-028）
+└── filled_count: int                       # 埋めた枚数（feat-028）
 ```
 
 **注**: 録画用sinkはプレビュー用sinkとは別に新規作成する（INV-002）。
@@ -181,6 +191,18 @@ User        MultiViewWidget    RecordingController    Camera(Grabber)    ffmpeg
 
 ### 4.2 録画中フレーム処理シーケンス
 
+MP4（feat-028。詳細は `docs/issues/feat-028-frame-matching/design.md`）:
+
+```
+Camera 1〜8 → QueueSink 1〜8 → 突き合わせスレッド（1 本）
+                                 │ 撮影時刻から露光時間と一定の遅れを引き、同じ瞬間の組にする
+                                 │ 届かない画像は 1 秒待ち、なければ「なし」とする
+                                 └→ write_queue 1〜8 → RecordingThread 1〜8 → ffmpeg 1〜8、CSV 1〜8
+                                                        （「なし」なら直前の画像を書く）
+```
+
+Raw（図の ffmpeg は Raw ファイルに読み替える）:
+
 ```
 Camera          QueueSink        RecordingThread        ffmpeg
   │                 │                   │                  │
@@ -197,6 +219,8 @@ Camera          QueueSink        RecordingThread        ffmpeg
 ```
 
 ### 4.3 録画停止シーケンス（Duration経過時）
+
+MP4 では、予定枚数の組を渡し終えたところで突き合わせスレッドが終わりの印を入れ、それを受け取った録画スレッドが次の手順に入る（feat-028）。
 
 ```
 RecordingThread    Grabber    ffmpeg    RecordingController
@@ -277,6 +301,8 @@ captures/
     ├── cam05520128.mp4
     └── cam05520129.mp4
 ```
+
+各カメラの CSV（`cam{serial}.csv`）も同じ場所に置く。列は、MP4 では `frame_number,device_timestamp_ns,filled`（`frame_number` は何番目の瞬間か。feat-028）、Raw では `frame_number,device_timestamp_ns`。
 
 ---
 
@@ -385,6 +411,7 @@ ffmpeg \
 | CSV ファイルを作れない（feat-027） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | 試し撮りで 3 回とも 3 枚届かないカメラがある、または試し撮りの開始・停止に失敗した（bug-015） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 | カメラと PC の時計の差が 1.0 ミリ秒以内と確かめられない、または時計を読めない（bug-018） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
+| MP4 で、トリガーの fps がカメラの間で違う・200 fps を超える、露光が自動、露光時間を読めない（feat-028） | **全体中止**、エラーメッセージ表示、IDLE状態に戻る |
 
 上の表にない録画開始前の失敗（出力フォルダの作成、カメラのパラメータ取得、スケジュール設定など）も同じ扱いとする。失敗を `ERROR` で画面に通知し、後始末が終わったら、通知せずに IDLE へ戻す。次の Start で録画を始められること（bug-017）。
 
@@ -401,7 +428,8 @@ ffmpeg \
 | ffmpeg異常終了（録画中） | 該当カメラのみ早期停止 |
 | フレーム書き込み失敗 | 該当カメラのみ早期停止 |
 | CSV への記録の失敗（feat-027） | 該当カメラの CSV への記録だけをやめ、映像は継続 |
-| デバイスロスト | 該当スロットのみ停止（既存動作） |
+| 画像が届かない（MP4。feat-028） | 1 秒待ち、直前の画像で埋めて継続。ほかのカメラは影響を受けない |
+| デバイスロスト | 該当スロットのみ停止（既存動作）。MP4 は予定枚数まで埋める（feat-028） |
 
 上の問題とフレームの不足は、録画の後に、カメラの番号と理由をダイアログで知らせる（feat-027）。
 
@@ -429,11 +457,15 @@ ffmpeg \
 │   └── CaptureThread-05520129                                │
 │                                                             │
 │   各スレッドの責務:                                          │
-│     1. QueueSink.pop_output_buffer() ループ                 │
+│     1. MP4: 突き合わせた画像の受け取り（feat-028）          │
+│        Raw: QueueSink.pop_output_buffer() ループ            │
 │        （試し撮りの残りは、撮影時刻で見分けて捨てる）       │
 │     2. ffmpeg stdin書き込み                                 │
 │     3. Duration経過で停止処理                               │
 │   （撮影の開始は prepare() の中。bug-015）                  │
+│                                                             │
+│ FrameMatcher スレッド（MP4 だけ。1 本。feat-028）           │
+│   全カメラの QueueSink から画像を取り、同じ瞬間の組にする   │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -559,6 +591,10 @@ self.tabs_lock_changed.emit(False)
 | 定数名 | 値 | 備考 |
 |--------|-----|------|
 | QUEUE_BUFFER_COUNT | 500 | QueueSinkバッファ数 |
+| MATCH_WAIT_S | 1.0 | 届かない画像を待つ秒数（feat-028） |
+| MATCH_MAX_FPS | 200.0 | MP4 の録画を始められるトリガーの fps の上限（feat-028） |
+| MATCH_POP_LIMIT | 10 | 1 回の巡回で 1 台から取り出す枚数の上限（feat-028） |
+| TIMESTAMP_DELAY_NS | 2,170,000 | 露光時間を除いた、瞬間から撮影時刻までの遅れ（ns。feat-028 の測定） |
 
 ### 12.4 試し撮りの設定（bug-015）
 

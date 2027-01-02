@@ -1,0 +1,196 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "last_write_after_last_instant_s": 0.058,
+  "cameras": {
+   "05520125": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0058,
+     0.0062
+    ]
+   },
+   "05520126": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   },
+   "05520128": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   },
+   "05520129": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0058,
+     0.0062
+    ]
+   },
+   "41520554": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   },
+   "41520556": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   },
+   "41520557": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   },
+   "09620700": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   }
+  }
+ },
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "last_write_after_last_instant_s": 0.086,
+  "cameras": {
+   "05520125": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0057,
+     0.0063
+    ]
+   },
+   "05520126": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0057,
+     0.0062
+    ]
+   },
+   "05520128": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0064
+    ]
+   },
+   "05520129": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0056,
+     0.0062
+    ]
+   },
+   "41520554": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0062
+    ]
+   },
+   "41520556": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0065
+    ]
+   },
+   "41520557": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0052,
+     0.0062
+    ]
+   },
+   "09620700": {
+    "rows": 400,
+    "frames": 400,
+    "video": 400,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     0.0059,
+     0.0065
+    ]
+   }
+  }
+ }
+]

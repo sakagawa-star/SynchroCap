@@ -75,6 +75,10 @@ GUI 入力は相対秒のみとする。
 - TriggerSource = Action0
 - TriggerMode = On
 
+### 2.5.1 撮影時刻の意味（feat-028）
+- `device_timestamp_ns` は「予約した時刻 + 露光時間 + 約 2.17 ミリ秒」。露光時間の違うカメラは、同時に撮っても時刻が違って見える
+- 露光時間が長すぎると、カメラは 1 枚おきにしか撮れない。DFK 33GR0234 の測定では、30 fps で 11 ミリ秒までは撮れ、12 ミリ秒以上では撮れなかった（`docs/issues/feat-028-frame-matching/README.md`）
+
 ### 2.6 録画の前の試し撮り（bug-015）
 カメラは、撮影の開始のときに、フレームを最後まで送れない状態になることがある（05520128 で 290 回中 8 回）。録画の前に確かめる。
 
@@ -111,6 +115,13 @@ GUI 入力は相対秒のみとする。
 - ファイル名: cam{serial}.mp4  
   例: cam05520125.mp4
 
+### 3.5 同じ瞬間の画像（feat-028）
+- 全カメラの MP4 の N 枚目は、同じ瞬間に撮った画像とする。録画の長さによらない
+- MP4 に書く直前に、1 コマごとに全カメラの撮影時刻を突き合わせる。届かない画像は 1 秒まで待ち、届かなければ直前の画像で埋めて、CSV の `filled` を 1 にする
+- 予定どおりに終わった録画では、全カメラの枚数を Duration × fps ちょうどにする
+- トリガーの fps がカメラの間で違う、200 fps を超える、露光が自動、露光時間を読めない、のどれかなら、MP4 の録画を始めない
+- Raw は対象外。詳細は `docs/issues/feat-028-frame-matching/requirements.md`
+
 ---
 
 ## 4. GUI 要件
@@ -130,17 +141,17 @@ GUI 入力は相対秒のみとする。
 - 録画が始まるまでの残り秒数と、録画が始まってからの秒数を Status 欄に出す。詳細は `docs/issues/feat-026-recording-time-display/requirements.md`
 
 ### 4.4 録画の結果の確認（feat-027）
-- 録画に問題（撮影の開始や書き込みの失敗、ffmpeg の異常終了、フレームの欠けと不足、読めない MP4）があれば、録画の後に、カメラの番号と理由をダイアログで出す。詳細は `docs/issues/feat-027-recording-result-check/requirements.md`
+- 録画に問題（撮影の開始や書き込みの失敗、ffmpeg の異常終了、フレームの欠けと不足、埋めた画像（feat-028）、読めない MP4）があれば、録画の後に、カメラの番号と理由をダイアログで出す。詳細は `docs/issues/feat-027-recording-result-check/requirements.md`
 
 ---
 
 ## 5. 実装構成要件
 
 ### 5.1 並列化モデル
-1 カメラ = 1 スレッド（s10_rec4cams.py 準拠）。
+1 カメラ = 1 スレッド（s10_rec4cams.py 準拠）。MP4 では、全カメラの画像を突き合わせるスレッドを 1 本加える（feat-028）。
 
 ### 5.2 録画スレッドの責務
-- QueueSink からフレーム取得
+- QueueSink からフレーム取得（MP4 では突き合わせスレッドが取得し、同じ瞬間の組にして各録画スレッドに渡す。feat-028）
 - raw bytes 化
 - ffmpeg stdin に write
 - ffmpeg 異常終了検知時は早期停止
@@ -152,7 +163,7 @@ GUI 入力は相対秒のみとする。
 - acquisition_start() は録画の準備の中（試し撮りの前）で呼ぶ。録画スレッドでは呼ばない（bug-015）
 
 ### 5.4 Duration 終了時の停止手順（確定）
-Duration 経過による自動停止は、以下の順序で行う（`s10_rec4cams.py` 準拠）。
+Duration 経過による自動停止は、以下の順序で行う（`s10_rec4cams.py` 準拠）。MP4 では、予定枚数を書き終えたときに始める（feat-028）。
 
 **録画スレッド側**
 1. output_stream（= ffmpeg stdin）を flush

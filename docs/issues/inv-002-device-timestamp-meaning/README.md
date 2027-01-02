@@ -7,6 +7,8 @@
 DFK33GR0234 (GigE Vision) カメラの `ImageBuffer.MetaData.device_timestamp_ns` が
 露光開始・露光終了・読み出し完了のどれを指すかを実験的に切り分ける。
 
+> **追記（2027-01-02、feat-028）**: Action Scheduler で撮り、露光時間を 5・10・15 ミリ秒に変えて測ると、`device_timestamp_ns` は「予約した時刻 + 露光時間 + 約 2.17 ミリ秒」だった。`docs/issues/feat-028-frame-matching/README.md` を参照。
+
 ## Background
 
 - SynchroCapでは `device_timestamp_ns` をフレームタイムスタンプとしてCSVに記録し、カメラ間同期精度の評価に使用している

@@ -1,6 +1,7 @@
 """Tests for feat-027: checking the result of a recording.
 
 The numbers in the docstrings are those of the table in design.md 9.1.
+Expectations changed by feat-028 are commented with "feat-028 design.md 9.1".
 No real camera. The IC4 library is never initialized and neither ffmpeg
 nor ffprobe is run.
 """
@@ -37,6 +38,11 @@ FRAME_SIDE = 8
 FRAME_BYTES = FRAME_SIDE * FRAME_SIDE
 IDLE_TIMEOUT_S = 10.0
 
+# The timestamp of frame n is start + (n - 1) * INTERVAL_NS + DELAY_NS
+INTERVAL_NS = 33_333_000                # 30 fps, as set to the camera
+EXPOSURE_US = 10_000.0
+DELAY_NS = 10_000_000 + 2_170_000       # exposure time and the fixed delay
+
 CAM1 = "00000000"
 CAM2 = "00000001"
 
@@ -49,9 +55,9 @@ BOTH_FORMATS = [OutputFormat.MP4, OutputFormat.RAW]
 
 class FakeBuffer:
 
-    def __init__(self, number: int) -> None:
+    def __init__(self, number: int, timestamp_ns: int) -> None:
         self.meta_data = MagicMock(
-            device_frame_number=number, device_timestamp_ns=number * 1000)
+            device_frame_number=number, device_timestamp_ns=timestamp_ns)
         self.released = False
         self.numpy_error = None
 
@@ -64,25 +70,33 @@ class FakeBuffer:
         self.released = True
 
 
-class BrokenMetaBuffer(FakeBuffer):
-    """Buffer whose meta_data cannot be read."""
+class BrokenSecondReadBuffer(FakeBuffer):
+    """Buffer whose meta_data can be read only once."""
+
+    def __init__(self, number: int, timestamp_ns: int) -> None:
+        self.reads = 0
+        super().__init__(number, timestamp_ns)
 
     @property
     def meta_data(self):
-        raise RuntimeError("no meta data")
+        self.reads += 1
+        if self.reads > 1:
+            raise RuntimeError("no meta data")
+        return self._meta_data
 
     @meta_data.setter
     def meta_data(self, value) -> None:
-        pass
+        self._meta_data = value
 
 
 class FakeSink:
     """Gives the frames with the given numbers at once, then nothing."""
 
-    def __init__(self) -> None:
+    def __init__(self, controller: RecordingController) -> None:
+        self.controller = controller  # gives the start time of the recording
         self.numbers = list(range(1, EXPECTED + 1))
         self.buffers: list = []  # buffers handed out
-        self.make_buffer = FakeBuffer  # (number) -> FakeBuffer
+        self.make_buffer = FakeBuffer  # (number, timestamp_ns) -> FakeBuffer
 
     def alloc_and_queue_buffers(self, count: int) -> None:
         pass
@@ -90,7 +104,9 @@ class FakeSink:
     def try_pop_output_buffer(self):
         if len(self.buffers) >= len(self.numbers):
             return None
-        buf = self.make_buffer(self.numbers[len(self.buffers)])
+        number = self.numbers[len(self.buffers)]
+        buf = self.make_buffer(
+            number, _timestamp(self.controller._host_target_ns, number))
         self.buffers.append(buf)
         return buf
 
@@ -196,7 +212,7 @@ class Recording:
         self.controller._count_mp4_frames = self._recorded_count
 
     def new_devices(self) -> None:
-        self.sinks = [FakeSink() for _ in self.grabbers]
+        self.sinks = [FakeSink(self.controller) for _ in self.grabbers]
         self.ffmpegs = [FakeFfmpeg() for _ in self.grabbers]
         self._sink_iter = iter(self.sinks)
         self._ffmpeg_iter = iter(self.ffmpegs)
@@ -213,11 +229,12 @@ class Recording:
             self.idle.set()
 
     def prepare(self, output_format: OutputFormat = OutputFormat.MP4,
-                frames_per_file: int = 1000) -> bool:
+                frames_per_file: int = 1000,
+                start_delay_s: float = 0.0) -> bool:
         return self.controller.prepare(
             [{"grabber": g, "trigger_interval_fps": FPS}
              for g in self.grabbers],
-            start_delay_s=0.0,
+            start_delay_s=start_delay_s,
             duration_s=DURATION_S,
             output_format=output_format,
             frames_per_file=frames_per_file,
@@ -226,6 +243,7 @@ class Recording:
     def finish(self) -> list:
         """Start the prepared recording, wait for its end, return the slots."""
         self.output_dir = self.controller.get_output_dir()
+        self.start_ns = self.controller._host_target_ns
         slots = list(self.controller._slots)
         self.idle.clear()
         assert self.controller.start()
@@ -243,6 +261,10 @@ class Recording:
 # Helpers
 # ---------------------------------------------------------------------------
 
+def _timestamp(start_ns: int, number: int) -> int:
+    return start_ns + (number - 1) * INTERVAL_NS + DELAY_NS
+
+
 def _make_grabber(serial: str) -> MagicMock:
     """Fake Grabber that passes the isinstance check in prepare()."""
     grabber = MagicMock(spec=ic4.Grabber)
@@ -250,25 +272,52 @@ def _make_grabber(serial: str) -> MagicMock:
     grabber.is_streaming = False
     grabber.device_info = MagicMock(serial=serial)
     grabber.device_property_map = MagicMock()
-    grabber.device_property_map.get_value_str.return_value = "Slave"
+    grabber.device_property_map.get_value_str.side_effect = (
+        lambda prop: "Off" if prop == ic4.PropId.EXPOSURE_AUTO else "Slave")
+    # As a real camera, keep the time of the latch, not of the read: a garbage
+    # collection between the two must not look like a clock offset
+    latched = [0]
+
+    def set_value(prop, value) -> None:
+        if prop == ic4.PropId.TIMESTAMP_LATCH:
+            latched[0] = time.time_ns()
+
+    grabber.device_property_map.set_value.side_effect = set_value
     grabber.device_property_map.get_value_int.side_effect = (
-        lambda prop: time.time_ns()
+        lambda prop: latched[0]
         if prop == ic4.PropId.TIMESTAMP_LATCH_VALUE
         else FRAME_SIDE)
-    grabber.device_property_map.get_value_float.return_value = FPS
+    grabber.device_property_map.get_value_float.side_effect = (
+        lambda prop: EXPOSURE_US if prop == ic4.PropId.EXPOSURE_TIME else FPS)
     return grabber
 
 
-def _csv_rows(output_dir: Path, serial: str) -> list:
+def _csv_rows(output_dir: Path, serial: str,
+              output_format: OutputFormat = OutputFormat.MP4) -> list:
     """CSV rows without the header."""
     with open(output_dir / f"cam{serial}.csv", newline="") as f:
         rows = list(csv.reader(f))
-    assert rows[0] == ["frame_number", "device_timestamp_ns"]
+    header = ["frame_number", "device_timestamp_ns"]
+    if output_format == OutputFormat.MP4:
+        header.append("filled")
+    assert rows[0] == header
     return rows[1:]
 
 
-def _expected_rows(count: int) -> list:
-    return [[f"{n:05}", str(n * 1000)] for n in range(1, count + 1)]
+def _expected_rows(rec: "Recording", count: int,
+                   output_format: OutputFormat = OutputFormat.MP4) -> list:
+    """Rows of frames that arrived (none of them filled)."""
+    filled = ["0"] if output_format == OutputFormat.MP4 else []
+    return [[f"{n:05}", str(_timestamp(rec.start_ns, n))] + filled
+            for n in range(1, count + 1)]
+
+
+def _assert_complete(count: int, output_format: OutputFormat) -> None:
+    """A camera without a problem: MP4 has exactly EXPECTED frames."""
+    if output_format == OutputFormat.MP4:
+        assert count == EXPECTED
+    else:
+        assert count >= EXPECTED
 
 
 def _raw_frames(output_dir: Path, serial: str) -> int:
@@ -320,6 +369,7 @@ def _check_directly(frame_count: int, duration_s: float, fps: float = FPS,
                     stop_elapsed_s=None) -> list:
     """Call _check_frame_count() and return the problems of the slot."""
     controller = RecordingController()
+    controller._output_format = OutputFormat.RAW  # feat-028 design.md 9.1
     controller._duration_s = duration_s
     controller._stop_elapsed_s = stop_elapsed_s
     slot = RecordingSlot(
@@ -352,7 +402,8 @@ def test_normal_recording(
     for i, slot in enumerate(slots):
         assert slot.frame_count == EXPECTED
         assert _video_frames(rec, i, output_format) == EXPECTED
-        assert _csv_rows(rec.output_dir, slot.serial) == _expected_rows(EXPECTED)
+        assert _csv_rows(rec.output_dir, slot.serial, output_format) == (
+            _expected_rows(rec, EXPECTED, output_format))
 
 
 @pytest.mark.parametrize("output_format", BOTH_FORMATS)
@@ -366,7 +417,7 @@ def test_acquisition_start_failure(
     slots = rec.run(output_format)
 
     assert "failed to start acquisition" in _only_problem_of_cam1(rec.controller)
-    assert slots[1].frame_count >= EXPECTED
+    _assert_complete(slots[1].frame_count, output_format)  # feat-028 design.md 9.1
     assert rec.messages == ["Recording finished with problems"]
 
 
@@ -380,6 +431,9 @@ def test_ffmpeg_stops_during_recording(
 
     assert "ffmpeg stopped during recording" in _only_problem_of_cam1(
         rec.controller)
+    # feat-028 design.md 9.1: compare the written frames, not the popped ones
+    assert slots[0].frame_count == 5
+    assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(rec, 5)
     assert slots[1].frame_count >= EXPECTED
 
 
@@ -394,11 +448,13 @@ def test_video_write_failure(
     slots = rec.run()
 
     assert "failed to write video" in _only_problem_of_cam1(rec.controller)
-    assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(4)
-    assert len(rec.sinks[0].buffers) == 5
+    # feat-028 design.md 9.1: compare the written frames, not the popped ones
+    assert slots[0].frame_count == 4
+    assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(rec, 4)
     assert all(buf.released for sink in rec.sinks for buf in sink.buffers)
-    assert rec.events == ["stop0", "stop1"]
-    assert slots[1].frame_count >= EXPECTED
+    # feat-028 design.md 9.1: both stop once, in either order (order: #25a)
+    assert sorted(rec.events) == ["stop0", "stop1"]
+    assert slots[1].frame_count == EXPECTED  # feat-028 design.md 9.1
 
 
 @pytest.mark.parametrize("output_format", BOTH_FORMATS)
@@ -406,8 +462,8 @@ def test_unexpected_error_in_worker(
     monkeypatch: pytest.MonkeyPatch, output_format: OutputFormat
 ) -> None:
     """#5"""
-    def make_buffer(number: int) -> FakeBuffer:
-        buf = FakeBuffer(number)
+    def make_buffer(number: int, timestamp_ns: int) -> FakeBuffer:
+        buf = FakeBuffer(number, timestamp_ns)
         if number == 3:
             buf.numpy_error = RuntimeError("broken buffer")
         return buf
@@ -418,7 +474,13 @@ def test_unexpected_error_in_worker(
 
     assert "recording stopped by an error" in _only_problem_of_cam1(
         rec.controller)
-    assert len(rec.sinks[0].buffers) == 3
+    # feat-028 design.md 9.1: MP4 pops ahead of writing
+    if output_format == OutputFormat.MP4:
+        assert slots[0].frame_count == 2
+        assert _video_frames(rec, 0, output_format) == 2
+        assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(rec, 2)
+    else:
+        assert len(rec.sinks[0].buffers) == 3
     assert all(buf.released for buf in rec.sinks[0].buffers)
     rec.grabbers[0].acquisition_stop.assert_called_once_with()
     rec.grabbers[0].stream_stop.assert_called_once_with()
@@ -437,29 +499,34 @@ def test_csv_write_failure(
     rec.finish()
 
     assert "failed to write CSV" in _only_problem_of_cam1(rec.controller)
-    assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(10)
-    assert _video_frames(rec, 0, output_format) >= EXPECTED
+    assert _csv_rows(rec.output_dir, CAM1, output_format) == (
+        _expected_rows(rec, 10, output_format))
+    # feat-028 design.md 9.1
+    _assert_complete(_video_frames(rec, 0, output_format), output_format)
 
 
 def test_meta_data_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     """#7"""
+    # feat-028 design.md 9.1: Raw, the read for the CSV (the 2nd one) fails
     rec = Recording(monkeypatch)
-    rec.sinks[0].make_buffer = lambda number: (
-        BrokenMetaBuffer(number) if number == 3 else FakeBuffer(number))
-    rec.run()
+    rec.sinks[0].make_buffer = lambda number, timestamp_ns: (
+        BrokenSecondReadBuffer if number == 3 else FakeBuffer)(
+            number, timestamp_ns)
+    rec.run(OutputFormat.RAW)
 
     assert "failed to write CSV" in _only_problem_of_cam1(rec.controller)
-    assert _video_frames(rec, 0, OutputFormat.MP4) >= EXPECTED
-    rows = _csv_rows(rec.output_dir, CAM1)
+    assert _video_frames(rec, 0, OutputFormat.RAW) >= EXPECTED
+    rows = _csv_rows(rec.output_dir, CAM1, OutputFormat.RAW)
     assert len(rows) <= 2
-    assert rows == _expected_rows(len(rows))
+    assert rows == _expected_rows(rec, len(rows), OutputFormat.RAW)
+    assert all(buf.released for buf in rec.sinks[0].buffers)
 
 
 def test_frame_number_gap(monkeypatch: pytest.MonkeyPatch) -> None:
     """#8"""
     rec = Recording(monkeypatch)
     rec.sinks[0].numbers = [1, 2] + list(range(5, EXPECTED + 3))
-    rec.run()
+    rec.run(OutputFormat.RAW)  # feat-028 design.md 9.1
 
     assert _only_problem_of_cam1(rec.controller) == "2 frames are missing"
 
@@ -468,7 +535,7 @@ def test_frame_number_starts_late(monkeypatch: pytest.MonkeyPatch) -> None:
     """#9"""
     rec = Recording(monkeypatch)
     rec.sinks[0].numbers = list(range(4, EXPECTED + 4))
-    rec.run()
+    rec.run(OutputFormat.RAW)  # feat-028 design.md 9.1
 
     assert _only_problem_of_cam1(rec.controller) == "3 frames are missing"
 
@@ -479,8 +546,9 @@ def test_no_frame_at_all(monkeypatch: pytest.MonkeyPatch) -> None:
     rec.sinks[0].numbers = []
     rec.run()
 
+    # feat-028 design.md 9.1
     assert _only_problem_of_cam1(rec.controller) == (
-        "only 0 of 30 frames were recorded")
+        "30 of 30 frames did not arrive and were filled")
 
 
 def test_shortage_tolerance() -> None:
@@ -520,8 +588,25 @@ def test_ffmpeg_exit_code(
         rec.sinks[0].numbers = []
     rec.run()
 
-    problem = _only_problem_of_cam1(rec.controller)
-    assert ("ffmpeg exited with code 1" in problem) == has_frames
+    # feat-028 design.md 9.1: without any frame, 30 filled frames are written
+    assert "ffmpeg exited with code 1" in _only_problem_of_cam1(rec.controller)
+
+
+def test_ffmpeg_exit_code_without_written_frames(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#13"""
+    # feat-028 design.md 9.1: stopped before the start, nothing is written
+    rec = Recording(monkeypatch)
+    rec.ffmpegs[0].returncode = 1
+    for sink in rec.sinks:
+        sink.numbers = []
+    assert rec.prepare(start_delay_s=60.0)
+    rec.controller.request_stop()
+    slots = rec.finish()
+
+    assert slots[0].frame_count == 0
+    assert rec.controller.get_problems() == []
 
 
 @pytest.mark.parametrize(
@@ -624,7 +709,8 @@ def test_raw_flush_failure(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert len(opened) == 1
     assert "failed to write video" in _only_problem_of_cam1(rec.controller)
-    assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(4)
+    assert _csv_rows(rec.output_dir, CAM1, OutputFormat.RAW) == (
+        _expected_rows(rec, 4, OutputFormat.RAW))
     assert all(buf.released for buf in rec.sinks[0].buffers)
 
 
@@ -641,7 +727,8 @@ def test_raw_close_failure_on_file_switch(
         real.close()
 
     assert "failed to close raw file" in _only_problem_of_cam1(rec.controller)
-    assert _csv_rows(rec.output_dir, CAM1) == _expected_rows(5)
+    assert _csv_rows(rec.output_dir, CAM1, OutputFormat.RAW) == (
+        _expected_rows(rec, 5, OutputFormat.RAW))
     assert [p.name for p in rec.output_dir.glob(f"cam{CAM1}_*.raw")] == [
         f"cam{CAM1}_000000.raw"]
     assert all(buf.released for buf in rec.sinks[0].buffers)

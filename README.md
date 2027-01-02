@@ -158,6 +158,15 @@ micromamba run -n SynchroCap python main.py
 
 出力先: `captures/YYYYMMDD-HHmmss/` 配下にカメラごとのファイルを生成
 
+MP4 では、全カメラの N 枚目に同じ瞬間の画像が入り、枚数は Duration × fps ちょうどになります。届かなかった画像は直前の画像で埋め、CSV（`cam{serial}.csv`）の `filled` の列を 1 にします。録画の後の画面でも知らせます。
+
+MP4 の録画を始めるには、次の条件が要ります。
+
+- 全カメラのトリガーの fps が同じで、200 fps 以下
+- 全カメラの自動露光がオフ
+
+露光時間が長すぎると、カメラは 1 枚おきにしか撮れません。30 fps では 11 ミリ秒以下にしてください（DFK 33GR0234 で測定。12 ミリ秒では撮れませんでした）。
+
 ## カメラキャリブレーション
 
 Tab5 (Calibration) では、カメラの内部パラメータ（焦点距離、主点、歪み係数）を算出できます。
@@ -214,6 +223,7 @@ SynchroCap/
 │       ├── ui_camera_settings_viewer.py  # Tab4: カメラ設定ビューア
 │       ├── ui_calibration.py        # Tab5: キャリブレーション
 │       ├── recording_controller.py  # 録画制御ロジック
+│       ├── frame_matcher.py         # 同じ瞬間の画像の突き合わせ
 │       ├── board_detector.py        # ChArUcoボード検出
 │       ├── calibration_engine.py    # キャリブレーション計算エンジン
 │       ├── calibration_exporter.py  # TOML/JSONエクスポート

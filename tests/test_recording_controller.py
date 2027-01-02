@@ -5,7 +5,7 @@ No real camera. The IC4 library is never initialized and ffmpeg is never run.
 
 import time
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import DEFAULT, MagicMock
 
 import imagingcontrol4 as ic4
 import pytest
@@ -26,6 +26,9 @@ def _make_grabber(ptp_status: str = "Slave") -> MagicMock:
     grabber.device_info = MagicMock(serial="00000000")
     grabber.device_property_map = MagicMock()
     grabber.device_property_map.get_value_str.return_value = ptp_status
+    # feat-028: prepare() also reads ExposureAuto; the others use return_value
+    grabber.device_property_map.get_value_str.side_effect = (
+        lambda prop: "Off" if prop == ic4.PropId.EXPOSURE_AUTO else DEFAULT)
     grabber.device_property_map.get_value_int.side_effect = (
         lambda prop: time.time_ns()
         if prop == ic4.PropId.TIMESTAMP_LATCH_VALUE

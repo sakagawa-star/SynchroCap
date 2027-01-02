@@ -102,7 +102,8 @@ RecordingController
 │   ├── Grabber
 │   ├── QueueSink (録画用)
 │   └── ffmpegプロセス
-└── 録画スレッド (1カメラ = 1スレッド)
+├── FrameMatcher (frame_matcher.py。同じ瞬間の画像を組にする。MP4 だけ。feat-028)
+└── 録画スレッド (1カメラ = 1スレッド) と突き合わせスレッド (1本)
 ```
 
 **録画フロー**:
@@ -112,7 +113,7 @@ RecordingController
 4. 撮影を始めて試し撮り。届かないカメラは撮影を始め直す（bug-015）
 5. カメラと PC の時計の一致の確認（bug-018）
 6. Action Scheduler設定
-7. 録画スレッドでフレーム取得→ffmpegへパイプ
+7. 突き合わせスレッドで全カメラのフレームを同じ瞬間の組にし、カメラごとの録画スレッドから ffmpeg へパイプ（feat-028。Raw は録画スレッドが直接取得）
 8. 録画の結果の確認。問題があれば画面に出す（feat-027）
 
 ## データフロー
@@ -126,8 +127,9 @@ Camera → IC4 Grabber → QueueSink → DisplayWidget
 ### 録画時
 
 ```
-Camera → IC4 Grabber → QueueSink → Recording Thread → ffmpeg stdin → MP4
-                                   (numpy_wrap → tobytes)
+MP4: Camera → IC4 Grabber → QueueSink → FrameMatcher Thread（全カメラで 1 本）→ Recording Thread → ffmpeg stdin → MP4
+                                                                              (numpy_wrap → tobytes)
+Raw: Camera → IC4 Grabber → QueueSink → Recording Thread → SRAW
 ```
 
 ## 同期メカニズム
@@ -172,6 +174,7 @@ src/synchroCap/
 ├── ui_camera_settings.py   # Tab2: カメラ設定UI
 ├── ui_multi_view.py        # Tab3: マルチビュー・録画UI
 ├── recording_controller.py # 録画制御ロジック
+├── frame_matcher.py        # 同じ瞬間の画像の突き合わせ
 ├── ptp_sync_check.py       # PTP同期確認
 ├── chktimestat.py          # タイムスタンプ統計
 └── resourceselector.py     # リソース管理

@@ -46,6 +46,7 @@ SynchroCap/
 │       ├── calibration_exporter.py  # キャリブレーション結果エクスポート
 │       ├── stability_trigger.py     # 安定検出トリガーエンジン
 │       ├── recording_controller.py  # 録画制御ロジック
+│       ├── frame_matcher.py         # 同じ瞬間の画像の突き合わせ（MP4）
 │       ├── channel_registry.py      # チャンネル登録管理
 │       ├── device_resolver.py       # シリアル→DeviceInfo解決
 │       ├── resourceselector.py      # IC4 リソースセレクタ

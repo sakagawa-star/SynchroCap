@@ -1,0 +1,51 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "check_mp4_s": 0.0,
+  "cameras": {
+   "05520125": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "05520126": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "05520128": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "05520129": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "41520554": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "41520556": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "41520557": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   },
+   "09620700": {
+    "rows": 156,
+    "frames": 156,
+    "video": 156
+   }
+  }
+ }
+]

@@ -1,0 +1,107 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [
+   "05520126: 3 of 300 frames did not arrive and were filled",
+   "41520554: 60 of 300 frames did not arrive and were filled"
+  ],
+  "dialogs": [
+   [
+    "Recording Problems",
+    "The recording finished, but there were problems.\n\n05520126: 3 of 300 frames did not arrive and were filled\n41520554: 60 of 300 frames did not arrive and were filled\n\nFolder: captures/20270102-212424"
+   ]
+  ],
+  "last_write_after_last_instant_s": 0.075,
+  "cameras": {
+   "05520125": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0088,
+     -0.0083
+    ]
+   },
+   "05520126": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 3,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0088,
+     -0.0083
+    ]
+   },
+   "05520128": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "05520129": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0088,
+     -0.0083
+    ]
+   },
+   "41520554": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 60,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "41520556": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0082
+    ]
+   },
+   "41520557": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0082
+    ]
+   },
+   "09620700": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   }
+  }
+ }
+]

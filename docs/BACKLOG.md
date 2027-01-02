@@ -15,6 +15,7 @@
 
 | ID | Type | Title | Resolved |
 |----|------|-------|----------|
+| [feat-028](issues/feat-028-frame-matching/) | Feature | MP4 に書く前に、全カメラの同じ瞬間の画像を突き合わせる | 2027-01-02 |
 | [feat-027](issues/feat-027-recording-result-check/) | Feature | 録画の失敗を画面に出す。CSV と映像のフレームを必ず対応させる | 2027-01-02 |
 | [bug-013](issues/bug-013-clock-slew-frame-interval/) | Bug | PC の時計が急に直されると、カメラの撮影の間隔がずれる（chrony の直す速さを 5 ppm に制限して対策） | 2027-01-02 |
 | [feat-026](issues/feat-026-recording-time-display/) | Feature | 録画が始まるまでの秒数と、録画中の秒数を画面に出す | 2027-01-02 |

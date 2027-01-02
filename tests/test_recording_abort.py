@@ -1,6 +1,7 @@
 """Tests for feat-025: closing the window during a recording.
 
 The numbers in the docstrings are those of the table in design.md 9.1.
+Changes made by feat-028 are commented with "feat-028 design.md 9.1".
 No real camera. The IC4 library is never initialized by tests 1-15
 and ffmpeg is never run.
 """
@@ -36,6 +37,11 @@ SRC_DIR = Path(__file__).resolve().parent.parent / "src" / "synchroCap"
 FRAME_SIDE = 8
 FRAME_BYTES = FRAME_SIDE * FRAME_SIDE
 STOP_TIMEOUT_S = 5.0
+
+# The timestamp of frame n is start + (n - 1) * INTERVAL_NS + DELAY_NS
+INTERVAL_NS = 33_333_000                # 30 fps, as set to the camera
+EXPOSURE_US = 10_000.0
+DELAY_NS = 10_000_000 + 2_170_000       # exposure time and the fixed delay
 
 # Closes the real MainWindow while it believes a recording is running.
 # argv[1:] are prepended to sys.path.
@@ -100,9 +106,9 @@ main.main()
 
 class FakeBuffer:
 
-    def __init__(self, number: int) -> None:
+    def __init__(self, number: int, timestamp_ns: int) -> None:
         self.meta_data = MagicMock(
-            device_frame_number=number, device_timestamp_ns=number * 1000)
+            device_frame_number=number, device_timestamp_ns=timestamp_ns)
 
     def numpy_wrap(self) -> np.ndarray:
         return np.zeros((FRAME_SIDE, FRAME_SIDE), dtype=np.uint8)
@@ -114,8 +120,10 @@ class FakeBuffer:
 class FakeSink:
     """Endless stream of frames, or no frame at all."""
 
-    def __init__(self, has_frames: bool) -> None:
+    def __init__(self, has_frames: bool,
+                 controller: RecordingController) -> None:
         self.has_frames = has_frames
+        self.controller = controller  # gives the start time of the recording
         self.count = 0
 
     def alloc_and_queue_buffers(self, count: int) -> None:
@@ -126,7 +134,11 @@ class FakeSink:
             return None
         time.sleep(0.002)
         self.count += 1
-        return FakeBuffer(self.count)
+        # feat-028 design.md 9.1
+        return FakeBuffer(
+            self.count,
+            self.controller._host_target_ns
+            + (self.count - 1) * INTERVAL_NS + DELAY_NS)
 
 
 class FakeStdin:
@@ -194,7 +206,8 @@ class Recording:
         self.events: list = []
         self.idle = threading.Event()
         self.controller = RecordingController(on_state_changed=self._on_state)
-        self.sinks = [FakeSink(has_frames) for _ in range(cameras)]
+        self.sinks = [FakeSink(has_frames, self.controller)
+                      for _ in range(cameras)]
         self.ffmpegs = [FakeFfmpeg() for _ in range(cameras)]
         self.grabbers = [_make_grabber(f"{i:08}") for i in range(cameras)]
         sinks = iter(self.sinks)
@@ -222,7 +235,9 @@ class Recording:
     def prepare(self, output_format: OutputFormat, start_delay_s: float = 0.0,
                 duration_s: float = 60.0) -> bool:
         return self.controller.prepare(
-            [{"grabber": g} for g in self.grabbers],
+            # feat-028 design.md 9.1: the timestamps are at 30 fps
+            [{"grabber": g, "trigger_interval_fps": 30.0}
+             for g in self.grabbers],
             start_delay_s=start_delay_s,
             duration_s=duration_s,
             output_format=output_format,
@@ -253,12 +268,14 @@ def _make_grabber(serial: str) -> MagicMock:
     grabber.is_streaming = False
     grabber.device_info = MagicMock(serial=serial)
     grabber.device_property_map = MagicMock()
-    grabber.device_property_map.get_value_str.return_value = "Slave"
+    grabber.device_property_map.get_value_str.side_effect = (
+        lambda prop: "Off" if prop == ic4.PropId.EXPOSURE_AUTO else "Slave")
     grabber.device_property_map.get_value_int.side_effect = (
         lambda prop: time.time_ns()
         if prop == ic4.PropId.TIMESTAMP_LATCH_VALUE
         else FRAME_SIDE)
-    grabber.device_property_map.get_value_float.return_value = 30.0
+    grabber.device_property_map.get_value_float.side_effect = (
+        lambda prop: EXPOSURE_US if prop == ic4.PropId.EXPOSURE_TIME else 30.0)
     return grabber
 
 
@@ -269,11 +286,15 @@ def _wait_frames(slots: list, count: int) -> None:
         time.sleep(0.005)
 
 
-def _csv_rows(output_dir: Path, serial: str) -> list:
+def _csv_rows(output_dir: Path, serial: str,
+              output_format: OutputFormat = OutputFormat.MP4) -> list:
     """CSV rows without the header."""
     with open(output_dir / f"cam{serial}.csv", newline="") as f:
         rows = list(csv.reader(f))
-    assert rows[0] == ["frame_number", "device_timestamp_ns"]
+    header = ["frame_number", "device_timestamp_ns"]
+    if output_format == OutputFormat.MP4:
+        header.append("filled")  # feat-028 design.md 9.1
+    assert rows[0] == header
     return rows[1:]
 
 
@@ -331,7 +352,8 @@ def test_stop_raw_recording(monkeypatch: pytest.MonkeyPatch) -> None:
 
     frames = _raw_frames(rec.output_dir, slots[0].serial)
     assert frames >= 20
-    assert len(_csv_rows(rec.output_dir, slots[0].serial)) == frames
+    assert len(_csv_rows(rec.output_dir, slots[0].serial,
+                         OutputFormat.RAW)) == frames
 
 
 def test_stop_mp4_recording(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -465,7 +487,8 @@ def test_raw_close_failure(
     assert "failed to close raw file" in capsys.readouterr().out
     frames = _raw_frames(rec.output_dir, slots[1].serial)
     assert frames >= 5
-    assert len(_csv_rows(rec.output_dir, slots[1].serial)) == frames
+    assert len(_csv_rows(rec.output_dir, slots[1].serial,
+                         OutputFormat.RAW)) == frames
 
 
 def test_csv_close_failure(
@@ -487,7 +510,8 @@ def test_csv_close_failure(
     assert "CSV close error" in capsys.readouterr().out
     frames = _raw_frames(rec.output_dir, slots[1].serial)
     assert frames >= 5
-    assert len(_csv_rows(rec.output_dir, slots[1].serial)) == frames
+    assert len(_csv_rows(rec.output_dir, slots[1].serial,
+                         OutputFormat.RAW)) == frames
 
 
 def test_prepare_clears_stop_request(

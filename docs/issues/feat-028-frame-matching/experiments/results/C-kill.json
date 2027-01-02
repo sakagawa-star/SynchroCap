@@ -1,0 +1,106 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [
+   "05520126: failed to write video: [Errno 32] Broken pipe; ffmpeg exited with code -9; only 91 of 300 frames were recorded; the MP4 file could not be read"
+  ],
+  "dialogs": [
+   [
+    "Recording Problems",
+    "The recording finished, but there were problems.\n\n05520126: failed to write video: [Errno 32] Broken pipe; ffmpeg exited with code -9; only 91 of 300 frames were recorded; the MP4 file could not be read\n\nFolder: captures/20270102-212441"
+   ]
+  ],
+  "last_write_after_last_instant_s": 0.054,
+  "cameras": {
+   "05520125": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0088,
+     -0.0084
+    ]
+   },
+   "05520126": {
+    "rows": 91,
+    "frames": 91,
+    "video": null,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   },
+   "05520128": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   },
+   "05520129": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   },
+   "41520554": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "41520556": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "41520557": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "09620700": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   }
+  }
+ }
+]

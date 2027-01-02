@@ -1,0 +1,99 @@
+[
+ {
+  "result": "PASS",
+  "bad": [],
+  "problems": [],
+  "dialogs": [],
+  "last_write_after_last_instant_s": 0.821,
+  "cameras": {
+   "05520125": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0088,
+     -0.0084
+    ]
+   },
+   "05520126": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   },
+   "05520128": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   },
+   "05520129": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   },
+   "41520554": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "41520556": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "41520557": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0083
+    ]
+   },
+   "09620700": {
+    "rows": 300,
+    "frames": 300,
+    "video": 300,
+    "filled": 0,
+    "wrong": 0,
+    "phase_ms": [
+     -0.0087,
+     -0.0084
+    ]
+   }
+  }
+ }
+]
